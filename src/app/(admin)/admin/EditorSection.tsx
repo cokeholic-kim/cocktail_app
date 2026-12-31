@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useCallback, useEffect, useState } from "react";
+import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import TextField from "@/app/(common)/components/TextField";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { fetchApiBody } from "@/app/(common)/fetchUtils";
@@ -25,8 +25,15 @@ export default function EditorSection() {
     const [members, setMembers] = useState<FoundMember[] | null>(null);
     const [message, setMessage] = useState<string | null>(null);
 
+    const latestLoad = useRef(0);
+
     const load = useCallback(async (nickName: string) => {
+        const turn = ++latestLoad.current;
         const result = await fetchApiBody<FoundMember[]>(`/admin/members?nickName=${encodeURIComponent(nickName)}`);
+        // 먼저 찾은 결과가 늦게 와서 나중에 찾은 결과를 덮지 않게 함
+        if (turn !== latestLoad.current) {
+            return;
+        }
         if (result.ok) {
             setMembers(result.data);
             setSearched(nickName);

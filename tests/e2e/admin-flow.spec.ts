@@ -44,4 +44,27 @@ test.describe('관리자 화면', () => {
         await expect(page.getByText('술꾼 님을 에디터에서 뺐어요.')).toBeVisible();
         await expect(page.getByRole('button', { name: /나으리/ })).toHaveCount(0);
     });
+
+    test('먼저 찾은 결과가 늦게 와도 나중에 찾은 결과를 보여 줌', async ({ page }) => {
+        await mockApi(page, { '/my': loginAs('ROLE_ADMIN'), '/admin/members': () => ({ status: 200, body: [] }) });
+        await page.route('**/back/admin/members?nickName=*', async (route) => {
+            const nickName = new URL(route.request().url()).searchParams.get('nickName');
+            if (!nickName) {
+                return route.fallback();
+            }
+            await new Promise((resolve) => setTimeout(resolve, nickName === '느림' ? 1000 : 0));
+            await route.fulfill({ json: { result: { resultCode: 200 }, body: [{ nickName, role: 'ROLE_USER' }] } });
+        });
+        await page.goto('/admin');
+        const input = page.getByLabel('닉네임으로 회원 찾기');
+        const slow = page.waitForResponse((response) => response.url().includes(encodeURIComponent('느림')));
+        await input.fill('느림');
+        await input.press('Enter');
+        await input.fill('빠름');
+        await input.press('Enter');
+        await expect(page.getByRole('button', { name: '빠름 에디터로 정하기' })).toBeVisible();
+        await slow;
+        await expect(page.getByRole('button', { name: '느림 에디터로 정하기' })).toHaveCount(0);
+        await expect(page.getByRole('button', { name: '빠름 에디터로 정하기' })).toBeVisible();
+    });
 });

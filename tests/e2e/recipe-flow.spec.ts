@@ -368,6 +368,34 @@ test.describe('모두의 레시피', () => {
         expect(state.reports).toEqual([{ recipeId: 1, reason: 'SPAM' }]);
     });
 
+    test('신고로 가려진 레시피는 목록으로 돌아가면 바로 사라짐', async ({ page }) => {
+        const { state, handlers } = communityApi();
+        await mockApi(page, {
+            ...handlers,
+            '/report/save': () => {
+                state.recipes = [];
+                return { status: 200, body: null };
+            },
+        });
+        await page.goto('/recipes');
+        await page.getByRole('link', { name: /유자 하이볼/ }).click();
+        await waitForLogin(page);
+        await page.getByRole('button', { name: '신고' }).click();
+        await page.getByRole('button', { name: '광고나 도배' }).click();
+        await expect(page.getByText(/신고했어요/)).toBeVisible();
+        await page.goBack();
+        await expect(page.getByText('아직 올라온 레시피가 없어요')).toBeVisible();
+    });
+
+    test('주소에 큰 쪽수를 적어도 정해진 만큼만 불러옴', async ({ page }) => {
+        const { state, handlers } = communityApi({ isLogin: false });
+        await mockApi(page, handlers);
+        await page.goto('/recipes?show=300');
+        await expect.poll(() => state.lists.some((query) => query.includes('page=50'))).toBe(true);
+        await page.waitForLoadState('networkidle');
+        expect(state.lists.filter((query) => Number(new URLSearchParams(query).get('page')) > 50)).toEqual([]);
+    });
+
     test('새 반응을 내 정보에 표시하고 내 레시피를 보면 사라짐', async ({ page }) => {
         const mine = { ...baseRecipe, isMine: true };
         const draft = { ...mine, id: 2, cocktailName: '쓰다 만 술', isPublic: false, newCount: 0 };

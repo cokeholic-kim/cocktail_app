@@ -20,6 +20,9 @@ const LIQUOR_OPTIONS = [
     { value: "1", label: "우리 술만" },
 ];
 
+/** 주소에 큰 수를 적어도 요청이 쏟아지지 않게 막는 한도 */
+const MAX_PAGE_COUNT = 50;
+
 interface RecipeChunkProps {
     page: number;
     filter: string;
@@ -63,7 +66,7 @@ function RecipeList() {
     const sort = params.get("sort") ?? "";
     const liquor = params.get("liquor") ?? "";
     // 뒤로 돌아와도 보던 자리가 남도록 몇 쪽까지 봤는지 주소에 적음
-    const pageCount = Math.max(1, Number(params.get("show")) || 1);
+    const pageCount = Math.min(MAX_PAGE_COUNT, Math.max(1, Math.floor(Number(params.get("show"))) || 1));
     const filter = `${sort ? `&sort=${encodeURIComponent(sort)}` : ""}${liquor ? "&onlyLiquor=1" : ""}`;
 
     return (
@@ -97,7 +100,11 @@ function RecipeList() {
                         key={index}
                         page={index + 1}
                         filter={filter}
-                        onMore={index === pageCount - 1 ? () => update({ show: String(pageCount + 1) }) : undefined}
+                        onMore={
+                            index === pageCount - 1 && pageCount < MAX_PAGE_COUNT
+                                ? () => update({ show: String(pageCount + 1) })
+                                : undefined
+                        }
                     />
                 ))}
             </div>

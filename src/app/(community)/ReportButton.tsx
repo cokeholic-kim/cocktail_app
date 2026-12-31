@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { postApi } from "@/app/(common)/memberApi";
+import { clearApiCache } from "@/app/(common)/useApiBody";
 import { useLoginContext } from "@/app/(context)/LoginContext";
 import { communityErrorMessage } from "@/app/(recipes)/recipe";
 
@@ -26,6 +27,10 @@ export default function ReportButton({ target }: { target: { recipeId: number } 
 
     const report = async (reason: string) => {
         const result = await postApi("/report/save", { ...target, reason });
+        if (result.ok) {
+            // 이 신고로 글이 가려졌을 수 있어 다음 화면은 새로 받음
+            clearApiCache();
+        }
         setStep(result.ok ? { name: "sent" } : { name: "failed", message: communityErrorMessage(result.code) });
     };
 

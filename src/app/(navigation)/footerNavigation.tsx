@@ -5,18 +5,19 @@ import { usePathname } from "next/navigation";
 import type { IconType } from "react-icons";
 import { BiDrink } from "react-icons/bi";
 import { LuAmphora } from "react-icons/lu";
-import { RiBookOpenLine, RiHome4Line, RiSearchLine } from "react-icons/ri";
-import { TbBottle, TbNotebook } from "react-icons/tb";
+import { RiBookOpenLine, RiHome4Line } from "react-icons/ri";
+import { TbNotebook } from "react-icons/tb";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { isCurrentMenu, MENU_ITEMS } from "./menuItems";
 
-const ICONS: Record<(typeof MENU_ITEMS)[number]["href"], IconType> = {
+type MenuHref = (typeof MENU_ITEMS)[number]["href"];
+
+// 좁은 화면에 다섯 칸까지만 들어감. 여기 없는 메뉴는 꼬리말에 둠
+const BOTTOM_ICONS: Partial<Record<MenuHref, IconType>> = {
     "/": RiHome4Line,
     "/liquors": LuAmphora,
     "/cocktails": BiDrink,
     "/recipes": TbNotebook,
-    "/myingredients": RiSearchLine,
-    "/ingredients": TbBottle,
     "/stories": RiBookOpenLine,
 };
 
@@ -27,6 +28,17 @@ export function FooterNavigation() {
     return (
         <>
             <footer className={`${uiTokenStyles.layout.gutter} bg-noerok py-7 text-sm text-noerok-pale`}>
+                <nav aria-label="꼬리말 메뉴" className="mb-3 flex gap-6 text-base md:hidden">
+                    {MENU_ITEMS.filter(({ href }) => !BOTTOM_ICONS[href]).map(({ href, label }) => (
+                        <Link
+                            key={href}
+                            href={href}
+                            className="flex min-h-[44px] items-center underline underline-offset-4"
+                        >
+                            {label}
+                        </Link>
+                    ))}
+                </nav>
                 <div className="flex flex-wrap justify-between gap-x-6 gap-y-2">
                     <span>
                         술래, 가진 재료로 찾는 칵테일{" "}
@@ -44,7 +56,10 @@ export function FooterNavigation() {
                 className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
             >
                 {MENU_ITEMS.map(({ href, label }) => {
-                    const Icon = ICONS[href];
+                    const Icon = BOTTOM_ICONS[href];
+                    if (!Icon) {
+                        return null;
+                    }
                     const isCurrent = isCurrentMenu(href, path);
                     return (
                         <Link

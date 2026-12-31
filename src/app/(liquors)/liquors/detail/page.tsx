@@ -14,6 +14,7 @@ import { findLiquorCocktails, findSwap, type Liquor } from "@/app/(common)/liquo
 import { useApiBody } from "@/app/(common)/useApiBody";
 import { useLiquors } from "@/app/(common)/useLiquors";
 import { usePantry } from "@/app/(common)/usePantry";
+import RelatedStories from "@/app/(stories)/RelatedStories";
 
 const CARD_COUNT = 8;
 
@@ -134,6 +135,7 @@ function LiquorDetail() {
                 </div>
             </div>
             <LiquorCocktails liquor={liquor} />
+            <RelatedStories type="ingredient" name={name} />
         </article>
     );
 }

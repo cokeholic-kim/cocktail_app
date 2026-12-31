@@ -41,6 +41,10 @@ ErrorDocument 404 /front/404.html
     RewriteCond %{HTTP:X-Forwarded-Proto} !=https
     RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 
+    # 메신저가 이야기 주소를 미리 볼 때만 API 가 글의 제목과 대표 사진을 알려 줌 (화면 파일은 글마다 다르지 않음)
+    RewriteCond %{HTTP_USER_AGENT} (kakaotalk-scrap|facebookexternalhit|Twitterbot|Slackbot|Discordbot|TelegramBot|LinkedInBot) [NC]
+    RewriteRule ^stories/detail/?$ back/index.php [L]
+
     # API, 정적 파일, 이미 front 로 재작성된 요청은 그대로 통과
     RewriteRule ^(back|file|front)(/|$) - [L]
 

@@ -5,6 +5,10 @@ export const cocktailDetailPath = (name: string) => `/cocktails/detail?name=${en
 
 export const ingredientDetailPath = (name: string) => `/ingredients/detail?name=${encodeRouteSegment(name)}`;
 
+export const storyDetailPath = (id: number) => `/stories/detail?id=${id}`;
+
+export const storyEditPath = (id?: number) => (id === undefined ? "/stories/edit" : `/stories/edit?id=${id}`);
+
 export const liquorDetailPath = (name: string) => `/liquors/detail?name=${encodeRouteSegment(name)}`;
 
 /** 재료 하나를 전통주로 바꾼 레시피 화면 */

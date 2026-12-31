@@ -16,6 +16,7 @@ import { cocktailDetailPath, ingredientDetailPath, swappedCocktailPath } from "@
 import { amountLabel, glassLabel, methodLabel, proofLabel } from "@/app/(common)/drinkLabels";
 import { applySwap, findSwap, swapLabel, type Swap } from "@/app/(common)/liquorSwap";
 import { useApiBody } from "@/app/(common)/useApiBody";
+import RelatedStories from "@/app/(stories)/RelatedStories";
 import { useLiquors } from "@/app/(common)/useLiquors";
 import { findSimilar } from "./findSimilar";
 
@@ -244,6 +245,7 @@ function CocktailDetail() {
                 </div>
             </div>
             <SimilarCocktails cocktail={original} />
+            <RelatedStories type="cocktail" name={original.cocktailName} />
         </article>
     );
 }

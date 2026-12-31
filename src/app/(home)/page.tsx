@@ -5,6 +5,8 @@ import type { Cocktail } from "@/app/(cocktails)/typeinterface";
 import { DataStateNotice, resolveListState } from "@/app/(common)/components/dataStateNotice";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { useApiBody } from "@/app/(common)/useApiBody";
+import type { StorySummary } from "@/app/(stories)/story";
+import StoryList from "@/app/(stories)/StoryList";
 import { useLiquors } from "@/app/(common)/useLiquors";
 import CocktailCard from "./cocktailCard";
 import LiquorSection from "./LiquorSection";
@@ -12,10 +14,12 @@ import MainBanner, { type HomeBanner } from "./MainBanner";
 import PantryHero from "./PantryHero";
 
 const CARD_COUNT = 8;
+const STORY_COUNT = 3;
 
 export default function Home() {
     const banners = useApiBody<HomeBanner[]>("/banner/getAllBanner");
     const cocktails = useApiBody<Cocktail[]>("/cocktail/getAll");
+    const stories = useApiBody<StorySummary[]>("/story/getAll")?.data ?? [];
     // 전통주 정보를 받지 못해도 홈의 나머지는 그대로 보여 줌
     const liquors = useLiquors()?.data ?? [];
     const list = cocktails?.data ?? [];
@@ -41,6 +45,15 @@ export default function Home() {
                     ))}
                 </div>
             </section>
+            <StoryList
+                title="우리 술 이야기"
+                stories={stories.slice(0, STORY_COUNT)}
+                action={
+                    <Link href="/stories" className={`${uiTokenStyles.button.text} font-semibold text-ink`}>
+                        이야기 모두 보기
+                    </Link>
+                }
+            />
         </>
     );
 }

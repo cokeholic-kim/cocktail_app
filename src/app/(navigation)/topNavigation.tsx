@@ -2,11 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import classNames from "classnames";
+import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 import { BASE_URL } from "../(common)/common";
 import { logWarn } from "../(common)/safeLogger";
 import { useLoginContext } from "../(context)/LoginContext";
+import { uiTokenStyles } from "../(common)/components/uiTokens";
+import { isCurrentMenu, MENU_ITEMS } from "./menuItems";
 
 function getCsrfTokenValue(cookieHeader: string): string | undefined {
     const tokenPair = cookieHeader
@@ -30,7 +32,7 @@ function getCsrfTokenValue(cookieHeader: string): string | undefined {
 }
 
 export function TopNavigation() {
-    const [menuToggle, setMenuToggle] = useState(false);
+    const path = usePathname();
     const { isLogin, setIsLogin } = useLoginContext();
 
     const checkLoginSession = async () => {
@@ -94,123 +96,42 @@ export function TopNavigation() {
             }
 
             setIsLogin(false);
-            setMenuToggle(false);
         } catch (error) {
             logWarn("Logout API request failed", error);
         }
     };
 
     return (
-        <nav className="bg-gray-100">
-            <div className="max-w-6xl mx-auto px-4">
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-4">
-                        <Link href={"/"} className="flex items-center py-3 text-gray-700" aria-label="Home">
-                            <div className="w-10 h-10 md:w-20 md:h-20 cursor-pointer overflow-hidden rounded-full mr-3">
-                                <Image
-                                    src="/assets/icon-384x384.png"
-                                    alt="logo"
-                                    width={100}
-                                    height={100}
-                                    className="object-contain w-full h-full"
-                                />
-                            </div>
-                        </Link>
-                    </div>
-                    {!isLogin ? (
-                        <div className="hidden md:flex items-center space-x-1">
-                            <Link href={"/login"} className="inline-flex items-center min-h-[44px] px-3">
-                                Login
-                            </Link>
-                            <Link
-                                href={"/join"}
-                                className="inline-flex items-center min-h-[44px] px-3 bg-yellow-400 hover:bg-yellow-300 text-yellow-900 hover:text-yellow-800 rounded transition duration-300"
-                            >
-                                Signup
-                            </Link>
-                        </div>
-                    ) : (
-                        <div className="hidden md:flex items-center space-x-1">
-                            <button
-                                type="button"
-                                className="inline-flex items-center min-h-[44px] px-3 bg-yellow-400 hover:bg-yellow-300 text-yellow-900 hover:text-yellow-800 rounded transition duration-300"
-                                onClick={handleLogout}
-                            >
-                                Logout
-                            </button>
-                        </div>
-                    )}
-                    <div className="md:hidden flex items-center text-black">
-                        <button
-                            type="button"
-                            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center"
-                            aria-expanded={menuToggle}
-                            aria-label={menuToggle ? "메뉴 닫기" : "메뉴 열기"}
-                            onClick={() => setMenuToggle(!menuToggle)}
-                        >
-                            {menuToggle ? (
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    className="h-6 w-6"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                >
-                                    <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth={2}
-                                        d="M6 18L18 6M6 6l12 12"
-                                    />
-                                </svg>
-                            ) : (
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    className="h-6 w-6"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                >
-                                    <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth={2}
-                                        d="M4 6h16M4 12h16M4 18h16"
-                                    />
-                                </svg>
-                            )}
-                        </button>
-                    </div>
-                </div>
-            </div>
-            <div className={classNames("md:hidden text-black", { hidden: !menuToggle })}>
-                {!isLogin ? (
-                    <>
+        <header className={`${uiTokenStyles.layout.gutter} flex items-center gap-7 bg-white`}>
+            <Link href="/" className="flex shrink-0 py-3" aria-label="술래 홈">
+                <Image src="/assets/logo.png" alt="" width={214} height={86} priority className="h-9 w-auto md:h-[46px]" />
+            </Link>
+            <nav aria-label="주 메뉴" className="hidden flex-1 gap-1 md:flex">
+                {MENU_ITEMS.map(({ href, label }) => {
+                    const isCurrent = isCurrentMenu(href, path);
+                    return (
                         <Link
-                            href={"/login"}
-                            className="block py-3 px-4 text-sm hover:bg-gray-200 min-h-[44px]"
-                            onClick={() => setMenuToggle(false)}
+                            key={href}
+                            href={href}
+                            aria-current={isCurrent ? "page" : undefined}
+                            className={`flex min-h-[44px] items-center border-b-[3px] px-3.5 text-navy hover:border-brass ${isCurrent ? "border-brass font-semibold" : "border-transparent"}`}
                         >
-                            Login
+                            {label}
                         </Link>
-                        <Link
-                            href={"/join"}
-                            className="block py-3 px-4 text-sm hover:bg-gray-200 min-h-[44px]"
-                            onClick={() => setMenuToggle(false)}
-                        >
-                            Join
-                        </Link>
-                    </>
-                ) : (
-                    <button
-                        type="button"
-                        onClick={handleLogout}
-                        className="block py-3 px-4 text-sm hover:bg-gray-200 min-h-[44px]"
-                    >
-                        Logout
+                    );
+                })}
+            </nav>
+            <div className="ml-auto text-navy">
+                {isLogin ? (
+                    <button type="button" className="min-h-[44px] px-1" onClick={handleLogout}>
+                        로그아웃
                     </button>
+                ) : (
+                    <Link href="/login" className="flex min-h-[44px] items-center px-1">
+                        로그인
+                    </Link>
                 )}
             </div>
-        </nav>
+        </header>
     );
 }

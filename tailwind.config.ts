@@ -1,76 +1,46 @@
 import type { Config } from "tailwindcss";
 
+const systemFonts = ["Apple SD Gothic Neo", "Malgun Gothic", "system-ui", "sans-serif"];
+
 const config: Config = {
-  darkMode: 'class',
-  content: [
-    "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
-  ],
-  theme: {
-    screens: {
-      'sm': '640px',
-      // => @media (min-width: 640px) { ... }
-
-      'md': '1024px',
-      // => @media (min-width: 1024px) { ... }
-
-      'lg': '1280px',
-      // => @media (min-width: 1280px) { ... }
-    },
-    extend: {
-      keyframes: {
-        fadeIn: {
-          from :{opacity: "0" , transform: "scale(0.5)"},
-          to : {opacity: "1",transform: "scale(1)"}
+    darkMode: "class",
+    content: [
+        "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
+        "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
+        "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
+    ],
+    theme: {
+        screens: {
+            sm: "640px",
+            md: "1024px",
+            lg: "1280px",
         },
-      },
-      backgroundImage: {
-        "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
-        "gradient-conic":
-          "conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))",
-      },
-      colors: {
-        primary: {"50":"#eff6ff","100":"#dbeafe","200":"#bfdbfe","300":"#93c5fd","400":"#60a5fa","500":"#3b82f6","600":"#2563eb","700":"#1d4ed8","800":"#1e40af","900":"#1e3a8a","950":"#172554"}
-      }
+        extend: {
+            keyframes: {
+                fadeIn: {
+                    from: { opacity: "0", transform: "scale(0.5)" },
+                    to: { opacity: "1", transform: "scale(1)" },
+                },
+            },
+            colors: {
+                // 쪽빛: 주 버튼, 찾기 화면
+                navy: { DEFAULT: "#1D3461", line: "#45608F", soft: "#8FA3C6", pale: "#DCE5F2" },
+                // 옅은 쪽빛: 그림 바탕, 안내
+                mist: "#E8EEF5",
+                line: { DEFAULT: "#D3DBE6", strong: "#AEBBD0" },
+                // 로고의 놋쇠색
+                brass: { DEFAULT: "#B5792A", light: "#F0C27A", deep: "#8A5A17" },
+                ink: "#1B2230",
+                muted: "#4A566B",
+                danger: "#A81D35",
+            },
+        },
+        fontFamily: {
+            body: ["var(--font-body)", ...systemFonts],
+            sans: ["var(--font-body)", ...systemFonts],
+            display: ["var(--font-display)", "Nanum Myeongjo", "serif"],
+        },
     },
-    fontFamily: {
-      'body': [
-    'Inter', 
-    'ui-sans-serif', 
-    'system-ui', 
-    '-apple-system', 
-    'system-ui', 
-    'Segoe UI', 
-    'Roboto', 
-    'Helvetica Neue', 
-    'Arial', 
-    'Noto Sans', 
-    'sans-serif', 
-    'Apple Color Emoji', 
-    'Segoe UI Emoji', 
-    'Segoe UI Symbol', 
-    'Noto Color Emoji'
-  ],
-      'sans': [
-    'Inter', 
-    'ui-sans-serif', 
-    'system-ui', 
-    '-apple-system', 
-    'system-ui', 
-    'Segoe UI', 
-    'Roboto', 
-    'Helvetica Neue', 
-    'Arial', 
-    'Noto Sans', 
-    'sans-serif', 
-    'Apple Color Emoji', 
-    'Segoe UI Emoji', 
-    'Segoe UI Symbol', 
-    'Noto Color Emoji'
-  ]
-    }
-  },
-  plugins: [],
+    plugins: [],
 };
 export default config;

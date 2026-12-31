@@ -1,4 +1,6 @@
+import type { ReactNode } from "react";
 import type { FetchResult } from "../fetchUtils";
+import { uiTokenStyles } from "./uiTokens";
 
 export type DataViewState = "ready" | "loading" | "empty" | "error";
 
@@ -18,44 +20,71 @@ export function resolveListState(result: FetchResult<unknown[]> | null): DataVie
     return result.data.length > 0 ? "ready" : "empty";
 }
 
-function getStatusClassName(state: DataViewState) {
-    if (state === "ready") {
-        return "border-transparent bg-transparent p-0";
-    }
-    if (state === "loading") {
-        return "border-blue-200 bg-blue-50 text-blue-900";
-    }
-    if (state === "error") {
-        return "border-red-200 bg-red-50 text-red-900";
-    }
-    return "border-yellow-200 bg-yellow-50 text-yellow-900";
+interface NoticePanelProps {
+    title: string;
+    description?: string;
+    /** 문제가 생긴 상황이면 점선 잔을 그림 */
+    broken?: boolean;
+    children?: ReactNode;
 }
 
-function getStatusText(state: DataViewState, pageLabel: string, message?: string) {
-    if (state === "ready") {
-        return `${pageLabel}: Ready`;
-    }
-    if (state === "loading") {
-        return `${pageLabel}: ${message ?? "불러오는 중입니다."}`;
-    }
-    if (state === "error") {
-        return `${pageLabel}: ${message ?? "불러오지 못했습니다. 잠시 후 다시 시도해 주세요."}`;
-    }
-    return `${pageLabel}: ${message ?? "등록된 내용이 없습니다."}`;
+/** 빈 화면, 오류, 없는 주소에 쓰는 안내 상자 */
+export function NoticePanel({ title, description, broken = false, children }: NoticePanelProps) {
+    return (
+        <div className="flex items-center gap-4 rounded-md bg-mist px-4 py-6 sm:gap-6 sm:px-8">
+            <svg viewBox="0 0 120 156" aria-hidden="true" className="h-24 w-[72px] shrink-0 text-navy">
+                <path
+                    d="M12 30L58 88H62L108 30ZM60 88V146M38 148H82"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                    strokeDasharray={broken ? "7 7" : undefined}
+                />
+            </svg>
+            <div className="flex min-w-0 flex-col items-start gap-2">
+                <div role="status" aria-live="polite">
+                    <p className="font-display text-[19px] font-semibold leading-snug">{title}</p>
+                    {description && <p className="mt-1 text-[15px]">{description}</p>}
+                </div>
+                {children}
+            </div>
+        </div>
+    );
 }
 
 export function DataStateNotice({ state, pageLabel, message }: DataStateNoticeProps) {
-    const statusText = getStatusText(state, pageLabel, message);
-
     if (state === "ready") {
         return null;
     }
 
-    return (
-        <div className={`mx-4 mt-4 rounded border p-3 text-sm ${getStatusClassName(state)}`}>
-            <p className="font-semibold" role="status" aria-live="polite">
-                {statusText}
+    if (state === "loading") {
+        return (
+            <p className="py-10 text-muted" role="status" aria-live="polite">
+                {message ?? `${pageLabel} 불러오는 중입니다.`}
             </p>
-        </div>
+        );
+    }
+
+    if (state === "error") {
+        return (
+            <NoticePanel
+                broken
+                title={message ?? `${pageLabel} 정보를 불러오지 못했어요`}
+                description="인터넷 연결을 확인하고 다시 시도해 주세요."
+            >
+                <button type="button" className={uiTokenStyles.button.primary} onClick={() => window.location.reload()}>
+                    다시 시도
+                </button>
+            </NoticePanel>
+        );
+    }
+
+    return (
+        <NoticePanel
+            title={message ?? `${pageLabel} 정보를 준비하고 있어요`}
+            description={message ? undefined : "등록되면 여기에 보여요."}
+        />
     );
 }

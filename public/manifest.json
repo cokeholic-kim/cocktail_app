@@ -1,12 +1,12 @@
 {
-    "theme_color": "#ffd400",
-    "background_color": "#544545",
+    "theme_color": "#ffffff",
+    "background_color": "#ffffff",
     "display": "standalone",
     "scope": "/",
     "start_url": "/",
     "name": "술래",
     "short_name": "Soolae",
-    "description": "술래에서 내 취향 찾기",
+    "description": "가진 재료로 찾는 칵테일",
     "icons": [
         {
             "src": "/assets/icon-192x192.png",

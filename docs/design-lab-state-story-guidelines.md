@@ -13,7 +13,7 @@
 
 ### Storybook 대응 포인트(예정)
 - 컴포넌트 단위:
-  - `CocktailCard`, `IngredientCard`, `NewIngredientCard`, `SearchBox`
+  - `CocktailCard`, `IngredientCard`, `SearchBox`
 - 컨테이너 단위:
   - `DesignLabClient` 상태 조합(`ready`/`loading`/`empty`/`error`) + 검색어 2종
 - 공통 메타:

@@ -9,18 +9,21 @@ test.describe('핵심 기능 플로우', () => {
     test('홈에서 칵테일 상세로 이동', async ({ page }) => {
         await page.goto('/');
 
-        await expect(page.getByText('진토닉', { exact: true })).toBeVisible();
-        await page.getByRole('link', { name: /Read more/i }).first().click();
+        await page.getByRole('link', { name: /^진토닉 12도/ }).click();
 
         await expect(page).toHaveURL(/\/cocktails\/detail\?name=/);
         await expect(page.getByRole('heading', { name: '진토닉' })).toBeVisible();
-        await expect(page.getByRole('heading', { name: /^Ingredients$/i })).toBeVisible();
-        await expect(page.getByText('120 mL')).toBeVisible();
+        await expect(page.getByRole('heading', { name: '재료', exact: true })).toBeVisible();
+        await expect(page.getByText('120 mL', { exact: true })).toBeVisible();
+        await expect(page.getByText('잔에 바로 붓기')).toBeVisible();
+
+        await page.getByRole('button', { name: '2잔' }).click();
+        await expect(page.getByText('240 mL', { exact: true })).toBeVisible();
     });
 
     test('특수문자가 든 이름의 상세 화면을 카드와 주소로 열기', async ({ page }) => {
         await page.goto('/cocktails');
-        await page.getByRole('link', { name: /Read more/i }).nth(1).click();
+        await page.getByRole('link', { name: SPECIAL_NAME }).click();
         await expect(page.getByRole('heading', { name: SPECIAL_NAME })).toBeVisible();
 
         await page.reload();
@@ -31,7 +34,7 @@ test.describe('핵심 기능 플로우', () => {
         await page.goto('/ingredients/detail?name=' + encodeURIComponent('진'));
 
         await expect(page.getByRole('heading', { name: '진', exact: true })).toBeVisible();
-        await page.getByRole('link', { name: '진토닉' }).click();
+        await page.getByRole('link', { name: /^진토닉 12도/ }).click();
 
         await expect(page).toHaveURL(/\/cocktails\/detail\?name=/);
         await expect(page.getByRole('heading', { name: '진토닉' })).toBeVisible();
@@ -40,7 +43,7 @@ test.describe('핵심 기능 플로우', () => {
     test('없는 이름의 상세 화면은 찾을 수 없다고 안내', async ({ page }) => {
         for (const path of ['/cocktails/detail?name=none', '/ingredients/detail?name=none', '/cocktails/detail']) {
             await page.goto(path);
-            await expect(page.getByText(/찾을 수 없습니다/)).toBeVisible();
+            await expect(page.getByText(/찾지 못했어요|찾는 이름이 없어요/)).toBeVisible();
             await expect(page.getByText(/Sample/)).toHaveCount(0);
         }
     });
@@ -49,7 +52,7 @@ test.describe('핵심 기능 플로우', () => {
         await page.goto('/ingredients');
         await expect(page.getByText('토닉워터', { exact: true })).toBeVisible();
 
-        await page.getByPlaceholder('재료 검색').fill('토닉');
+        await page.getByLabel('재료 이름으로 찾기').fill('토닉');
 
         await expect(page.getByText('토닉워터', { exact: true })).toBeVisible();
         await expect(page.getByText('진', { exact: true })).toHaveCount(0);
@@ -59,10 +62,26 @@ test.describe('핵심 기능 플로우', () => {
         await page.goto('/cocktails');
         await expect(page.getByText('진토닉', { exact: true })).toBeVisible();
 
-        await page.getByPlaceholder('칵테일 검색').fill('콜라');
+        await page.getByLabel('칵테일 이름이나 재료로 찾기').fill('콜라');
 
         await expect(page.getByText(SPECIAL_NAME)).toBeVisible();
         await expect(page.getByText('진토닉', { exact: true })).toHaveCount(0);
+        await expect(page).toHaveURL(/\?q=/);
+
+        // 상세를 보고 돌아와도 검색어가 남아 있음
+        await page.getByRole('link', { name: SPECIAL_NAME }).click();
+        await expect(page.getByRole('heading', { name: SPECIAL_NAME })).toBeVisible();
+        await page.goBack();
+        await expect(page.getByLabel('칵테일 이름이나 재료로 찾기')).toHaveValue('콜라');
+
+        // 메뉴를 다시 누르면 처음 상태로 돌아감
+        await page.getByRole('link', { name: '칵테일', exact: true }).first().click();
+        await expect(page.getByLabel('칵테일 이름이나 재료로 찾기')).toHaveValue('');
+
+        await page.getByRole('button', { name: '25도 초과' }).click();
+        await expect(page.getByText('조건에 맞는 칵테일이 없어요')).toBeVisible();
+        await page.getByRole('button', { name: '조건 모두 지우기' }).click();
+        await expect(page.getByText('진토닉', { exact: true })).toBeVisible();
     });
 
     test('목록이 비면 샘플 대신 빈 상태 안내', async ({ page }) => {
@@ -75,7 +94,7 @@ test.describe('핵심 기능 플로우', () => {
 
         for (const path of ['/', '/cocktails', '/ingredients', '/myingredients']) {
             await page.goto(path);
-            await expect(page.getByText(/등록된 내용이 없습니다/)).toBeVisible();
+            await expect(page.getByText(/정보를 준비하고 있어요/)).toBeVisible();
             await expect(page.getByText(/Sample/)).toHaveCount(0);
         }
     });
@@ -98,18 +117,30 @@ test.describe('핵심 기능 플로우', () => {
             '/ingredients/detail?name=a',
         ]) {
             await page.goto(path);
-            await expect(page.getByText(/불러오지 못했습니다/).first()).toBeVisible();
+            await expect(page.getByText(/불러오지 못했어요/).first()).toBeVisible();
             await expect(page.getByText(/Sample|HTTP error/)).toHaveCount(0);
         }
     });
 
-    test('칵테일 등록 정보를 불러오지 못해도 목록은 표시', async ({ page }) => {
-        await mockApi(page, { '/cocktail/glass': () => ({ status: 500, body: null }) });
-
+    test('등록 단추는 로그인했을 때만 보이고, 등록 정보가 없어도 목록은 표시', async ({ page }) => {
         await page.goto('/cocktails');
-
         await expect(page.getByText('진토닉', { exact: true })).toBeVisible();
-        await expect(page.getByText(/칵테일 등록 정보: 불러오지 못했습니다/)).toBeVisible();
+        await expect(page.getByRole('button', { name: '내 칵테일 등록' })).toHaveCount(0);
+
+        await mockApi(page, { '/my': () => ({ status: 200, body: {} }) });
+        await page.reload();
+        await page.getByRole('button', { name: '내 칵테일 등록' }).click();
+        await expect(page.getByRole('dialog', { name: '내 칵테일 등록' })).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+
+        await mockApi(page, {
+            '/my': () => ({ status: 200, body: {} }),
+            '/cocktail/glass': () => ({ status: 500, body: null }),
+        });
+        await page.reload();
+        await expect(page.getByText('진토닉', { exact: true })).toBeVisible();
+        await expect(page.getByText(/등록에 필요한 정보를 불러오지 못했어요/)).toBeVisible();
     });
 
     test('회원가입 폼 유효성 검사 플로우', async ({ page }) => {
@@ -134,33 +165,43 @@ test.describe('핵심 기능 플로우', () => {
         await expect(submitButton).toBeEnabled();
     });
 
-    test('내 재료를 고르면 추천 칵테일을 표시', async ({ page }) => {
+    test('내 재료를 고르면 만들 수 있는 칵테일을 표시하고 기억', async ({ page }) => {
         await page.goto('/myingredients');
-        await page.getByText('진', { exact: true }).click();
-        await page.getByRole('link', { name: '칵테일 추천 보기' }).click();
+        await page.getByRole('button', { name: '진', exact: true }).click();
+        await expect(page.getByText('토닉워터 하나면 2잔 더')).toBeVisible();
 
-        await expect(page).toHaveURL(/\/myingredients\/fitCocktail\?checkedIngredients=/);
-        await expect(page.getByText('진토닉', { exact: true })).toBeVisible();
+        await page.getByRole('button', { name: '토닉워터 추가' }).click();
+        await expect(page.getByText('지금 만들 수 있는 2잔')).toBeVisible();
 
-        await page.getByRole('button', { name: '재료 조회' }).click();
-        await page.getByRole('link', { name: '토닉워터 상세 보기' }).click();
-
-        await expect(page).toHaveURL(/\/ingredients\/detail\?name=/);
-        await expect(page.getByRole('heading', { name: '토닉워터' })).toBeVisible();
+        await page.reload();
+        await expect(page.getByText('지금 만들 수 있는 2잔')).toBeVisible();
+        await page.getByRole('link', { name: '진토닉' }).click();
+        await expect(page.getByRole('heading', { name: '진토닉' })).toBeVisible();
     });
 
-    test('로그인 화면 기본 입력 처리', async ({ page }) => {
+    test('휴대폰에서는 재료 고르기와 결과를 나눠 표시', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto('/myingredients');
+        await page.getByRole('button', { name: '진', exact: true }).click();
+        await page.getByRole('button', { name: '토닉워터', exact: true }).click();
+        await page.getByRole('link', { name: '만들 수 있는 2잔 보기' }).click();
+        await expect(page.getByText('지금 만들 수 있는 2잔')).toBeVisible();
+
+        await page.goBack();
+        await expect(page.getByRole('button', { name: '진', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    test('로그인 화면은 문제를 화면 안에서 안내', async ({ page }) => {
         await page.goto('/login');
 
-        const usernameInput = page.getByPlaceholder('Email');
-        const passwordInput = page.getByPlaceholder('Password');
-        const loginButton = page.getByRole('button', { name: 'Log In' });
+        await page.getByLabel('이메일').fill('user@example.com');
+        await page.getByLabel('비밀번호').fill('short');
+        await page.getByRole('button', { name: '로그인', exact: true }).click();
+        await expect(page.getByText(/8자 이상의 비밀번호/)).toBeVisible();
 
-        await expect(usernameInput).toBeVisible();
-        await expect(passwordInput).toBeVisible();
-        await expect(loginButton).toBeVisible();
-
-        await usernameInput.fill('user@example.com');
-        await passwordInput.fill('Passw0rd!');
+        // 서버에 로그인 주소가 아직 없을 때
+        await page.getByLabel('비밀번호').fill('Passw0rd!');
+        await page.getByRole('button', { name: '로그인', exact: true }).click();
+        await expect(page.getByText(/로그인 기능을 준비하고 있어요/)).toBeVisible();
     });
 });

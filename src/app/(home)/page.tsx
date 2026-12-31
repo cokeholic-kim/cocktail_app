@@ -1,49 +1,41 @@
 "use client";
 
-import { CocktailCardProps } from "@/app/(common)/commonProps";
-import CocktailCard from "./cocktailCard";
-import MainBanner from "./MainBanner";
-import { useApiBody } from "@/app/(common)/useApiBody";
-import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
+import Link from "next/link";
+import type { Cocktail } from "@/app/(cocktails)/typeinterface";
 import { DataStateNotice, resolveListState } from "@/app/(common)/components/dataStateNotice";
+import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
+import { useApiBody } from "@/app/(common)/useApiBody";
+import CocktailCard from "./cocktailCard";
+import MainBanner, { type HomeBanner } from "./MainBanner";
+import PantryHero from "./PantryHero";
 
-export interface HomeBanner {
-    imagePath: string;
-    title: string;
-    src: string;
-    order: number;
-}
-
-// 등록된 배너가 없을 때 보여 주는 기본 배너
-const defaultBanners: HomeBanner[] = [
-    {
-        imagePath: "/assets/icon-384x384.png",
-        title: "Cocktail App",
-        src: "/",
-        order: 1,
-    },
-];
+const CARD_COUNT = 8;
 
 export default function Home() {
     const banners = useApiBody<HomeBanner[]>("/banner/getAllBanner");
-    const cocktails = useApiBody<CocktailCardProps[]>("/cocktail/getAll");
-    const bannerState = resolveListState(banners);
+    const cocktails = useApiBody<Cocktail[]>("/cocktail/getAll");
+    const list = cocktails?.data ?? [];
 
     return (
-        <section className={uiTokenStyles.layout.section}>
-            {bannerState !== "empty" && <DataStateNotice state={bannerState} pageLabel="배너" />}
-            {banners && <MainBanner banners={banners.data?.length ? banners.data : defaultBanners} />}
-            <DataStateNotice state={resolveListState(cocktails)} pageLabel="칵테일" />
-            <div className={uiTokenStyles.layout.content}>
-                {cocktails?.data?.map((cocktail) => (
-                    <CocktailCard
-                        key={cocktail.cocktailName}
-                        imagePath={cocktail.imagePath}
-                        cocktailName={cocktail.cocktailName}
-                        description={cocktail.description}
-                    />
-                ))}
-            </div>
-        </section>
+        <>
+            <PantryHero cocktails={list} />
+            {banners?.data && banners.data.length > 0 && <MainBanner banners={banners.data} />}
+            <section className={`${uiTokenStyles.layout.gutter} pb-14 pt-8 md:pt-14`}>
+                <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                    <h2 className={uiTokenStyles.heading.section}>칵테일 둘러보기</h2>
+                    {list.length > 0 && (
+                        <Link href="/cocktails" className={`${uiTokenStyles.button.text} font-semibold text-navy`}>
+                            칵테일 {list.length}개 모두 보기
+                        </Link>
+                    )}
+                </div>
+                <DataStateNotice state={resolveListState(cocktails)} pageLabel="칵테일" />
+                <div className={uiTokenStyles.layout.grid}>
+                    {list.slice(0, CARD_COUNT).map((cocktail) => (
+                        <CocktailCard key={cocktail.cocktailName} cocktail={cocktail} />
+                    ))}
+                </div>
+            </section>
+        </>
     );
 }

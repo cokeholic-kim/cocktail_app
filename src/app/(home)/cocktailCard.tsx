@@ -1,66 +1,27 @@
-"use client"
+import Link from "next/link";
+import type { Cocktail } from "@/app/(cocktails)/typeinterface";
+import CocktailPicture from "@/app/(common)/components/CocktailPicture";
+import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
+import { cocktailDetailPath } from "@/app/(common)/detailPaths";
+import { glassLabel, proofLabel } from "@/app/(common)/drinkLabels";
 
-import Image from 'next/image';
-import Link from 'next/link';
-import { CocktailCardProps } from '../(common)/commonProps';
-import { uiTokenStyles } from '@/app/(common)/components/uiTokens';
-import { cocktailDetailPath } from '@/app/(common)/detailPaths';
+export default function CocktailCard({ cocktail }: { cocktail: Cocktail }) {
+    const ingredientNames = cocktail.ingredients.map(({ ingredientName }) => ingredientName).join(", ");
 
-function CocktailCard({imagePath,cocktailName,description}:CocktailCardProps) {
-  
-
-
-  return (
-    <div className={`md:w-1/4 w-1/2 p-6 ${uiTokenStyles.card.base}`}>
-      <div className="w-full h-44 mb-4 relative">
-      <div className={uiTokenStyles.card.imageFrame}>
-      <Image
-          src={imagePath}
-          alt={cocktailName}
-          width={400}
-          height={300}
-          className="rounded-t-lg w-full h-full object-contain"
-        />
-      </div>
-      </div>
-      <div className="mb-4">
-        <p className={uiTokenStyles.card.title}>
-          {cocktailName}
-        </p>
-      </div>
-      <div className="mb-6">
-        <p className={uiTokenStyles.card.description}>
-          {description}
-        </p>
-      </div>
-      <div>
-        <Link
-          href={cocktailDetailPath(cocktailName)}
-          className={uiTokenStyles.button.primary}
-          >
-          Read more
-          <svg
-            className="rtl:rotate-180 w-3.5 h-3.5 ms-2"
-            aria-hidden="true"
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 14 10"
-          >
-            <path
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M1 5h12m0 0L9 1m4 4L9 9"
-            />
-          </svg>
+    return (
+        <Link href={cocktailDetailPath(cocktail.cocktailName)} className="group flex min-w-0 flex-col gap-3">
+            <span className={`${uiTokenStyles.card.picture} text-navy`}>
+                <CocktailPicture cocktail={cocktail} className="h-[130px] w-auto md:h-[168px]" />
+            </span>
+            <span className="flex min-w-0 flex-col gap-0.5">
+                <span className={`${uiTokenStyles.card.title} group-hover:text-brass-deep`}>
+                    {cocktail.cocktailName}
+                </span>
+                <span className={uiTokenStyles.card.description}>
+                    {proofLabel(cocktail.proof)}, {glassLabel(cocktail.glass)}
+                </span>
+                <span className={`${uiTokenStyles.card.description} truncate`}>{ingredientNames}</span>
+            </span>
         </Link>
-      </div>
-    </div>
-      
-    
-
-  );
+    );
 }
-
-export default CocktailCard

@@ -5,7 +5,6 @@ import React, { useMemo, useState } from "react";
 import SearchBox from "@/app/common/components/searchBox";
 import CocktailCard from "@/app/(home)/cocktailCard";
 import IngredientCard from "@/app/(ingredients)/ingredients/IngredientCard";
-import NewIngredientCard from "@/app/(ingredients)/ingredients/NewIngredientCard";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import {
     dataStateLabels,
@@ -79,7 +78,7 @@ function SkeletonCard({ count }: { count: number }) {
             {Array.from({ length: count }, (_, index) => (
                 <div
                     key={index}
-                    className="h-64 w-1/2 animate-pulse rounded-lg border border-gray-200 bg-gray-100 p-6 md:w-1/4"
+                    className="h-64 animate-pulse rounded-md bg-mist"
                 />
             ))}
         </>
@@ -146,8 +145,6 @@ function hasSearchKeyword(keyword: string): boolean {
 export default function DesignLabClient() {
     const [cocktailSearch, setCocktailSearch] = useState("");
     const [ingredientSearch, setIngredientSearch] = useState("");
-    const [isLogin, setIsLogin] = useState(false);
-    const [newIngredientRequested, setNewIngredientRequested] = useState(false);
     const [cocktailState, setCocktailState] = useState<DesignLabState>("ready");
     const [ingredientState, setIngredientState] = useState<DesignLabState>("ready");
 
@@ -191,19 +188,12 @@ export default function DesignLabClient() {
     );
 
     return (
-        <section className={uiTokenStyles.layout.section}>
+        <section className={`${uiTokenStyles.layout.section} ${uiTokenStyles.layout.gutter}`}>
             <section className="rounded-xl border bg-white p-4 shadow-sm">
                 <h2 className="mb-4 text-xl font-semibold">디자인 실험실 상태 샘플</h2>
                 <p className="mb-4 text-sm text-gray-500">
                     CocktailCard/IngredientCard 컴포넌트의 기본, 로딩, 에러 상태를 API 없이 확인합니다.
                 </p>
-                <button
-                    type="button"
-                    onClick={() => setIsLogin((prev) => !prev)}
-                    className="rounded bg-slate-900 px-4 py-2 text-sm text-white"
-                >
-                    로그인 상태 토글: {isLogin ? "ON" : "OFF"}
-                </button>
             </section>
 
             <section>
@@ -211,14 +201,14 @@ export default function DesignLabClient() {
                 <p className="mb-4 text-sm text-gray-500">
                     샘플 목록을 기반으로 기본/로딩/에러 상태를 즉시 전환해 보고 카드 출력 흐름을 점검합니다.
                 </p>
-                <SearchBox placeHolder="CocktailCard 검색" setSearchValue={setCocktailSearch} />
+                <SearchBox label="CocktailCard 검색" placeHolder="칵테일 이름" value={cocktailSearch} setSearchValue={setCocktailSearch} />
                 <StateButtons
                     states={demoStateStories}
                     activeState={cocktailState}
                     onChange={setCocktailState}
                     ariaPrefix="CocktailCard"
                 />
-                <div className={uiTokenStyles.layout.content}>
+                <div className={uiTokenStyles.layout.grid}>
                     {cocktailView.state === "loading" && <SkeletonCard count={2} />}
                     <StateSectionNotice
                         state={cocktailView.state}
@@ -228,9 +218,7 @@ export default function DesignLabClient() {
                     {cocktailView.items.map((cocktail) => (
                         <CocktailCard
                             key={cocktail.id}
-                            imagePath={cocktail.imagePath}
-                            cocktailName={cocktail.cocktailName}
-                            description={cocktail.description}
+                            cocktail={cocktail}
                         />
                     ))}
                 </div>
@@ -241,14 +229,14 @@ export default function DesignLabClient() {
                 <p className="mb-4 text-sm text-gray-500">
                     샘플 재료 목록에서 검색/로딩/에러/빈 상태 메시지를 함께 확인합니다.
                 </p>
-                <SearchBox placeHolder="IngredientCard 검색" setSearchValue={setIngredientSearch} />
+                <SearchBox label="IngredientCard 검색" placeHolder="재료 이름" value={ingredientSearch} setSearchValue={setIngredientSearch} />
                 <StateButtons
                     states={demoStateStories}
                     activeState={ingredientState}
                     onChange={setIngredientState}
                     ariaPrefix="IngredientCard"
                 />
-                <div className={uiTokenStyles.layout.content}>
+                <div className={uiTokenStyles.layout.grid}>
                     {ingredientView.state === "loading" && <SkeletonCard count={3} />}
                     <StateSectionNotice
                         state={ingredientView.state}
@@ -256,17 +244,13 @@ export default function DesignLabClient() {
                         text={ingredientView.message}
                     />
                     {ingredientView.items.map((ingredient) => (
-                        <IngredientCard key={ingredient.id} ingredient={ingredient} size="md:w-1/4 w-1/3" />
+                        <IngredientCard
+                            key={ingredient.id}
+                            ingredientName={ingredient.ingredientName}
+                            useCount={ingredient.useCount}
+                        />
                     ))}
-                    <NewIngredientCard
-                        handleClickNewIngredient={() => setNewIngredientRequested((prev) => !prev)}
-                        isLogin={isLogin}
-                        onRequestLogin={() => setIsLogin(true)}
-                    />
                 </div>
-                <p className="mt-2 text-sm text-gray-500">
-                    New ingredient 요청 상태: {newIngredientRequested ? "요청됨" : "대기"}
-                </p>
             </section>
 
             <section aria-label="상태 스냅샷 가이드" className="mt-8">

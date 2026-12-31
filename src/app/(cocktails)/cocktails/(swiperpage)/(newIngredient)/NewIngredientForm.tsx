@@ -1,3 +1,4 @@
+import { clearApiCache } from "@/app/(common)/useApiBody";
 import { BASE_URL } from "@/app/(common)/common";
 import Image from "next/image";
 import { useState } from "react";
@@ -147,6 +148,7 @@ export default function NewIngredientForm({setNewIngredientPage}:{setNewIngredie
           body: formData,
         })
         if(response.ok) {
+          clearApiCache();
           alert(`${newIngredient.ingredientName} 이 저장되었습니다.`)
           setNewIngredientPage(false);
         } else{

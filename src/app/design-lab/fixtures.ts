@@ -1,17 +1,9 @@
-import { CocktailCardProps } from "@/app/(common)/commonProps";
+import type { Cocktail } from "@/app/(cocktails)/typeinterface";
 import { DataViewState } from "@/app/(common)/components/dataStateNotice";
-import { IngredientCardData } from "@/app/(ingredients)/ingredients/IngredientCard";
 
 export type DesignLabState = DataViewState;
-export type DemoCocktail = CocktailCardProps & { id: string };
-export type DemoIngredient = IngredientCardData & { id: string };
-
-export interface HomeBanner {
-    imagePath: string;
-    title: string;
-    src: string;
-    order: number;
-}
+export type DemoCocktail = Cocktail & { id: string };
+export type DemoIngredient = { id: string; ingredientName: string; useCount: number };
 
 export type DemoResult<T> = {
     ok: boolean;
@@ -44,43 +36,46 @@ export const designLabSearchStateMessages = {
 
 export const designLabFallbackMessage = "샘플 데이터 조회 실패. 기본 상태로 전환합니다.";
 
+const DEMO_IMAGE = "/assets/questionMark.png";
+
 export const demoCocktails: DemoCocktail[] = [
     {
-        id: "cocktail-afternoon-glow",
-        imagePath: "/assets/icon-384x384.png",
-        cocktailName: "Afternoon Glow",
-        description: "A light citrus base with a syrup finish for warm notes.",
+        id: "cocktail-gimlet",
+        imagePath: DEMO_IMAGE,
+        cocktailName: "김렛",
+        description: null,
+        proof: 25,
+        glass: "COUPE",
+        method: "SHAKE",
+        garnish: "라임",
+        status: "ADMIN_REGISTERED",
+        ingredients: [
+            { ingredientName: "진", volume: 60, unit: "mL", imagePath: DEMO_IMAGE },
+            { ingredientName: "라임 주스", volume: 20, unit: "mL", imagePath: DEMO_IMAGE },
+            { ingredientName: "설탕 시럽", volume: 15, unit: "mL", imagePath: DEMO_IMAGE },
+        ],
     },
     {
-        id: "cocktail-lemon-basil-peach",
-        imagePath: "/assets/icon-384x384.png",
-        cocktailName: "Lemon Basil Peach",
-        description: "Herb-forward and citrusy with a cooling profile.",
+        id: "cocktail-screwdriver",
+        imagePath: DEMO_IMAGE,
+        cocktailName: "스크루드라이버",
+        description: null,
+        proof: 13,
+        glass: "HIGHBALL",
+        method: "BUILD",
+        garnish: "오렌지",
+        status: "ADMIN_REGISTERED",
+        ingredients: [
+            { ingredientName: "보드카", volume: 50, unit: "mL", imagePath: DEMO_IMAGE },
+            { ingredientName: "오렌지 주스", volume: 100, unit: "mL", imagePath: DEMO_IMAGE },
+        ],
     },
 ];
 
 export const demoIngredients: DemoIngredient[] = [
-    {
-        id: "ingredient-lemon",
-        ingredientName: "Lemon",
-        enName: "Lemon",
-        category: "Fruit",
-        imagePath: "/assets/icon-384x384.png",
-    },
-    {
-        id: "ingredient-mint",
-        ingredientName: "Mint",
-        enName: "Mint",
-        category: "Herb",
-        imagePath: "/assets/icon-384x384.png",
-    },
-    {
-        id: "ingredient-whiskey",
-        ingredientName: "Whiskey",
-        enName: "Whiskey",
-        category: "Spirit",
-        imagePath: "/assets/icon-384x384.png",
-    },
+    { id: "ingredient-gin", ingredientName: "진", useCount: 27 },
+    { id: "ingredient-lemon", ingredientName: "레몬 주스", useCount: 1 },
+    { id: "ingredient-mint", ingredientName: "민트", useCount: 0 },
 ];
 
 export const dataStateLabels: Record<DesignLabState, string> = {

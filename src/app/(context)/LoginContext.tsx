@@ -2,7 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { fetchApiBody } from "@/app/(common)/fetchUtils";
-import { postApi } from "@/app/(common)/memberApi";
+import { postApi, watchChanges } from "@/app/(common)/memberApi";
 import { connectPantry, disconnectPantry } from "@/app/(common)/usePantry";
 
 interface Member {
@@ -29,22 +29,45 @@ export const LoginContextProvider = ({ children }: { children: React.ReactNode }
     const [isChecking, setIsChecking] = useState(true);
     const [member, setMember] = useState<Member | null>(null);
 
-    const reload = useCallback(async () => {
+    /** 로그인이 풀린 것이 확실할 때만 부름. 서버가 잠깐 멈춘 때에는 화면을 그대로 둠 */
+    const leaveScreen = useCallback(() => {
+        setMember(null);
+        disconnectPantry();
+    }, []);
+
+    const load = useCallback(async (canSkip: boolean) => {
+        const isOutdated = watchChanges();
         const result = await fetchApiBody<Partial<Member> & { ingredients?: string[] }>("/my");
+        if (canSkip && isOutdated()) {
+            return;
+        }
         if (result.ok) {
             const { nickName = "", favorites = [], ingredients = [] } = result.data;
             setMember({ nickName, favorites });
             connectPantry(ingredients);
-        } else {
-            setMember(null);
+        } else if (result.status === 401) {
+            leaveScreen();
         }
         setIsChecking(false);
-    }, []);
+    }, [leaveScreen]);
+
+    const reload = useCallback(() => load(false), [load]);
 
     useEffect(() => {
         // eslint-disable-next-line react-hooks/set-state-in-effect
         void reload();
     }, [reload]);
+
+    // 다른 탭에서 로그아웃했거나 로그인 기간이 끝났는지 화면으로 돌아올 때 다시 확인
+    useEffect(() => {
+        const refresh = () => {
+            if (document.visibilityState === "visible") {
+                void load(true);
+            }
+        };
+        document.addEventListener("visibilitychange", refresh);
+        return () => document.removeEventListener("visibilitychange", refresh);
+    }, [load]);
 
     const toggleFavorite = useCallback(
         async (cocktailName: string) => {
@@ -61,13 +84,13 @@ export const LoginContextProvider = ({ children }: { children: React.ReactNode }
             apply(isFavorite);
             const result = await postApi("/my/favorite", { cocktailName, isFavorite });
             if (result.status === 401) {
-                setMember(null);
+                leaveScreen();
             } else if (!result.ok) {
                 apply(!isFavorite);
             }
             return result.ok;
         },
-        [member],
+        [member, leaveScreen],
     );
 
     const leave = useCallback(async (path: string) => {
@@ -75,11 +98,10 @@ export const LoginContextProvider = ({ children }: { children: React.ReactNode }
         // 이미 로그인이 풀린 상태면 화면도 로그아웃으로 맞춤
         const isLeft = result.ok || result.status === 401;
         if (isLeft) {
-            setMember(null);
-            disconnectPantry();
+            leaveScreen();
         }
         return isLeft;
-    }, []);
+    }, [leaveScreen]);
 
     const value = useMemo(
         () => ({

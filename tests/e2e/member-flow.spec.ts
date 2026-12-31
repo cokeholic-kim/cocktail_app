@@ -133,6 +133,61 @@ test.describe('회원 기능', () => {
         expect(state.ingredients).toEqual(['진']);
     });
 
+    test('저장하지 못한 재료는 다시 열었을 때 계정에 저장', async ({ page }) => {
+        const { state, handlers } = memberApi({ ingredients: ['토닉워터'] });
+        let isBroken = true;
+        await mockApi(page, {
+            ...handlers,
+            '/my/ingredients': (request) => (isBroken ? { status: 500, body: null } : handlers['/my/ingredients'](request)),
+        });
+        await page.goto('/myingredients');
+        await expect(page.getByText('1개를 골랐어요. 내 계정에 저장돼요.')).toBeVisible();
+        const failed = page.waitForResponse((response) => response.url().endsWith('/my/ingredients') && response.request().method() === 'POST');
+        await page.getByRole('button', { name: '진', exact: true }).click();
+        await failed;
+        expect(state.ingredients).toEqual(['토닉워터']);
+
+        isBroken = false;
+        await page.reload();
+        await expect(page.getByText('2개를 골랐어요. 내 계정에 저장돼요.')).toBeVisible();
+        await expect.poll(() => state.ingredients).toEqual(['토닉워터', '진']);
+    });
+
+    test('화면으로 돌아왔을 때 로그인이 끝났으면 계정의 재료를 지움', async ({ page }) => {
+        const { state, handlers } = memberApi({ ingredients: ['진'] });
+        await mockApi(page, handlers);
+        await page.goto('/myingredients');
+        await expect(page.getByText('1개를 골랐어요. 내 계정에 저장돼요.')).toBeVisible();
+
+        state.isLogin = false;
+        await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+        await expect(page.getByRole('link', { name: '로그인', exact: true })).toBeVisible();
+        expect(await page.evaluate(() => localStorage.getItem('soolae.pantry'))).toBe('[]');
+    });
+
+    test('서버가 잠깐 멈춰도 로그인과 재료를 유지', async ({ page }) => {
+        const { state, handlers } = memberApi({ ingredients: ['진'] });
+        let isBroken = false;
+        await mockApi(page, { ...handlers, '/my': (request) => (isBroken ? { status: 500, body: null } : handlers['/my'](request)) });
+        await page.goto('/myingredients');
+        await expect(page.getByText('1개를 골랐어요. 내 계정에 저장돼요.')).toBeVisible();
+
+        isBroken = true;
+        const failed = page.waitForResponse((response) => response.url().endsWith('/my') && response.status() === 500);
+        await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+        await failed;
+        await expect(page.getByText('1개를 골랐어요. 내 계정에 저장돼요.')).toBeVisible();
+        expect(state.ingredients).toEqual(['진']);
+    });
+
+    test('로그인한 적 없는 사람의 재료는 그대로 둠', async ({ page }) => {
+        await mockApi(page);
+        await page.goto('/myingredients');
+        await page.getByRole('button', { name: '진', exact: true }).click();
+        await page.reload();
+        await expect(page.getByRole('button', { name: '진', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    });
+
     test('탈퇴는 한 번 더 확인', async ({ page }) => {
         const { state, handlers } = memberApi();
         await mockApi(page, handlers);

@@ -5,7 +5,7 @@ interface PantryState {
     saved: string[];
     /** 이 브라우저의 재료를 이미 계정에 합쳤는지 */
     isLinked: boolean;
-    /** 계정 정보를 받기 전에 이 화면에서 재료를 바꿨는지 */
+    /** 이 브라우저에서 바꾼 재료를 아직 계정에 저장하지 못했는지 */
     isChanged: boolean;
 }
 

@@ -6,11 +6,12 @@ import { mergePantry } from "./pantryMerge";
 
 const STORAGE_KEY = "soolae.pantry";
 const LINKED_KEY = "soolae.pantry.linked";
+const CHANGED_KEY = "soolae.pantry.changed";
 const EMPTY: string[] = [];
 
 let current: string[] | null = null;
 let isConnected = false;
-let isChanged = false;
+let isChanged: boolean | null = null;
 let isSending = false;
 let needsSend = false;
 const listeners = new Set<() => void>();
@@ -49,6 +50,17 @@ function write(names: string[]) {
     listeners.forEach((listener) => listener());
 }
 
+/** 계정에 아직 저장하지 못한 변경이 있는지. 화면을 닫았다 열어도 기억함 */
+function hasChanged(): boolean {
+    isChanged ??= readStorage(CHANGED_KEY) === "1";
+    return isChanged;
+}
+
+function setChanged(value: boolean) {
+    isChanged = value;
+    writeStorage(CHANGED_KEY, value ? "1" : "");
+}
+
 /** 빠르게 여러 번 눌러도 순서가 뒤바뀌지 않도록 한 번에 하나씩, 마지막 상태를 보냄 */
 async function sendToAccount() {
     needsSend = true;
@@ -58,17 +70,20 @@ async function sendToAccount() {
     isSending = true;
     while (needsSend && isConnected) {
         needsSend = false;
-        await postApi("/my/ingredients", { ingredients: read() });
+        const result = await postApi("/my/ingredients", { ingredients: read() });
+        // 실패하면 표시를 남겨 두고, 다음에 내 정보를 받을 때 다시 보냄
+        if (result.ok && !needsSend && isConnected) {
+            setChanged(false);
+        }
     }
     isSending = false;
 }
 
 function change(names: string[]) {
     write(names);
+    setChanged(true);
     if (isConnected) {
         void sendToAccount();
-    } else {
-        isChanged = true;
     }
 }
 
@@ -89,20 +104,25 @@ const clear = () => change(EMPTY);
 /** 로그인하면 이 브라우저의 재료와 계정의 재료를 맞추고, 그 뒤로는 바꿀 때마다 계정에 저장 */
 export function connectPantry(saved: string[]) {
     const local = read();
-    const merged = mergePantry({ local, saved, isLinked: readStorage(LINKED_KEY) === "1", isChanged });
+    const merged = mergePantry({ local, saved, isLinked: readStorage(LINKED_KEY) === "1", isChanged: hasChanged() });
     isConnected = true;
-    isChanged = false;
     writeStorage(LINKED_KEY, "1");
     write(merged);
     if (merged.length !== saved.length || merged.some((name) => !saved.includes(name))) {
+        setChanged(true);
         void sendToAccount();
+    } else {
+        setChanged(false);
     }
 }
 
-/** 로그아웃하면 다른 사람이 보지 못하게 이 브라우저에서 지움. 계정에는 남아 있음 */
+/** 로그아웃하면 다른 사람이 보지 못하게 이 브라우저에서 지움. 로그인한 적 없이 고른 재료는 그대로 둠 */
 export function disconnectPantry() {
+    if (!isConnected && readStorage(LINKED_KEY) !== "1") {
+        return;
+    }
     isConnected = false;
-    isChanged = false;
+    setChanged(false);
     writeStorage(LINKED_KEY, "");
     write(EMPTY);
 }

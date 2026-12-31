@@ -41,7 +41,7 @@ function Favorites({ names }: { names: string[] }) {
 
 export default function MyPageContent() {
     const router = useRouter();
-    const { isChecking, member, isAdmin } = useLoginContext();
+    const { isChecking, member, isEditor, isAdmin } = useLoginContext();
     const { owned } = usePantry();
 
     if (!member) {
@@ -71,10 +71,17 @@ export default function MyPageContent() {
                         재료로 찾기
                     </Link>
                 </p>
-                {isAdmin && (
-                    <Link href="/admin" className={`${uiTokenStyles.button.text} mt-2`}>
-                        관리자 화면
-                    </Link>
+                {isEditor && (
+                    <p className="mt-2 flex gap-5">
+                        <Link href="/stories/mine" className={uiTokenStyles.button.text}>
+                            내가 쓴 글
+                        </Link>
+                        {isAdmin && (
+                            <Link href="/admin" className={uiTokenStyles.button.text}>
+                                관리자 화면
+                            </Link>
+                        )}
+                    </p>
                 )}
             </div>
             <section>

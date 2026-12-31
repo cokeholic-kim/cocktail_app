@@ -15,6 +15,7 @@ import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { cocktailDetailPath, ingredientDetailPath } from "@/app/(common)/detailPaths";
 import { amountLabel, glassLabel, methodLabel, proofLabel } from "@/app/(common)/drinkLabels";
 import { useApiBody } from "@/app/(common)/useApiBody";
+import RelatedStories from "@/app/(stories)/RelatedStories";
 import { findSimilar } from "./findSimilar";
 
 const SERVINGS = [1, 2, 4];
@@ -180,6 +181,7 @@ function CocktailDetail() {
                 <Steps steps={steps} />
             </div>
             <SimilarCocktails cocktail={cocktail} />
+            <RelatedStories type="cocktail" name={cocktail.cocktailName} />
         </article>
     );
 }

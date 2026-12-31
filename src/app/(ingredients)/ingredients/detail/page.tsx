@@ -14,6 +14,7 @@ import { cocktailDetailPath } from "@/app/(common)/detailPaths";
 import { categoryLabel } from "@/app/(common)/drinkLabels";
 import { useApiBody } from "@/app/(common)/useApiBody";
 import { usePantry } from "@/app/(common)/usePantry";
+import RelatedStories from "@/app/(stories)/RelatedStories";
 import type { Ingredient } from "../page";
 
 const CARD_COUNT = 8;
@@ -113,6 +114,7 @@ function IngredientDetail() {
                 </div>
             </div>
             <UsedCocktails ingredient={ingredient} />
+            <RelatedStories type="ingredient" name={ingredient.ingredientName} />
         </article>
     );
 }

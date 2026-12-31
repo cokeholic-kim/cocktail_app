@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { IconType } from "react-icons";
 import { BiDrink } from "react-icons/bi";
-import { RiHome4Line, RiSearchLine } from "react-icons/ri";
+import { RiBookOpenLine, RiHome4Line, RiSearchLine } from "react-icons/ri";
 import { TbBottle } from "react-icons/tb";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { isCurrentMenu, MENU_ITEMS } from "./menuItems";
@@ -14,6 +14,7 @@ const ICONS: Record<(typeof MENU_ITEMS)[number]["href"], IconType> = {
     "/cocktails": BiDrink,
     "/myingredients": RiSearchLine,
     "/ingredients": TbBottle,
+    "/stories": RiBookOpenLine,
 };
 
 /** 꼬리말과 휴대폰용 아래 메뉴. 넓은 화면의 메뉴는 TopNavigation에 있음 */

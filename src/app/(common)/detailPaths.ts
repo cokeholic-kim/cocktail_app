@@ -4,3 +4,7 @@ import { encodeRouteSegment } from "./securityValidation";
 export const cocktailDetailPath = (name: string) => `/cocktails/detail?name=${encodeRouteSegment(name)}`;
 
 export const ingredientDetailPath = (name: string) => `/ingredients/detail?name=${encodeRouteSegment(name)}`;
+
+export const storyDetailPath = (id: number) => `/stories/detail?id=${id}`;
+
+export const storyEditPath = (id?: number) => (id === undefined ? "/stories/edit" : `/stories/edit?id=${id}`);

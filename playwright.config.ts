@@ -11,6 +11,8 @@ export default defineConfig({
     reporter: [['list'], ['html', { outputFolder: 'playwright-report', open: 'never' }]],
     use: {
         baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:3000',
+        // 서비스 워커가 요청을 가져가면 테스트의 API 응답 대체가 적용되지 않음
+        serviceWorkers: 'block',
         trace: 'retain-on-failure',
         screenshot: 'only-on-failure',
         video: 'retain-on-failure',

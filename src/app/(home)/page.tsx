@@ -1,22 +1,11 @@
-import { BASE_URL } from "@/app/(common)/common";
+"use client";
+
 import { CocktailCardProps } from "@/app/(common)/commonProps";
 import CocktailCard from "./cocktailCard";
 import MainBanner from "./MainBanner";
-import { fetchWithCookie } from "@/app/(common)/fetchUtils";
-import { AUTH_COOKIE_NAME } from "@/app/(common)/constants";
+import { useApiBody } from "@/app/(common)/useApiBody";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
-import {
-    DataStateNotice,
-    DataViewState,
-    normalizeErrorMessage,
-    resolveDataState,
-} from "@/app/(common)/components/dataStateNotice";
-
-type ApiEnvelope<T> = {
-    body: T;
-};
-
-type HomePageState = Exclude<DataViewState, "loading">;
+import { DataStateNotice, resolveListState } from "@/app/(common)/components/dataStateNotice";
 
 export interface HomeBanner {
     imagePath: string;
@@ -25,15 +14,8 @@ export interface HomeBanner {
     order: number;
 }
 
-const fallbackCocktails: CocktailCardProps[] = [
-    {
-        imagePath: "/assets/icon-384x384.png",
-        cocktailName: "Sample Cocktail",
-        description: "No backend connection. UI preview is shown with fallback data.",
-    },
-];
-
-const fallbackBanners: HomeBanner[] = [
+// 등록된 배너가 없을 때 보여 주는 기본 배너
+const defaultBanners: HomeBanner[] = [
     {
         imagePath: "/assets/icon-384x384.png",
         title: "Cocktail App",
@@ -42,36 +24,20 @@ const fallbackBanners: HomeBanner[] = [
     },
 ];
 
-async function getCocktail() {
-    return fetchWithCookie<ApiEnvelope<CocktailCardProps[]>>(`${BASE_URL}/cocktail/getAll`, AUTH_COOKIE_NAME, {
-        fallback: { body: [] },
-    });
-}
-
-async function getBanner() {
-    return fetchWithCookie<ApiEnvelope<HomeBanner[]>>(`${BASE_URL}/banner/getAllBanner`, AUTH_COOKIE_NAME, {
-        fallback: { body: [] },
-    });
-}
-
-export default async function Home() {
-    const [cocktails, bannersData] = await Promise.all([getCocktail(), getBanner()]);
-    const cocktailsData: CocktailCardProps[] = cocktails.ok ? cocktails.data?.body ?? [] : [];
-    const banners = bannersData.ok ? bannersData.data?.body ?? [] : [];
-    const bannerErrorMessage = normalizeErrorMessage([bannersData.error]);
-    const cocktailErrorMessage = normalizeErrorMessage([cocktails.error]);
-    const bannerState: HomePageState = resolveDataState(bannersData.ok, banners.length > 0);
-    const cocktailState: HomePageState = resolveDataState(cocktails.ok, cocktailsData.length > 0);
+export default function Home() {
+    const banners = useApiBody<HomeBanner[]>("/banner/getAllBanner");
+    const cocktails = useApiBody<CocktailCardProps[]>("/cocktail/getAll");
+    const bannerState = resolveListState(banners);
 
     return (
         <section className={uiTokenStyles.layout.section}>
-            <DataStateNotice state={bannerState} pageLabel="Home Banner" message={bannerErrorMessage} />
-            <MainBanner banners={banners.length > 0 ? banners : fallbackBanners} />
-            <DataStateNotice state={cocktailState} pageLabel="Home Cocktail" message={cocktailErrorMessage} />
+            {bannerState !== "empty" && <DataStateNotice state={bannerState} pageLabel="배너" />}
+            {banners && <MainBanner banners={banners.data?.length ? banners.data : defaultBanners} />}
+            <DataStateNotice state={resolveListState(cocktails)} pageLabel="칵테일" />
             <div className={uiTokenStyles.layout.content}>
-                {(cocktailsData.length > 0 ? cocktailsData : fallbackCocktails).map((cocktail, index) => (
+                {cocktails?.data?.map((cocktail) => (
                     <CocktailCard
-                        key={index}
+                        key={cocktail.cocktailName}
                         imagePath={cocktail.imagePath}
                         cocktailName={cocktail.cocktailName}
                         description={cocktail.description}

@@ -21,7 +21,6 @@
     "test:e2e:report": "playwright show-report",
     "test:unit": "vitest run",
     "test:unit:watch": "vitest",
-    "start": "next start",
     "lint": "eslint ."
   },
   "engines": {

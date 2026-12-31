@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { uiTokenStyles } from '@/app/(common)/components/uiTokens';
-import { encodeRouteSegment } from '@/app/(common)/securityValidation';
+import { ingredientDetailPath } from '@/app/(common)/detailPaths';
 
 export interface IngredientCardData {
   ingredientName: string;
@@ -41,7 +41,7 @@ function IngredientCard({ ingredient, size }: { ingredient: IngredientCardData; 
       </div>
       <div>
         <Link
-          href={`/ingredients/${encodeRouteSegment(ingredient.ingredientName)}`}
+          href={ingredientDetailPath(ingredient.ingredientName)}
           className={uiTokenStyles.button.primary}
         >
           Read more

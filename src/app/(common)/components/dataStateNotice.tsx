@@ -1,3 +1,5 @@
+import type { FetchResult } from "../fetchUtils";
+
 export type DataViewState = "ready" | "loading" | "empty" | "error";
 
 interface DataStateNoticeProps {
@@ -6,16 +8,14 @@ interface DataStateNoticeProps {
     message?: string;
 }
 
-export function resolveDataState(hasResponse: boolean, hasData: boolean) {
-    if (!hasResponse) {
+export function resolveListState(result: FetchResult<unknown[]> | null): DataViewState {
+    if (!result) {
+        return "loading";
+    }
+    if (!result.ok) {
         return "error";
     }
-    return hasData ? "ready" : "empty";
-}
-
-export function normalizeErrorMessage(errors: Array<string | null | undefined>) {
-    const visibleErrors = errors.filter((error): error is string => Boolean(error));
-    return visibleErrors.length > 0 ? visibleErrors.join(" | ") : undefined;
+    return result.data.length > 0 ? "ready" : "empty";
 }
 
 function getStatusClassName(state: DataViewState) {
@@ -36,12 +36,12 @@ function getStatusText(state: DataViewState, pageLabel: string, message?: string
         return `${pageLabel}: Ready`;
     }
     if (state === "loading") {
-        return `${pageLabel}: ${message ?? "Loading..."}`;
+        return `${pageLabel}: ${message ?? "불러오는 중입니다."}`;
     }
     if (state === "error") {
-        return `${pageLabel}: ${message ?? "Error occurred. Fallback content is rendered."}`;
+        return `${pageLabel}: ${message ?? "불러오지 못했습니다. 잠시 후 다시 시도해 주세요."}`;
     }
-    return `${pageLabel}: ${message ?? "No data available. Notice message is shown."}`;
+    return `${pageLabel}: ${message ?? "등록된 내용이 없습니다."}`;
 }
 
 export function DataStateNotice({ state, pageLabel, message }: DataStateNoticeProps) {
@@ -56,7 +56,6 @@ export function DataStateNotice({ state, pageLabel, message }: DataStateNoticePr
             <p className="font-semibold" role="status" aria-live="polite">
                 {statusText}
             </p>
-            <p className="mt-1 text-xs opacity-80">Page state changed: {state}.</p>
         </div>
     );
 }

@@ -1,86 +1,39 @@
-import { cookies } from "next/headers";
-import { AUTH_COOKIE_NAME } from "@/app/(common)/constants";
+import { BASE_URL } from "./common";
 import { logWarn } from "./safeLogger";
 
-export type FetchResult<T> = {
-    ok: boolean;
-    data: T;
-    status: number;
-    error: string | null;
-};
+export type FetchResult<T> =
+    | { ok: true; data: T; status: number; error: null }
+    | { ok: false; data: null; status: number; error: string };
 
-export async function fetchWithCookie<T>(
-    url: string,
-    cookieName: string = AUTH_COOKIE_NAME,
-    options?: { fallback: T },
-) {
-    const authToken = (await cookies()).get(cookieName);
-    const fallback = options?.fallback;
-    const headers: Record<string, string> = {
-        "Content-Type": "application/json",
-    };
+function failure(status: number, error: string) {
+    return { ok: false, data: null, status, error } as const;
+}
 
-    if (authToken?.value) {
-        const safeCookieName = /^[A-Za-z0-9_-]{1,64}$/.test(cookieName) ? cookieName : AUTH_COOKIE_NAME;
-        headers["Cookie"] = `${safeCookieName}=${authToken.value}`;
-    }
-
+/** API 응답 `{ result, body }`에서 body만 꺼냅니다. 실패해도 예외를 던지지 않습니다. */
+export async function fetchApiBody<T>(path: string): Promise<FetchResult<T>> {
     try {
-        const response = await fetch(url, {
-            headers,
+        const response = await fetch(`${BASE_URL}${path}`, {
+            headers: { Accept: "application/json" },
         });
 
         if (!response.ok) {
-            return {
-                ok: false,
-                data: fallback as T,
-                status: response.status,
-                error: `HTTP error! status: ${response.status}`,
-            };
+            return failure(response.status, `HTTP error! status: ${response.status}`);
         }
 
         const contentType = response.headers.get("content-type") || "";
         if (!contentType.includes("application/json")) {
-            return {
-                ok: false,
-                data: fallback as T,
-                status: response.status,
-                error: "Unexpected response content type",
-            };
+            return failure(response.status, "Unexpected response content type");
         }
 
-        const text = await response.text();
-        if (!text.trim()) {
-            return {
-                ok: false,
-                data: fallback as T,
-                status: response.status,
-                error: "Empty response body",
-            };
+        const payload = await response.json().catch(() => null) as { body?: T } | null;
+        if (payload?.body == null) {
+            return failure(response.status, "Invalid response format");
         }
 
-        try {
-            const data = JSON.parse(text) as T;
-            return { ok: true, data, status: response.status, error: null };
-        } catch (error) {
-            const message = error instanceof Error ? error.message : "Invalid JSON response";
-            logWarn("Fetch response json parse failed:", message);
-            return {
-                ok: false,
-                data: fallback as T,
-                status: response.status,
-                error: "Invalid response format",
-            };
-        }
+        return { ok: true, data: payload.body, status: response.status, error: null };
     } catch (error) {
         const message = error instanceof Error ? error.message : "Unknown fetch error";
         logWarn("Fetch failed:", message);
-        return {
-            ok: false,
-            data: fallback as T,
-            status: 0,
-            error: message,
-        };
+        return failure(0, message);
     }
 }
-

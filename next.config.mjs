@@ -1,63 +1,22 @@
 import withPWA from 'next-pwa';
+import defaultRuntimeCaching from 'next-pwa/cache.js';
 
 const isDev = process.env.NODE_ENV === 'development';
-const apiOrigin = process.env.NEXT_PUBLIC_API_URL || '';
-const apiHost = (() => {
-    try {
-        return new URL(apiOrigin).origin;
-    } catch {
-        return '';
-    }
-})();
 
-const connectSrc = ['self'];
-if (apiHost) {
-    connectSrc.push(apiHost);
-}
-
-const securityHeaders = [
-    {
-        key: 'Content-Security-Policy',
-        value:
-            `default-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; ` +
-            `img-src 'self' data: https://s3.ap-northeast-2.amazonaws.com https://wallpapers.com; ` +
-            `script-src 'self' 'unsafe-inline'; ` +
-            `connect-src ${connectSrc.join(' ')}; ` +
-            "style-src 'self' 'unsafe-inline'; " +
-            "font-src 'self';",
-    },
-    { key: 'X-Content-Type-Options', value: 'nosniff' },
-    { key: 'X-Frame-Options', value: 'DENY' },
-    { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-    { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-    { key: 'Cross-Origin-Resource-Policy', value: 'same-origin' },
-    { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
-    { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
-];
+// 로컬에서 띄운 PHP API 주소. 배포한 화면은 같은 도메인의 /back 을 쓰므로 개발 서버에서만 사용
+const backendUrl = process.env.BACKEND_URL || 'http://127.0.0.1:8000';
 
 const nextConfig = {
     turbopack: {},
-    images: {
-        remotePatterns: [
-            {
-                protocol: 'https',
-                hostname: 's3.ap-northeast-2.amazonaws.com',
-            },
-            {
-                protocol: 'https',
-                hostname: 'wallpapers.com',
-            },
-        ],
-    },
-    output: 'standalone',
-    async headers() {
-        return [
-            {
-                source: '/:path*',
-                headers: securityHeaders,
-            },
-        ];
-    },
+    // 공유 호스팅에는 이미지 최적화 서버가 없으므로 원본을 그대로 사용
+    images: { unoptimized: true },
+    ...(isDev
+        ? {
+              async rewrites() {
+                  return [{ source: '/back/:path*', destination: `${backendUrl}/back/:path*` }];
+              },
+          }
+        : { output: 'export' }),
 };
 
 export default withPWA({
@@ -65,4 +24,12 @@ export default withPWA({
     dest: 'public',
     register: true,
     skipWaiting: true,
+    runtimeCaching: [
+        // 로그인 상태나 예전 목록이 남지 않도록 API 응답은 저장하지 않음. 먼저 맞는 규칙이 적용되므로 맨 앞에 둠
+        {
+            urlPattern: ({ url }) => self.origin === url.origin && url.pathname.startsWith('/back/'),
+            handler: 'NetworkOnly',
+        },
+        ...defaultRuntimeCaching,
+    ],
 })(nextConfig);

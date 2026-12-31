@@ -1,0 +1,91 @@
+import type { Page } from '@playwright/test';
+
+const IMAGE = '/assets/questionMark.png';
+
+const ginTonic = {
+    cocktailName: '진토닉',
+    proof: 12,
+    glass: 'HIGHBALL',
+    method: 'BUILD',
+    garnish: '라임 조각',
+    description: '진과 토닉워터로 만드는 칵테일',
+    imagePath: IMAGE,
+    status: 'ADMIN_REGISTERED',
+    ingredients: [
+        { ingredientName: '진', volume: 45, unit: 'mL', imagePath: IMAGE },
+        { ingredientName: '토닉워터', volume: 120, unit: 'mL', imagePath: IMAGE },
+    ],
+};
+
+export const SPECIAL_NAME = '럼 & 콜라 1/2 + 100%';
+
+const cocktails = [ginTonic, { ...ginTonic, cocktailName: SPECIAL_NAME, description: null }];
+
+const ingredients = [
+    {
+        ingredientName: '진',
+        enName: 'Gin',
+        category: 'AlchoholStrong',
+        imagePath: IMAGE,
+        usedCocktail: [{ cocktailName: '진토닉', imagePath: IMAGE }],
+    },
+    { ingredientName: '토닉워터', enName: 'Tonic Water', category: 'Etc', imagePath: IMAGE, usedCocktail: [] },
+];
+
+type Reply = { status: number; body: unknown };
+export type ApiHandler = (request: { name: string | null; json: () => unknown }) => Reply;
+
+const ok = (body: unknown): Reply => ({ status: 200, body });
+const missing: Reply = { status: 400, body: null };
+
+const defaultHandlers: Record<string, ApiHandler> = {
+    '/banner/getAllBanner': () => ok([{ imagePath: IMAGE, title: '칵테일 둘러보기', src: '/cocktails', order: 1 }]),
+    '/cocktail/getAll': () => ok(cocktails),
+    '/cocktail/getDetail': ({ name }) => {
+        const found = cocktails.find((cocktail) => cocktail.cocktailName === name);
+        return found ? ok(found) : missing;
+    },
+    '/cocktail/glass': () => ok(['HIGHBALL', 'MARTINI']),
+    '/cocktail/method': () => ok(['BUILD', 'SHAKE']),
+    '/ingredient/getAll': () => ok(ingredients),
+    '/ingredient/getDetail': ({ name }) => {
+        const found = ingredients.find((ingredient) => ingredient.ingredientName === name);
+        return found ? ok(found) : missing;
+    },
+    '/ingredient/getFitCocktailList': ({ json }) => {
+        const { myIngredient } = json() as { myIngredient: string[] };
+        return ok([
+            {
+                cocktailName: '진토닉',
+                imagePath: IMAGE,
+                includeIngredients: myIngredient,
+                excludeIngredient: ['토닉워터'],
+            },
+        ]);
+    },
+};
+
+/** /back API를 정해 둔 응답으로 대신합니다. 목록에 없는 주소는 404로 응답합니다. */
+export async function mockApi(page: Page, overrides: Record<string, ApiHandler> = {}) {
+    const handlers = { ...defaultHandlers, ...overrides };
+
+    await page.route(
+        (url) => url.pathname.startsWith('/back/'),
+        async (route) => {
+            const url = new URL(route.request().url());
+            const handler = handlers[url.pathname.slice('/back'.length)];
+            const reply = handler
+                ? handler({ name: url.searchParams.get('name'), json: () => route.request().postDataJSON() })
+                : { status: 404, body: null };
+
+            await route.fulfill({
+                status: reply.status,
+                contentType: 'application/json; charset=utf-8',
+                body: JSON.stringify({
+                    result: { resultCode: reply.status, resultMessage: '', resultDescription: '' },
+                    body: reply.body,
+                }),
+            });
+        },
+    );
+}

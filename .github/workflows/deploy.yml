@@ -1,0 +1,133 @@
+# 공유호스팅(FTP 전용) 화면 검사와 배포
+#   html/        <- root/ (도메인 루트 .htaccess)
+#   html/front/  <- out/ (Next.js 정적 빌드 결과)
+#   html/file/   <- file/ (이미지 폴더 설정)
+# PHP API(html/back/)는 별도 비공개 저장소에서 배포함
+#
+# production environment 의 Variables 에 DEPLOY_ENABLED=true 가 있어야 FTP 업로드가 실행됨
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '24'
+
+jobs:
+  check:
+    name: 검사와 빌드
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run lint
+
+      - run: npm run test:unit
+
+      - run: npm run check:deps-compat
+
+      - run: npm run build
+
+      # Next.js 가 만드는 타입 파일이 필요해서 빌드 뒤에 실행
+      - run: npm run typecheck
+
+  e2e:
+    name: 화면 테스트
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx playwright install --with-deps chromium
+
+      - run: npm run test:e2e
+
+  deploy:
+    name: 빌드 및 FTP 업로드
+    needs: [check, e2e]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      FTP_BASE_DIR: ${{ vars.FTP_BASE_DIR || 'html/' }}
+    # DEPLOY_ENABLED 는 production environment 변수라 job if 에서는 읽히지 않아 step 마다 확인
+    steps:
+      - if: vars.DEPLOY_ENABLED == 'true'
+        uses: actions/checkout@v4
+
+      - if: vars.DEPLOY_ENABLED == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - if: vars.DEPLOY_ENABLED == 'true'
+        run: npm ci
+
+      - if: vars.DEPLOY_ENABLED == 'true'
+        run: npm run build
+
+      - if: vars.DEPLOY_ENABLED == 'true'
+        name: 업로드 - html/ (도메인 루트 .htaccess)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: ${{ vars.FTP_PORT || 21 }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftp' }}
+          local-dir: ./root/
+          server-dir: ${{ env.FTP_BASE_DIR }}
+
+      - if: vars.DEPLOY_ENABLED == 'true'
+        name: 업로드 - html/front/
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: ${{ vars.FTP_PORT || 21 }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftp' }}
+          local-dir: ./out/
+          server-dir: ${{ env.FTP_BASE_DIR }}front/
+
+      - if: vars.DEPLOY_ENABLED == 'true'
+        name: 업로드 - html/file/
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: ${{ vars.FTP_PORT || 21 }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftp' }}
+          local-dir: ./file/
+          server-dir: ${{ env.FTP_BASE_DIR }}file/
+          # 서버에서 올린 이미지(html/file/uploads/)는 배포가 건드리지 않도록 제외
+          exclude: |
+            **/.git*
+            **/.git*/**
+            uploads/**

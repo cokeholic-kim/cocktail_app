@@ -75,6 +75,35 @@
 </pre>
 
 
+## 실행과 배포
+
+화면은 Next.js 정적 파일로 빌드하고, API는 별도 비공개 저장소의 PHP(PHP 8.4, MySQL 8.0)가 같은 도메인의 `/back`에서 제공합니다.
+
+| 저장소 경로 | 서버 경로 | 내용 |
+|---|---|---|
+| `root/` | `html/` | 주소 연결과 보안 헤더(`.htaccess`) |
+| `out/` (빌드 결과) | `html/front/` | 화면 |
+| `file/` | `html/file/` | 이미지 폴더 설정. 서버에서 올린 `uploads/`는 배포가 건드리지 않음 |
+
+### 로컬 실행
+
+```bash
+npm ci
+npm run dev      # /back 요청은 http://127.0.0.1:8000 의 PHP API로 전달. 다른 주소는 BACKEND_URL로 지정
+npm run build    # out/ 에 정적 파일 생성
+```
+
+### 배포
+
+`main`에 반영되면 GitHub Actions(`.github/workflows/deploy.yml`)가 빌드해서 FTP로 올립니다.
+`production` environment에 아래 값을 넣기 전에는 업로드하지 않습니다.
+
+| 종류 | 이름 | 내용 |
+|---|---|---|
+| Variables | `DEPLOY_ENABLED` | `true`일 때만 업로드 |
+| Variables | `FTP_BASE_DIR`, `FTP_PORT`, `FTP_PROTOCOL` | 선택. 기본값은 `html/`, `21`, `ftp` |
+| Secrets | `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD` | FTP 접속 정보 |
+
 ## 업그레이드 운영 가이드
 
 ### 버전 정책

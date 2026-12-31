@@ -1,0 +1,61 @@
+# 도메인 루트(html/) 설정
+# 주소창은 그대로 두고 실제 파일은 html/front/ 에서 제공
+#   /back/...  -> PHP API (html/back/, 별도 비공개 저장소에서 배포)
+#   /file/...  -> 이미지 등 정적 파일 (html/file/)
+#   그 외      -> Next.js 정적 빌드 결과 (html/front/). /cocktails 는 front/cocktails.html
+# ※ 공유호스팅은 일부 지시어(SetEnv, ForceType, RemoveType 등)를 쓰면 폴더 전체가 500 오류가 나므로 쓰지 말 것
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /front/404.html
+
+# 보안 응답 헤더: 아래 폴더(back, file, front)의 응답과 오류 화면에도 함께 붙음
+#   Next.js 가 HTML 안에 시작 스크립트를 넣기 때문에 script-src 에 'unsafe-inline' 이 필요함
+#   Strict-Transport-Security 는 브라우저가 30일 동안 기억함. https 를 끄려면 먼저 max-age=0 으로 배포할 것
+<IfModule mod_headers.c>
+    Header always set Content-Security-Policy "default-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; img-src 'self' data:; script-src 'self' 'unsafe-inline'; connect-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    Header always set Cross-Origin-Resource-Policy "same-origin"
+    Header always set Cross-Origin-Opener-Policy "same-origin"
+    Header always set Strict-Transport-Security "max-age=2592000"
+</IfModule>
+
+# 배포 도구(FTP-Deploy-Action)가 서버에 남기는 파일 목록은 웹에서 열 수 없게 막음
+<FilesMatch "^\.ftp-deploy-sync-state\.json$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # http 로 들어오면 https 로 이동. 프록시 뒤에서 반복 이동하지 않도록 X-Forwarded-Proto 도 확인
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+    # API, 정적 파일, 이미 front 로 재작성된 요청은 그대로 통과
+    RewriteRule ^(back|file|front)(/|$) - [L]
+
+    # 빌드 결과에 파일로 남지만 공개하지 않는 화면
+    RewriteRule ^(design-lab|_not-found|404)(/|\.|$) - [R=404,L]
+
+    RewriteRule ^$ front/index.html [L]
+
+    # 화면 주소: /cocktails/ 는 /cocktails 로 모으고, /cocktails 는 front/cocktails.html 로 제공
+    RewriteCond %{DOCUMENT_ROOT}/front/$1.html -f
+    RewriteRule ^(.+)/$ /$1 [R=301,L]
+    RewriteCond %{DOCUMENT_ROOT}/front/$1.html -f
+    RewriteRule ^(.+)$ front/$1.html [L]
+
+    # JS, CSS, 아이콘 등 front 폴더에 있는 파일
+    RewriteCond %{DOCUMENT_ROOT}/front/$1 -f
+    RewriteRule ^(.+)$ front/$1 [L]
+</IfModule>

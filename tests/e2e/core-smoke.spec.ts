@@ -1,11 +1,14 @@
 ﻿import { expect, test } from '@playwright/test';
+import { mockApi } from './mockApi';
 
 const CRASH_HINTS = ['application error', 'hydration', 'minified React error'];
 
 const criticalPaths = [
     '/',
     '/cocktails',
+    '/cocktails/detail?name=%EC%A7%84%ED%86%A0%EB%8B%89',
     '/ingredients',
+    '/ingredients/detail?name=%EC%A7%84',
     '/myingredients',
     '/login',
     '/join',
@@ -14,6 +17,7 @@ const criticalPaths = [
 test.describe('핵심 경로 접근성 스모크', () => {
     for (const path of criticalPaths) {
         test(`기본 경로 ${path} 로드`, async ({ page }) => {
+            await mockApi(page);
             const response = await page.goto(path, { waitUntil: 'domcontentloaded' });
 
             const status = response?.status() ?? 200;
@@ -28,7 +32,7 @@ test.describe('핵심 경로 접근성 스모크', () => {
                 expect(lowered.includes(hint)).toBeFalsy();
             }
 
-            await page.screenshot({ path: `test-results/${path.replaceAll('/', '_') || 'home'}-smoke.png` });
+            await page.screenshot({ path: `test-results/${path.replace(/[^A-Za-z]/g, '_')}-smoke.png` });
         });
     }
 });

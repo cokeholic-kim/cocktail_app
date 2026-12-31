@@ -1,65 +1,24 @@
-import { BASE_URL } from "@/app/(common)/common";
+"use client";
+
+import { Suspense } from "react";
 import Image from "next/image";
-import { fetchWithCookie } from "@/app/(common)/fetchUtils";
-import { OfflineDataNotice } from "@/app/(common)/offlineMode";
+import { useSearchParams } from "next/navigation";
+import type { Cocktail } from "@/app/(cocktails)/typeinterface";
+import { DetailNotice } from "@/app/(common)/components/detailNotice";
+import { useApiBody } from "@/app/(common)/useApiBody";
 
-type ApiEnvelope<T> = {
-    body: T;
-}
+function CocktailDetail() {
+    const name = useSearchParams().get("name") ?? "";
+    const result = useApiBody<Cocktail>(`/cocktail/getDetail?name=${encodeURIComponent(name)}`);
 
-interface Cocktail {
-    cocktailName: string;
-    proof: number;
-    glass: string;
-    method: string;
-    garnish: string;
-    description: string | null;
-    imagePath: string;
-    ingredients: Ingredient[];
-}
+    if (!result?.ok) {
+        return <DetailNotice result={result} pageLabel={name || "칵테일"} />;
+    }
 
-interface Ingredient {
-    ingredientName: string;
-    volume: number;
-    unit: string;
-    imagePath: string;
-}
-
-const fallbackCocktail: Cocktail = {
-    cocktailName: "Sample Cocktail",
-    proof: 18,
-    glass: "Cocktail Glass",
-    method: "Shake",
-    garnish: "None",
-    description: "This is a fallback card shown when API is unavailable.",
-    imagePath: "/assets/icon-384x384.png",
-    ingredients: [
-        {
-            ingredientName: "Lemon",
-            volume: 30,
-            unit: "ml",
-            imagePath: "/assets/icon-384x384.png",
-        },
-    ],
-};
-
-async function getDetailCocktail(name: string) {
-    const encodedName = encodeURIComponent(name);
-    return fetchWithCookie<ApiEnvelope<Cocktail | null>>(`${BASE_URL}/cocktail/getDetail/${encodedName}`, "Authorization", {
-        fallback: { body: null },
-    });
-}
-
-async function CocktailDetail({ params }: { params: Promise<{ name: string }> }) {
-    const { name } = await params;
-    const cocktailData = await getDetailCocktail(name);
-    const isOffline = !cocktailData.ok || !cocktailData.data?.body;
-    const cocktail = cocktailData.ok && cocktailData.data?.body ? cocktailData.data.body : fallbackCocktail;
-    const errorMessage = !cocktailData.ok ? cocktailData.error : undefined;
+    const cocktail = result.data;
 
     return (
         <div className="text-black">
-            {isOffline && <OfflineDataNotice pageLabel={`Cocktail Detail (${name})`} errorMessage={errorMessage} />}
             <div className="w-full h-96 relative -mb-8 -z-10">
                 <div className="absolute inset-0 bg-slate-300 flex items-center justify-center">
                     <Image
@@ -102,7 +61,14 @@ async function CocktailDetail({ params }: { params: Promise<{ name: string }> })
                 </ul>
             </div>
         </div>
-    )
+    );
 }
 
-export default CocktailDetail;
+// 정적 빌드에서 주소의 쿼리를 읽는 컴포넌트는 Suspense 안에 있어야 함
+export default function CocktailDetailPage() {
+    return (
+        <Suspense fallback={<DetailNotice result={null} pageLabel="칵테일" />}>
+            <CocktailDetail />
+        </Suspense>
+    );
+}

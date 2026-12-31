@@ -51,7 +51,8 @@ jobs:
 
   e2e:
     name: 화면 테스트
-    runs-on: ubuntu-latest
+    # 지금 쓰는 Playwright 1.58 이 ubuntu-latest(26.04)를 지원하지 않아 24.04 로 고정
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 

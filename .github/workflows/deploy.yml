@@ -11,8 +11,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    # claude/project-thread-wqly8l 은 여러 기능을 main 전에 합쳐 보는 브랜치. 검사만 하고 배포하지 않음
-    branches: [main, claude/project-thread-wqly8l]
+    branches: [main]
   workflow_dispatch:
 
 permissions:

@@ -6,21 +6,66 @@ import { countIngredientUses, findCocktails, summarizeNames } from "@/app/(commo
 import CocktailPicture from "@/app/(common)/components/CocktailPicture";
 import IngredientChip from "@/app/(common)/components/IngredientChip";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
-import { cocktailDetailPath } from "@/app/(common)/detailPaths";
+import { cocktailDetailPath, liquorDetailPath } from "@/app/(common)/detailPaths";
+import { findLiquorCocktails, type Liquor } from "@/app/(common)/liquorSwap";
 import { usePantry } from "@/app/(common)/usePantry";
 
 const CHIP_COUNT = 12;
 const MOBILE_CHIP_COUNT = 8;
+const LIQUOR_CHIP_COUNT = 6;
+const MOBILE_LIQUOR_CHIP_COUNT = 4;
 const RESULT_COUNT = 3;
 
+interface ChipRowProps {
+    label: string;
+    names: string[];
+    mobileCount: number;
+    owned: string[];
+    onToggle: (name: string) => void;
+}
+
+function ChipRow({ label, names, mobileCount, owned, onToggle }: ChipRowProps) {
+    if (names.length === 0) {
+        return null;
+    }
+
+    return (
+        <div>
+            <p aria-hidden="true" className="mb-2 text-[15px] font-semibold">
+                {label}
+            </p>
+            <div role="group" aria-label={label} className="flex flex-wrap gap-2 md:gap-2.5">
+                {names.map((name, index) => (
+                    <span key={name} className={index < mobileCount ? "" : "hidden md:block"}>
+                        <IngredientChip
+                            onDark
+                            name={name}
+                            selected={owned.includes(name)}
+                            onToggle={() => onToggle(name)}
+                        />
+                    </span>
+                ))}
+            </div>
+        </div>
+    );
+}
+
 /** 홈 첫 화면. 재료를 누르면 만들 수 있는 칵테일을 바로 보여 줌 */
-export default function PantryHero({ cocktails }: { cocktails: Cocktail[] }) {
+export default function PantryHero({ cocktails, liquors }: { cocktails: Cocktail[]; liquors: Liquor[] }) {
     const { owned, toggle } = usePantry();
     const { ready, missingOne } = findCocktails(cocktails, owned);
+    const liquorNames = liquors.map(({ ingredientName }) => ingredientName);
     const popular = [...countIngredientUses(cocktails)]
+        .filter(([name]) => !liquorNames.includes(name))
         .sort((a, b) => b[1] - a[1])
         .slice(0, CHIP_COUNT)
         .map(([name]) => name);
+
+    // 바로 만들 수 있는 전통주 칵테일이 있는 술만 앞에 보여 줌
+    const liquorChips = liquorNames
+        .filter((_, index) => findLiquorCocktails(cocktails, [liquors[index]]).length > 0)
+        .slice(0, LIQUOR_CHIP_COUNT);
+    const ownedLiquor = liquorNames.findLast((name) => owned.includes(name));
 
     let headline = "재료를 하나 이상 골라 주세요";
     if (ready.length > 0) {
@@ -42,20 +87,20 @@ export default function PantryHero({ cocktails }: { cocktails: Cocktail[] }) {
                     <br />뭘 만들 수 있을까요?
                 </h1>
                 <p className="text-noerok-pale">가진 재료를 누르면 만들 수 있는 칵테일을 바로 찾아 드려요.</p>
-                {popular.length > 0 && (
-                    <div role="group" aria-label="많이 쓰는 재료" className="flex flex-wrap gap-2 md:gap-2.5">
-                        {popular.map((name, index) => (
-                            <span key={name} className={index < MOBILE_CHIP_COUNT ? "" : "hidden md:block"}>
-                                <IngredientChip
-                                    onDark
-                                    name={name}
-                                    selected={owned.includes(name)}
-                                    onToggle={() => toggle(name)}
-                                />
-                            </span>
-                        ))}
-                    </div>
-                )}
+                <ChipRow
+                    label="우리 술"
+                    names={liquorChips}
+                    mobileCount={MOBILE_LIQUOR_CHIP_COUNT}
+                    owned={owned}
+                    onToggle={toggle}
+                />
+                <ChipRow
+                    label="많이 쓰는 재료"
+                    names={popular}
+                    mobileCount={MOBILE_CHIP_COUNT}
+                    owned={owned}
+                    onToggle={toggle}
+                />
                 <Link href="/myingredients" className={uiTokenStyles.button.accent}>
                     전체 재료에서 고르기
                 </Link>
@@ -71,6 +116,14 @@ export default function PantryHero({ cocktails }: { cocktails: Cocktail[] }) {
                             </p>
                         )}
                     </div>
+                    {ownedLiquor && (
+                        <Link
+                            href={liquorDetailPath(ownedLiquor)}
+                            className={`${uiTokenStyles.button.text} self-start font-semibold`}
+                        >
+                            {ownedLiquor} 칵테일 모두 보기
+                        </Link>
+                    )}
                     {shown.length > 0 && (
                         <div className="grid grid-cols-3 gap-3 md:gap-4">
                             {shown.map((cocktail) => (

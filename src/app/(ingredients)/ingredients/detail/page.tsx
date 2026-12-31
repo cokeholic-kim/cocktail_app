@@ -10,9 +10,10 @@ import { hasPhoto } from "@/app/(common)/components/CocktailPicture";
 import { DetailNotice } from "@/app/(common)/components/detailNotice";
 import { IngredientDot } from "@/app/(common)/components/IngredientChip";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
-import { cocktailDetailPath } from "@/app/(common)/detailPaths";
+import { cocktailDetailPath, liquorDetailPath } from "@/app/(common)/detailPaths";
 import { categoryLabel } from "@/app/(common)/drinkLabels";
 import { useApiBody } from "@/app/(common)/useApiBody";
+import { useLiquors } from "@/app/(common)/useLiquors";
 import { usePantry } from "@/app/(common)/usePantry";
 import RelatedStories from "@/app/(stories)/RelatedStories";
 import type { Ingredient } from "../page";
@@ -64,6 +65,7 @@ function UsedCocktails({ ingredient }: { ingredient: Ingredient }) {
 function IngredientDetail() {
     const name = useSearchParams().get("name") ?? "";
     const result = useApiBody<Ingredient>(`/ingredient/getDetail?name=${encodeURIComponent(name)}`);
+    const liquors = useLiquors()?.data ?? [];
     const { owned, toggle } = usePantry();
 
     if (!result?.ok) {
@@ -110,6 +112,14 @@ function IngredientDetail() {
                         >
                             {isOwned ? "내 재료에 있어요" : "내 재료에 추가"}
                         </button>
+                        {liquors.some(({ ingredientName }) => ingredientName === ingredient.ingredientName) && (
+                            <Link
+                                href={liquorDetailPath(ingredient.ingredientName)}
+                                className={`${uiTokenStyles.button.text} ml-5 text-ink`}
+                            >
+                                이 술 이야기 보기
+                            </Link>
+                        )}
                     </div>
                 </div>
             </div>

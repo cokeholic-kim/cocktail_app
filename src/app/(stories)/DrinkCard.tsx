@@ -5,9 +5,10 @@ import type { ReactNode } from "react";
 import type { Cocktail } from "@/app/(cocktails)/typeinterface";
 import CocktailPicture from "@/app/(common)/components/CocktailPicture";
 import { IngredientDot } from "@/app/(common)/components/IngredientChip";
-import { cocktailDetailPath, ingredientDetailPath } from "@/app/(common)/detailPaths";
+import { cocktailDetailPath, ingredientDetailPath, liquorDetailPath } from "@/app/(common)/detailPaths";
 import { proofLabel } from "@/app/(common)/drinkLabels";
 import { useApiBody } from "@/app/(common)/useApiBody";
+import { useLiquors } from "@/app/(common)/useLiquors";
 import type { Ingredient } from "@/app/(ingredients)/ingredients/page";
 
 interface CardFrameProps {
@@ -34,14 +35,15 @@ function CardFrame({ href, picture, name, detail, linkLabel }: CardFrameProps) {
 function IngredientStoryCard({ name }: { name: string }) {
     const ingredients = useApiBody<Ingredient[]>("/ingredient/getAll")?.data ?? [];
     const found = ingredients.find(({ ingredientName }) => ingredientName === name);
+    const liquor = useLiquors()?.data?.find(({ ingredientName }) => ingredientName === name);
 
     return (
         <CardFrame
-            href={ingredientDetailPath(name)}
+            href={liquor ? liquorDetailPath(name) : ingredientDetailPath(name)}
             picture={<IngredientDot name={name} className="h-14 w-14 border-2 border-ink" />}
             name={name}
             detail={found?.description}
-            linkLabel="어떤 술인지 보기"
+            linkLabel={liquor ? "어떤 술인지 보기" : "어떤 재료인지 보기"}
         />
     );
 }

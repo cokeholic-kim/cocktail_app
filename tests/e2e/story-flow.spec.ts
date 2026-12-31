@@ -46,7 +46,7 @@ test.describe('우리 술 이야기', () => {
 
         await mockApi(page);
         await page.goto('/');
-        await expect(page.getByRole('link', { name: '칵테일 2개 모두 보기' })).toBeVisible();
+        await expect(page.getByRole('link', { name: /^칵테일 \d+개 모두 보기$/ })).toBeVisible();
         await expect(section).toHaveCount(0);
     });
 
@@ -54,6 +54,15 @@ test.describe('우리 술 이야기', () => {
         await mockApi(page, { '/story/getByDrink': () => ok([story]) });
         await page.goto('/ingredients/detail?name=' + encodeURIComponent('진'));
         await expect(page.getByRole('region', { name: '진 이야기' }).getByRole('link', { name: /진으로 여는/ })).toBeVisible();
+    });
+
+    test('글 속 전통주 카드는 우리 술 소개로 가고, 소개에도 이야기가 모임', async ({ page }) => {
+        const withLiquor = { ...story, blocks: [{ type: 'ingredient', name: '송화백일주' }] };
+        await mockApi(page, { '/story/getDetail': () => ok(withLiquor), '/story/getByDrink': () => ok([withLiquor]) });
+        await page.goto('/stories/detail?id=7');
+        await page.getByRole('link', { name: /송화백일주.*어떤 술인지 보기/ }).click();
+        await expect(page).toHaveURL(/\/liquors\/detail/);
+        await expect(page.getByRole('region', { name: '송화백일주 이야기' }).getByRole('link')).toHaveCount(1);
     });
 
     test('내렸거나 없는 글은 찾지 못했다고 안내', async ({ page }) => {

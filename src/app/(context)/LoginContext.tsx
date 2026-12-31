@@ -5,8 +5,11 @@ import { fetchApiBody } from "@/app/(common)/fetchUtils";
 import { postApi, watchChanges } from "@/app/(common)/memberApi";
 import { connectPantry, disconnectPantry } from "@/app/(common)/usePantry";
 
+export type MemberRole = "ROLE_USER" | "ROLE_EDITOR" | "ROLE_ADMIN";
+
 interface Member {
     nickName: string;
+    role: MemberRole;
     favorites: string[];
 }
 
@@ -14,6 +17,9 @@ interface LoginContextType {
     /** 서버에 로그인 상태를 확인하는 중 */
     isChecking: boolean;
     isLogin: boolean;
+    /** 이야기를 쓸 수 있는 사람. 관리자도 포함. 화면을 보여 줄지만 정하고 실제 권한은 서버가 확인함 */
+    isEditor: boolean;
+    isAdmin: boolean;
     member: Member | null;
     /** 가입이나 닉네임 변경 뒤에 내 정보를 다시 받음 */
     reload: () => Promise<void>;
@@ -42,8 +48,8 @@ export const LoginContextProvider = ({ children }: { children: React.ReactNode }
             return;
         }
         if (result.ok) {
-            const { nickName = "", favorites = [], ingredients = [] } = result.data;
-            setMember({ nickName, favorites });
+            const { nickName = "", role = "ROLE_USER", favorites = [], ingredients = [] } = result.data;
+            setMember({ nickName, role, favorites });
             connectPantry(ingredients);
         } else if (result.status === 401) {
             leaveScreen();
@@ -107,6 +113,8 @@ export const LoginContextProvider = ({ children }: { children: React.ReactNode }
         () => ({
             isChecking,
             isLogin: member !== null,
+            isEditor: member?.role === "ROLE_EDITOR" || member?.role === "ROLE_ADMIN",
+            isAdmin: member?.role === "ROLE_ADMIN",
             member,
             reload,
             toggleFavorite,

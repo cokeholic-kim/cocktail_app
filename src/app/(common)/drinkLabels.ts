@@ -1,6 +1,6 @@
 // API가 보내는 코드를 화면에 쓰는 말로 바꿈. 모르는 코드는 받은 그대로 보여 줌
 
-const GLASS_LABELS: Record<string, string> = {
+export const GLASS_LABELS: Record<string, string> = {
     SHOT: "샷 글라스",
     HIGHBALL: "하이볼 글라스",
     OLDFASHIONED: "올드패션 글라스",

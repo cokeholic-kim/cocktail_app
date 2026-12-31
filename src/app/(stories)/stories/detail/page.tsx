@@ -6,6 +6,7 @@ import { Suspense, useEffect, useState } from "react";
 import { DataStateNotice, NoticePanel } from "@/app/(common)/components/dataStateNotice";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { useApiBody } from "@/app/(common)/useApiBody";
+import CommentSection from "@/app/(community)/CommentSection";
 import type { Story, StorySummary } from "../../story";
 import StoryArticle from "../../StoryArticle";
 import StoryList from "../../StoryList";
@@ -71,6 +72,7 @@ function StoryDetail() {
                     <CopyAddress />
                 </div>
             </div>
+            <CommentSection key={id} isCentered target={{ target: "STORY", storyId: id }} kinds={["COMMENT"]} />
             <StoryList title="다른 이야기" stories={stories.filter((story) => story.id !== id).slice(0, OTHER_COUNT)} />
         </>
     );

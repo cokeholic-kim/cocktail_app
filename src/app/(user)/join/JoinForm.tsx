@@ -77,7 +77,7 @@ function JoinForm() {
                 </button>
             </form>
             <p className="mt-6 text-[15px] text-muted">
-                닉네임과 고른 재료, 찜한 칵테일만 저장해요.{" "}
+                닉네임, 고른 재료, 찜, 직접 올린 글만 저장해요. 레시피와 댓글에는 닉네임이 함께 보여요.{" "}
                 <Link href="/privacy" className="text-ink underline underline-offset-4">
                     개인정보 안내
                 </Link>

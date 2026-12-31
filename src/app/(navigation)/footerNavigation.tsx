@@ -6,7 +6,7 @@ import type { IconType } from "react-icons";
 import { BiDrink } from "react-icons/bi";
 import { LuAmphora } from "react-icons/lu";
 import { RiBookOpenLine, RiHome4Line, RiSearchLine } from "react-icons/ri";
-import { TbBottle } from "react-icons/tb";
+import { TbBottle, TbNotebook } from "react-icons/tb";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { isCurrentMenu, MENU_ITEMS } from "./menuItems";
 
@@ -14,6 +14,7 @@ const ICONS: Record<(typeof MENU_ITEMS)[number]["href"], IconType> = {
     "/": RiHome4Line,
     "/liquors": LuAmphora,
     "/cocktails": BiDrink,
+    "/recipes": TbNotebook,
     "/myingredients": RiSearchLine,
     "/ingredients": TbBottle,
     "/stories": RiBookOpenLine,

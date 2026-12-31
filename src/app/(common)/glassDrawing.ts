@@ -54,7 +54,8 @@ const ML_PER_UNIT: Record<string, number> = { mL: 1, OZ: 30, ts: 5, TS: 15, DASH
 // "탄산수 적당량"처럼 숫자 없이 잔을 채우는 재료의 그림용 용량
 const TOP_UP_ML = 60;
 
-function liquidMl({ volume, unit }: Ingredient): number {
+/** 재료 하나의 양(mL). 개, 장처럼 액체가 아니면 0 */
+export function liquidMl({ volume, unit }: Pick<Ingredient, "volume" | "unit">): number {
     if (volume === null) {
         return unit === "적당량" ? TOP_UP_ML : 0;
     }

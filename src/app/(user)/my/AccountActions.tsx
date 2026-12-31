@@ -22,7 +22,7 @@ export default function AccountActions({ onLeft }: { onLeft: () => void }) {
         <div className="mt-8 border-t border-line pt-6">
             {isAsking ? (
                 <div role="group" aria-label="탈퇴 확인">
-                    <p className="mb-3">탈퇴하면 닉네임, 가진 재료, 찜이 바로 지워지고 되돌릴 수 없어요.</p>
+                    <p className="mb-3">탈퇴하면 닉네임, 가진 재료, 찜과 직접 올린 레시피, 사진, 댓글이 바로 지워지고 되돌릴 수 없어요.</p>
                     {isEditor && (
                         <p className="mb-3">
                             임시 저장한 글도 지워져요. 게시한 이야기는 닉네임 없이 남으니, 남기지 않으려면 먼저 지워 주세요.

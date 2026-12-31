@@ -12,6 +12,7 @@ import CocktailCard from "./cocktailCard";
 import LiquorSection from "./LiquorSection";
 import MainBanner, { type HomeBanner } from "./MainBanner";
 import PantryHero from "./PantryHero";
+import PopularRecipes from "./PopularRecipes";
 
 const CARD_COUNT = 8;
 const STORY_COUNT = 3;
@@ -29,6 +30,7 @@ export default function Home() {
             <PantryHero cocktails={list} liquors={liquors} />
             {banners?.data && banners.data.length > 0 && <MainBanner banners={banners.data} />}
             <LiquorSection cocktails={list} liquors={liquors} />
+            <PopularRecipes />
             <section className={`${uiTokenStyles.layout.gutter} pb-14 pt-8 md:pt-14`}>
                 <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
                     <h2 className={uiTokenStyles.heading.section}>칵테일 둘러보기</h2>

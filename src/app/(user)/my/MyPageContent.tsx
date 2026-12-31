@@ -10,6 +10,7 @@ import { useApiBody } from "@/app/(common)/useApiBody";
 import { usePantry } from "@/app/(common)/usePantry";
 import { useLoginContext } from "@/app/(context)/LoginContext";
 import AccountActions from "./AccountActions";
+import MyRecipeLinks from "./MyRecipeLinks";
 import NickNameForm from "./NickNameForm";
 
 function Favorites({ names }: { names: string[] }) {
@@ -88,6 +89,7 @@ export default function MyPageContent() {
                 <h2 className={`${uiTokenStyles.heading.section} mb-4`}>찜한 칵테일 {member.favorites.length}개</h2>
                 <Favorites names={member.favorites} />
             </section>
+            <MyRecipeLinks hasNewReaction={member.hasNewReaction} />
             <section className="max-w-md">
                 <h2 className={`${uiTokenStyles.heading.section} mb-4`}>계정</h2>
                 <NickNameForm key={member.nickName} nickName={member.nickName} />

@@ -24,7 +24,12 @@ export function FooterNavigation() {
         <>
             <footer className={`${uiTokenStyles.layout.gutter} bg-noerok py-7 text-sm text-noerok-pale`}>
                 <div className="flex flex-wrap justify-between gap-x-6 gap-y-2">
-                    <span>술래, 가진 재료로 찾는 칵테일</span>
+                    <span>
+                        술래, 가진 재료로 찾는 칵테일{" "}
+                        <Link href="/privacy" className="ml-3 underline underline-offset-4">
+                            개인정보 안내
+                        </Link>
+                    </span>
                     <span>지나친 음주는 건강에 해롭습니다. 19세 미만은 마실 수 없습니다.</span>
                 </div>
             </footer>

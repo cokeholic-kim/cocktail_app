@@ -13,12 +13,15 @@ import IngredientGroups from "@/app/(common)/components/IngredientGroups";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { useApiBody } from "@/app/(common)/useApiBody";
 import { usePantry } from "@/app/(common)/usePantry";
+import { useLoginContext } from "@/app/(context)/LoginContext";
 import FinderResult from "./FinderResult";
 
 function Finder() {
     const ingredients = useApiBody<Ingredient[]>("/ingredient/getAll");
     const cocktails = useApiBody<Cocktail[]>("/cocktail/getAll");
     const { owned, toggle, clear } = usePantry();
+    const { isLogin } = useLoginContext();
+    const savedPlace = isLogin ? "내 계정" : "이 브라우저";
     const [search, setSearch] = useState("");
     // 좁은 화면에서는 고르기와 결과를 한 번에 하나씩 보여 줌. 넓은 화면에서는 늘 나란히 보임
     const isResultView = useSearchParams().get("view") === "result";
@@ -49,8 +52,8 @@ function Finder() {
                 <div className="mb-3 flex min-h-[44px] items-center justify-between gap-3">
                     <p className="text-muted">
                         {owned.length > 0
-                            ? `${owned.length}개를 골랐어요. 이 브라우저에 저장돼요.`
-                            : "고른 재료는 이 브라우저에 저장돼요."}
+                            ? `${owned.length}개를 골랐어요. ${savedPlace}에 저장돼요.`
+                            : `고른 재료는 ${savedPlace}에 저장돼요.`}
                     </p>
                     {owned.length > 0 && (
                         <button

@@ -1,13 +1,8 @@
-import { EventHandler, useEffect, useState } from "react";
+import type { Metadata } from "next";
 import JoinForm from "./JoinForm";
 
-function JoinPage() {
-    
-  return (
-    <div>
-        <JoinForm></JoinForm>
-    </div>
-  );
-}
+export const metadata: Metadata = { title: "회원가입" };
 
-export default JoinPage
+export default function JoinPage() {
+    return <JoinForm />;
+}

@@ -1,0 +1,61 @@
+import type { Metadata } from "next";
+import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
+
+export const metadata: Metadata = { title: "개인정보 안내" };
+
+const SECTIONS = [
+    {
+        title: "저장하는 것",
+        items: [
+            "로그인 확인 값: 구글이나 네이버가 알려 주는 회원 번호를 알아볼 수 없게 바꾼 값이에요. 원래 번호는 저장하지 않아요.",
+            "직접 정한 닉네임",
+            "고른 재료와 찜한 칵테일",
+            "로그인을 유지하는 값: 로그인하고 30일이 지나면 쓸 수 없어요.",
+        ],
+    },
+    {
+        title: "저장하지 않는 것",
+        items: [
+            "이메일, 이름, 비밀번호, 전화번호, 생년월일, 프로필 사진",
+            "만 19세 이상인지는 가입할 때 확인만 하고 기록하지 않아요.",
+        ],
+    },
+    {
+        title: "쓰는 곳과 기간",
+        items: [
+            "로그인을 유지하고 내 재료와 찜을 보여 주는 데만 써요. 광고에 쓰거나 다른 곳에 넘기지 않아요.",
+            "탈퇴할 때까지 보관하고, 탈퇴하면 바로 지워요. 호스팅 회사(닷홈)의 자동 백업에는 3일 동안 남을 수 있어요.",
+        ],
+    },
+    {
+        title: "직접 할 수 있는 것",
+        items: [
+            "내 정보에서 닉네임을 바꾸거나 탈퇴할 수 있어요.",
+            "구글이나 네이버와의 연결은 그 서비스의 계정 설정에서 끊을 수 있어요.",
+        ],
+    },
+];
+
+export default function PrivacyPage() {
+    return (
+        <div className={`${uiTokenStyles.layout.gutter} pb-16 pt-5 md:pt-10`}>
+            <h1 className={uiTokenStyles.heading.page}>개인정보 안내</h1>
+            <p className="mt-2 max-w-2xl text-lg">
+                로그인하지 않으면 아무것도 저장하지 않아요. 로그인하면 아래 내용만 저장해요.
+            </p>
+            <div className="mt-8 max-w-2xl space-y-8">
+                {SECTIONS.map(({ title, items }) => (
+                    <section key={title}>
+                        <h2 className={`${uiTokenStyles.heading.section} mb-3`}>{title}</h2>
+                        <ul className="list-disc space-y-2 pl-5">
+                            {items.map((item) => (
+                                <li key={item}>{item}</li>
+                            ))}
+                        </ul>
+                    </section>
+                ))}
+                <p className="text-muted">2026년 12월 31일부터 적용해요.</p>
+            </div>
+        </div>
+    );
+}

@@ -29,12 +29,12 @@
 <h3>로그인 페이지</h3>
 
 ![soolae-login-page](https://github.com/user-attachments/assets/9e0df35c-657a-4a1e-bcfe-5226796f3311)
-<pre>회원가입후 로그인을 하거나 간편로그인을 통해서 네이버, 구글 아이디로 간편하게 로그인 할수있습니다.</pre>
+<pre>네이버, 구글 아이디로 로그인합니다. 이메일과 비밀번호는 받지 않습니다.</pre>
 
 <h3>회원가입 페이지</h3>
 
 ![soolae-signin-page](https://github.com/user-attachments/assets/4a60205c-a988-44a2-8b2a-b8c8f35ea3ea)
-<pre>간단한 정보를 입력하고 회원가입을 할수있습니다.</pre>
+<pre>처음 로그인하면 닉네임만 정하고 가입합니다.</pre>
 
 <h3>칵테일 페이지</h3>
 

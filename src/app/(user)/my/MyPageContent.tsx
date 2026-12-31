@@ -1,0 +1,86 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import type { Cocktail } from "@/app/(cocktails)/typeinterface";
+import CocktailCard from "@/app/(home)/cocktailCard";
+import { DataStateNotice, NoticePanel, resolveListState } from "@/app/(common)/components/dataStateNotice";
+import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
+import { useApiBody } from "@/app/(common)/useApiBody";
+import { usePantry } from "@/app/(common)/usePantry";
+import { useLoginContext } from "@/app/(context)/LoginContext";
+import AccountActions from "./AccountActions";
+import NickNameForm from "./NickNameForm";
+
+function Favorites({ names }: { names: string[] }) {
+    const cocktails = useApiBody<Cocktail[]>("/cocktail/getAll");
+    const state = resolveListState(cocktails);
+
+    if (names.length === 0) {
+        return (
+            <NoticePanel title="아직 찜한 칵테일이 없어요" description="마음에 드는 칵테일의 하트를 눌러 보세요.">
+                <Link href="/cocktails" className={uiTokenStyles.button.primary}>
+                    칵테일 보러 가기
+                </Link>
+            </NoticePanel>
+        );
+    }
+    if (state !== "ready") {
+        return <DataStateNotice state={state} pageLabel="칵테일" />;
+    }
+    return (
+        <div className={uiTokenStyles.layout.grid}>
+            {(cocktails?.data ?? [])
+                .filter(({ cocktailName }) => names.includes(cocktailName))
+                .map((cocktail) => (
+                    <CocktailCard key={cocktail.cocktailName} cocktail={cocktail} />
+                ))}
+        </div>
+    );
+}
+
+export default function MyPageContent() {
+    const router = useRouter();
+    const { isChecking, member } = useLoginContext();
+    const { owned } = usePantry();
+
+    if (!member) {
+        return (
+            <div className={`${uiTokenStyles.layout.gutter} py-10`}>
+                <h1 className={`${uiTokenStyles.heading.page} mb-5`}>내 정보</h1>
+                {isChecking ? (
+                    <DataStateNotice state="loading" pageLabel="내 정보" />
+                ) : (
+                    <NoticePanel title="로그인하면 볼 수 있어요">
+                        <Link href="/login" className={uiTokenStyles.button.primary}>
+                            로그인하기
+                        </Link>
+                    </NoticePanel>
+                )}
+            </div>
+        );
+    }
+
+    return (
+        <div className={`${uiTokenStyles.layout.gutter} space-y-12 pb-16 pt-5 md:pt-10`}>
+            <div>
+                <h1 className={uiTokenStyles.heading.page}>{member.nickName}</h1>
+                <p className="mt-1">
+                    가진 재료 {owned.length}개{" "}
+                    <Link href="/myingredients" className="ml-2 underline underline-offset-4">
+                        재료로 찾기
+                    </Link>
+                </p>
+            </div>
+            <section>
+                <h2 className={`${uiTokenStyles.heading.section} mb-4`}>찜한 칵테일 {member.favorites.length}개</h2>
+                <Favorites names={member.favorites} />
+            </section>
+            <section className="max-w-md">
+                <h2 className={`${uiTokenStyles.heading.section} mb-4`}>계정</h2>
+                <NickNameForm key={member.nickName} nickName={member.nickName} />
+                <AccountActions onLeft={() => router.push("/")} />
+            </section>
+        </div>
+    );
+}

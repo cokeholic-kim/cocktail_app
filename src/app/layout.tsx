@@ -1,47 +1,43 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Hahmlet, IBM_Plex_Sans_KR } from "next/font/google";
 import "./globals.css";
 import { TopNavigation } from "./(navigation)/topNavigation";
 import { FooterNavigation } from "./(navigation)/footerNavigation";
 import { LoginContextProvider } from "./(context)/LoginContext";
 
-const inter = Inter({ subsets: ["latin"] });
+// 한글 글꼴은 글자 묶음별 파일로 나뉘어 있어 화면에 쓰인 묶음만 받도록 preload를 끔
+const bodyFont = IBM_Plex_Sans_KR({ weight: ["400", "600"], preload: false, variable: "--font-body" });
+const displayFont = Hahmlet({ weight: "600", preload: false, variable: "--font-display" });
 
 export const viewport = {
-  themeColor: "#ffd400",
-  width: "device-width",
-  initialScale: 1,
-  minimumScale: 1,
-  viewportFit: "cover",
+    themeColor: "#ffffff",
+    width: "device-width",
+    initialScale: 1,
+    minimumScale: 1,
+    viewportFit: "cover",
 };
 
 export const metadata: Metadata = {
-  title: {
-    template: "%s | Sool lae",
-    default: "Sool lae",
-  },
-  description: "술재료와 레시피로 만드는 칵테일 레시피 앱입니다.",
-  manifest: "/manifest.json",
+    title: {
+        template: "%s | 술래",
+        default: "술래, 가진 재료로 찾는 칵테일",
+    },
+    description: "집에 있는 재료로 만들 수 있는 칵테일을 찾아 드려요.",
+    manifest: "/manifest.json",
 };
 
 export default function RootLayout({
-  children,
+    children,
 }: Readonly<{ children: React.ReactNode }>) {
-  return (
-    <html lang="en">
-      <body className={`${inter.className} overflow-x-hidden`}>
-        <LoginContextProvider>
-          <header>
-            <TopNavigation />
-          </header>
-          <main className="max-w-6xl my-0 mx-auto w-full min-h-screen pb-20 px-4 sm:px-6">
-            {children}
-          </main>
-          <footer>
-            <FooterNavigation />
-          </footer>
-        </LoginContextProvider>
-      </body>
-    </html>
-  );
+    return (
+        <html lang="ko" className={`${bodyFont.variable} ${displayFont.variable}`}>
+            <body className="flex min-h-screen flex-col overflow-x-hidden font-body leading-relaxed">
+                <LoginContextProvider>
+                    <TopNavigation />
+                    <main className="flex w-full flex-1 flex-col">{children}</main>
+                    <FooterNavigation />
+                </LoginContextProvider>
+            </body>
+        </html>
+    );
 }

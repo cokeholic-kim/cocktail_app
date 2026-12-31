@@ -1,0 +1,13 @@
+export const MENU_ITEMS = [
+    { href: "/", label: "홈" },
+    { href: "/cocktails", label: "칵테일" },
+    { href: "/myingredients", label: "재료로 찾기" },
+    { href: "/ingredients", label: "재료" },
+] as const;
+
+export function isCurrentMenu(href: string, path: string | null): boolean {
+    if (!path) {
+        return false;
+    }
+    return href === "/" ? path === "/" : path.startsWith(href);
+}

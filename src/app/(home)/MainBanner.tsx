@@ -2,59 +2,44 @@
 
 import "swiper/css";
 import "swiper/css/navigation";
-import "swiper/css/scrollbar";
 
-import { useRef } from "react";
-import { Navigation, Scrollbar } from "swiper/modules";
+import Image from "next/image";
+import Link from "next/link";
+import { Navigation } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
-import SwiperCore from "swiper";
+import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 
-import type { HomeBanner } from "@/app/design-lab/fixtures";
-import BannerSlide from "./BannerSlide";
-
-interface MainBannerProps {
-    banners: HomeBanner[];
+export interface HomeBanner {
+    imagePath: string;
+    title: string;
+    src: string;
+    order: number;
 }
 
-export default function MainBanner({ banners }: MainBannerProps) {
-    const swiperRef = useRef<SwiperCore | null>(null);
-
+export default function MainBanner({ banners }: { banners: HomeBanner[] }) {
     return (
-        <div className="relative">
+        <section aria-label="배너" className={`${uiTokenStyles.layout.gutter} pt-8`}>
             <Swiper
-                onSwiper={(swiper) => {
-                    swiperRef.current = swiper;
-                }}
-                modules={[Navigation, Scrollbar]}
+                modules={[Navigation]}
                 spaceBetween={16}
                 slidesPerView={1}
-                navigation={{
-                    nextEl: ".swiper-button-next",
-                    prevEl: ".swiper-button-prev",
-                }}
-                scrollbar={{
-                    el: ".swiper-scrollbar",
-                    draggable: true,
-                }}
+                navigation={banners.length > 1}
+                className="rounded-md [--swiper-navigation-color:#23211F]"
             >
                 {banners.map((banner) => (
                     <SwiperSlide key={banner.order}>
-                        <BannerSlide banner={banner} />
+                        <Link href={banner.src} className="relative block h-48 bg-okbit md:h-80">
+                            <Image
+                                src={banner.imagePath}
+                                alt={banner.title || "배너"}
+                                fill
+                                sizes="100vw"
+                                className="object-cover"
+                            />
+                        </Link>
                     </SwiperSlide>
                 ))}
             </Swiper>
-            <div className="mt-4 flex justify-between">
-                <button
-                    type="button"
-                    aria-label="이전 배너 보기"
-                    className="swiper-button-prev cursor-pointer text-white"
-                />
-                <button
-                    type="button"
-                    aria-label="다음 배너 보기"
-                    className="swiper-button-next cursor-pointer text-white"
-                />
-            </div>
-        </div>
+        </section>
     );
 }

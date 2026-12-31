@@ -2,15 +2,16 @@
 
 ### 공통 토큰 위치
 - 기본 토큰: `src/app/(common)/components/uiTokens.ts`
-- Tailwind 전역 클래스는 `src/app/(common)/styles` 또는 `app/globals.css`에서 보완.
+- 색과 글꼴 이름(`noerok`, `seokganju`, `okbit`, `font-display` 등): `tailwind.config.ts`
+- 전역 스타일: `src/app/globals.css`
 
 ### 토큰 사용 규칙
 - 색상, border, 배경, 텍스트 강조는 가능하면 `uiTokenStyles` 또는 기존 공통 CSS 클래스 변수로 통일.
-- 레이아웃 여백/간격은 `uiTokenStyles.layout`, `uiTokenStyles.search`, `uiTokenStyles.content` 계열 우선 사용.
-- 버튼은 `uiTokenStyles.button.primary`를 우선 사용하고, 다른 패턴은 PR 코멘트 사유를 남겨야 함.
+- 레이아웃 여백/간격은 `uiTokenStyles.layout`, `uiTokenStyles.search` 계열 우선 사용.
+- 버튼은 `uiTokenStyles.button`의 `primary`, `secondary`, `accent`(어두운 바탕 위), `text`를 우선 사용하고, 다른 패턴은 PR 코멘트 사유를 남겨야 함.
 
 ### 적용 대상 컴포넌트
-- 핵심 컴포넌트: `CocktailCard`, `IngredientCard`, `DataStateNotice`, `SearchBox`, `NewIngredientCard`
+- 핵심 컴포넌트: `CocktailCard`, `IngredientCard`, `DataStateNotice`, `SearchBox`
 - 신규/수정 페이지: `/cocktails`, `/ingredients`, `/myingredients`, `/design-lab`
 
 ### 점검 체크리스트

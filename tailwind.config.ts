@@ -1,76 +1,55 @@
 import type { Config } from "tailwindcss";
 
+const systemFonts = ["Apple SD Gothic Neo", "Malgun Gothic", "system-ui", "sans-serif"];
+
 const config: Config = {
-  darkMode: 'class',
-  content: [
-    "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
-  ],
-  theme: {
-    screens: {
-      'sm': '640px',
-      // => @media (min-width: 640px) { ... }
-
-      'md': '1024px',
-      // => @media (min-width: 1024px) { ... }
-
-      'lg': '1280px',
-      // => @media (min-width: 1280px) { ... }
-    },
-    extend: {
-      keyframes: {
-        fadeIn: {
-          from :{opacity: "0" , transform: "scale(0.5)"},
-          to : {opacity: "1",transform: "scale(1)"}
+    darkMode: "class",
+    content: [
+        "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
+        "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
+        "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
+    ],
+    theme: {
+        screens: {
+            sm: "640px",
+            md: "1024px",
+            lg: "1280px",
         },
-      },
-      backgroundImage: {
-        "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
-        "gradient-conic":
-          "conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))",
-      },
-      colors: {
-        primary: {"50":"#eff6ff","100":"#dbeafe","200":"#bfdbfe","300":"#93c5fd","400":"#60a5fa","500":"#3b82f6","600":"#2563eb","700":"#1d4ed8","800":"#1e40af","900":"#1e3a8a","950":"#172554"}
-      }
+        extend: {
+            backgroundImage: {
+                // 단청의 색띠. 머리말 아래 한 곳에만 씀
+                dancheong:
+                    "repeating-linear-gradient(90deg, #8F3B2C 0 28px, #DB6B3C 28px 42px, #EFBF55 42px 56px, #FFFFFF 56px 60px, #4E8471 60px 88px, #A9CDB8 88px 102px, #2F6E8F 102px 116px, #FFFFFF 116px 120px)",
+            },
+            keyframes: {
+                fadeIn: {
+                    from: { opacity: "0", transform: "scale(0.5)" },
+                    to: { opacity: "1", transform: "scale(1)" },
+                },
+            },
+            colors: {
+                // 단청과 전통 안료에서 가져온 색
+                // 뇌록: 단청 바탕의 녹색. 찾기 화면, 꼬리말, 고른 칩
+                noerok: { DEFAULT: "#2C574A", line: "#577F72", soft: "#93B3A7", pale: "#DDE9E2" },
+                // 석간주: 궁궐 기둥의 붉은색. 주 버튼, 현재 메뉴, 순서 숫자
+                seokganju: "#8F3B2C",
+                // 치자: 치자 열매로 물들인 노랑. 뇌록 바탕 위의 버튼
+                chija: "#EFBF55",
+                // 옥빛: 그림 바탕, 안내
+                okbit: "#E4ECE5",
+                // 먹: 본문, 잔 그림의 선
+                ink: "#23211F",
+                muted: "#58554E",
+                line: { DEFAULT: "#DAD8CF", strong: "#B4B2A6" },
+                danger: "#B3202C",
+            },
+        },
+        fontFamily: {
+            body: ["var(--font-body)", ...systemFonts],
+            sans: ["var(--font-body)", ...systemFonts],
+            display: ["var(--font-display)", "Nanum Myeongjo", "serif"],
+        },
     },
-    fontFamily: {
-      'body': [
-    'Inter', 
-    'ui-sans-serif', 
-    'system-ui', 
-    '-apple-system', 
-    'system-ui', 
-    'Segoe UI', 
-    'Roboto', 
-    'Helvetica Neue', 
-    'Arial', 
-    'Noto Sans', 
-    'sans-serif', 
-    'Apple Color Emoji', 
-    'Segoe UI Emoji', 
-    'Segoe UI Symbol', 
-    'Noto Color Emoji'
-  ],
-      'sans': [
-    'Inter', 
-    'ui-sans-serif', 
-    'system-ui', 
-    '-apple-system', 
-    'system-ui', 
-    'Segoe UI', 
-    'Roboto', 
-    'Helvetica Neue', 
-    'Arial', 
-    'Noto Sans', 
-    'sans-serif', 
-    'Apple Color Emoji', 
-    'Segoe UI Emoji', 
-    'Segoe UI Symbol', 
-    'Noto Color Emoji'
-  ]
-    }
-  },
-  plugins: [],
+    plugins: [],
 };
 export default config;

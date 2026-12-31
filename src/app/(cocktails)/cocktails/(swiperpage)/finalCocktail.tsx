@@ -1,3 +1,4 @@
+import { clearApiCache } from "@/app/(common)/useApiBody";
 import Image from 'next/image';
 import React from 'react'
 import { CocktailRequest } from './../AddCocktailSwiper';
@@ -113,6 +114,7 @@ function FinalCocktail({cocktailRequest,setCocktailRequest}:FinalCocktailProps) 
         });
 
         if(response.ok) {
+          clearApiCache();
           alert(`${cocktailRequest.cocktailName} 이 저장되었습니다.`)
         } else{
           logWarn("Error submitting cocktail request:", response.status);

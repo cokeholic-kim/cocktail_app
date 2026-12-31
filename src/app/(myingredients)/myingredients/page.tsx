@@ -1,21 +1,113 @@
 "use client";
 
-import MyIngredientBody from "./MyIngredientBody";
-import { useApiBody } from "@/app/(common)/useApiBody";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
+import type { Cocktail } from "@/app/(cocktails)/typeinterface";
 import type { Ingredient } from "@/app/(ingredients)/ingredients/page";
+import SearchBox from "@/app/common/components/searchBox";
+import { countIngredientUses, findCocktails } from "@/app/(common)/cocktailFinder";
 import { DataStateNotice, resolveListState } from "@/app/(common)/components/dataStateNotice";
+import IngredientChip from "@/app/(common)/components/IngredientChip";
+import IngredientGroups from "@/app/(common)/components/IngredientGroups";
+import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
+import { useApiBody } from "@/app/(common)/useApiBody";
+import { usePantry } from "@/app/(common)/usePantry";
+import FinderResult from "./FinderResult";
 
-function MyIngredient() {
+function Finder() {
     const ingredients = useApiBody<Ingredient[]>("/ingredient/getAll");
-    const state = resolveListState(ingredients);
+    const cocktails = useApiBody<Cocktail[]>("/cocktail/getAll");
+    const { owned, toggle, clear } = usePantry();
+    const [search, setSearch] = useState("");
+    // 좁은 화면에서는 고르기와 결과를 한 번에 하나씩 보여 줌. 넓은 화면에서는 늘 나란히 보임
+    const isResultView = useSearchParams().get("view") === "result";
+
+    const ingredientState = resolveListState(ingredients);
+    const cocktailState = resolveListState(cocktails);
+
+    if (ingredientState !== "ready" || cocktailState !== "ready") {
+        const [state, label] =
+            ingredientState !== "ready" ? ([ingredientState, "재료"] as const) : ([cocktailState, "칵테일"] as const);
+        return (
+            <div className={`${uiTokenStyles.layout.gutter} py-10`}>
+                <h1 className={`${uiTokenStyles.heading.page} mb-5`}>가진 재료를 골라 주세요</h1>
+                <DataStateNotice state={state} pageLabel={label} />
+            </div>
+        );
+    }
+
+    const cocktailList = cocktails?.data ?? [];
+    const result = findCocktails(cocktailList, owned);
 
     return (
-        <div>
-            <DataStateNotice state={state} pageLabel="나의 재료" />
-            {/* MyIngredientBody는 처음 받은 목록을 state로 복사하므로 목록이 온 뒤에 그림 */}
-            {state === "ready" && <MyIngredientBody ingredients={ingredients?.data ?? []} />}
+        <div className="grid flex-1 md:grid-cols-[1fr_1.15fr]">
+            <div
+                className={`${isResultView ? "hidden md:block" : ""} min-w-0 px-4 pt-5 sm:px-6 md:pb-16 md:pr-10 md:pt-10 lg:pl-[max(3.5rem,calc((100vw-1168px)/2))]`}
+            >
+                <h1 className={uiTokenStyles.heading.page}>가진 재료를 골라 주세요</h1>
+                <div className="mb-3 flex min-h-[44px] items-center justify-between gap-3">
+                    <p className="text-muted">
+                        {owned.length > 0
+                            ? `${owned.length}개를 골랐어요. 이 브라우저에 저장돼요.`
+                            : "고른 재료는 이 브라우저에 저장돼요."}
+                    </p>
+                    {owned.length > 0 && (
+                        <button
+                            type="button"
+                            className={`${uiTokenStyles.button.text} shrink-0 text-ink`}
+                            onClick={clear}
+                        >
+                            모두 지우기
+                        </button>
+                    )}
+                </div>
+                <SearchBox
+                    hideLabel
+                    label="재료 검색"
+                    placeHolder="재료 이름으로 찾기"
+                    value={search}
+                    setSearchValue={setSearch}
+                />
+                <div className="mt-6">
+                    <IngredientGroups
+                        ingredients={ingredients?.data ?? []}
+                        uses={countIngredientUses(cocktailList)}
+                        search={search}
+                        pinned={owned}
+                        listClassName="flex flex-wrap gap-2 md:gap-2.5"
+                        renderItem={({ ingredientName }) => (
+                            <IngredientChip
+                                name={ingredientName}
+                                selected={owned.includes(ingredientName)}
+                                onToggle={() => toggle(ingredientName)}
+                            />
+                        )}
+                    />
+                </div>
+                <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] z-10 -mx-4 mt-8 border-t border-line bg-white px-4 py-2.5 sm:-mx-6 sm:px-6 md:hidden">
+                    <Link href="/myingredients?view=result" className={`${uiTokenStyles.button.primary} w-full`}>
+                        {result.ready.length > 0 ? `만들 수 있는 ${result.ready.length}잔 보기` : "결과 보기"}
+                    </Link>
+                </div>
+            </div>
+            <div
+                className={`${isResultView ? "" : "hidden md:block"} min-w-0 bg-noerok px-4 pb-14 pt-3 text-white sm:px-6 md:pl-10 md:pt-10 lg:pr-[max(3.5rem,calc((100vw-1168px)/2))]`}
+            >
+                <Link href="/myingredients" className={`${uiTokenStyles.button.text} md:hidden`}>
+                    재료 다시 고르기
+                </Link>
+                <FinderResult {...result} hasOwned={owned.length > 0} onAdd={toggle} />
+            </div>
         </div>
     );
 }
 
-export default MyIngredient;
+// 정적 빌드에서 주소의 쿼리를 읽는 컴포넌트는 Suspense 안에 있어야 함
+export default function MyIngredientsPage() {
+    return (
+        <Suspense>
+            <Finder />
+        </Suspense>
+    );
+}

@@ -49,11 +49,11 @@
 ![soolae-ingredient-detail-page](https://github.com/user-attachments/assets/c0debced-a07c-4389-b7e9-92c89e20fabc)
 <pre>칵테일에 필요한 재료를 조회하고 상세정보를 볼수있습니다.</pre>
 
-<h3>나의 재료</h3>
+<h3>재료로 찾기</h3>
 
 ![soolae-myingredient-page](https://github.com/user-attachments/assets/07954142-bde3-4273-9eee-65bd2a6e6212)
 ![soolae-myIngredient-result-page](https://github.com/user-attachments/assets/24fcd84d-a0ad-4950-8fa0-b9fbb7277da4)
-<pre>현재 가진재료로 검색하여 만들수있는 칵테일을 찾고 가지고있는재료는 노란색 , 필요한재료는 빨간색으로 표시됩니다. 재료조회를 클릭하면 필요한 재료를 조회할수있습니다.</pre>
+<pre>가진 재료를 고르면 지금 만들 수 있는 칵테일과, 하나만 더 있으면 만들 수 있는 칵테일을 보여 줍니다. 고른 재료는 브라우저에 저장됩니다. (위 사진은 이전 화면입니다.)</pre>
 
 <h3>칵테일 등록</h3>
 

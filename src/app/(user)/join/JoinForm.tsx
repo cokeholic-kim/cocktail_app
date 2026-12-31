@@ -1,8 +1,12 @@
-"use client"
-import { BASE_URL } from '@/app/(common)/common';
-import { useRouter } from 'next/navigation';
-import React, { useState } from 'react'
-import { logWarn } from '@/app/(common)/safeLogger';
+"use client";
+
+import { useRouter } from "next/navigation";
+import React, { useState } from "react";
+import { BASE_URL } from "@/app/(common)/common";
+import { NoticePanel } from "@/app/(common)/components/dataStateNotice";
+import TextField from "@/app/(common)/components/TextField";
+import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
+import { logWarn } from "@/app/(common)/safeLogger";
 
 type JoinPayload = {
     name: string;
@@ -49,97 +53,56 @@ function isValidJoinResponsePayload(
     return true;
 }
 
+const PASSWORD_RULES = [
+    { label: "8자 이상", test: (value: string) => value.length >= 8 },
+    { label: "영문 대문자", test: (value: string) => /[A-Z]/.test(value) },
+    { label: "영문 소문자", test: (value: string) => /[a-z]/.test(value) },
+    { label: "숫자", test: (value: string) => /[0-9]/.test(value) },
+    { label: "특수문자", test: (value: string) => /[!@#$%^&*(),.?":{}|<>]/.test(value) },
+];
+
+const isValidName = (name: string) => /^[가-힣a-zA-Z0-9_-]+$/.test(name);
+const isValidEmail = (email: string) => email.trim() !== "" && email.includes("@");
+const isValidPassword = (password: string) => PASSWORD_RULES.every(({ test }) => test(password));
+
 function JoinForm() {
-    const [name, setName] = useState('');
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const [nameError, setNameError] = useState(false);
-    const [emailError, setEmailError] = useState(false);
-    const [passwordError, setPasswordError] = useState(false);
+    const [name, setName] = useState("");
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const [isPasswordShown, setIsPasswordShown] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const [doneMessage, setDoneMessage] = useState<string | null>(null);
     const router = useRouter();
 
-    const isValid = !nameError && !emailError && !passwordError && name.length > 0 && email.length > 0 && password.length > 0;
-  
-    const onChangeName = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const newName = e.target.value;
-        setValid(isValidName, setNameError, newName);
-        setName(newName);
-      };
-      
-      const onChangeEmail = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const newEmail = e.target.value;
-        setValid(isValidEmail, setEmailError, newEmail);
-        setEmail(newEmail);
-      };
+    const isValid = isValidName(name) && isValidEmail(email) && isValidPassword(password);
 
-    const onChangePassword = (e:React.ChangeEvent<HTMLInputElement>) => {
-        const newPassword = e.target.value;
-        setValid(isValidPassword, setPasswordError, newPassword)
-        setPassword(newPassword);
-    }
-
-    function setValid(
-      validFunction: (value: string) => boolean,
-      setError: React.Dispatch<React.SetStateAction<boolean>>,
-      validData: string
-    ) {
-      const isValid = validFunction(validData);
-      setError(!isValid);
-    }
-
-    function isValidName(name: string) {
-      const nicknameRegex = /^[가-힣a-zA-Z0-9_-]+$/;
-      return name.trim() !== "" && nicknameRegex.test(name);
-    }
-
-    function isValidEmail(email: string) {
-      if (!email.includes("@") || email.trim() === "") {
-        return false;
-      }
-      return true;
-    }
-
-    function isValidPassword(password: string) {
-      // 최소 길이 8자 검사
-      if (password.length < 8) {
-        return false;
-      }
-
-      // 대문자, 소문자, 숫자, 특수문자 포함 여부 검사
-      const hasUppercase = /[A-Z]/.test(password);
-      const hasLowercase = /[a-z]/.test(password);
-      const hasNumber = /[0-9]/.test(password);
-      const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
-
-      if (!hasUppercase || !hasLowercase || !hasNumber || !hasSpecialChar) {
-        return false;
-      }
-
-      return true;
-    }
-  
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-    
-        const formData = new FormData(e.currentTarget);
-        const data = buildJoinPayload(formData);
+        setError(null);
+
+        const data = buildJoinPayload(new FormData(e.currentTarget));
 
         if (!isValidName(data.name) || !isValidEmail(data.email) || !isValidPassword(data.password)) {
-            alert("입력값 형식이 잘못되었습니다.");
+            setError("입력한 내용을 다시 확인해 주세요.");
             return;
         }
-    
+
         try {
             const response = await fetch(`${BASE_URL}/join`, {
-                method: 'POST',
+                method: "POST",
                 headers: {
-                    'Content-Type': 'application/json',
+                    "Content-Type": "application/json",
                 },
                 body: JSON.stringify(data),
             });
 
+            if (response.status === 404) {
+                setError("회원가입 기능을 준비하고 있어요. 칵테일과 재료는 가입 없이 볼 수 있어요.");
+                return;
+            }
+
             if (!response.ok) {
-                alert("회원가입 요청이 실패했습니다. 잠시 후 다시 시도해주세요.");
+                setError("가입하지 못했어요. 잠시 뒤 다시 시도해 주세요.");
                 return;
             }
 
@@ -161,92 +124,107 @@ function JoinForm() {
             const { result, body } = parsed;
 
             if (result.resultCode !== 200) {
-                alert("회원가입 처리에 실패했습니다. 입력값을 다시 확인해주세요.");
+                setError("가입하지 못했어요. 입력한 내용을 다시 확인해 주세요.");
                 return;
             }
 
-            alert(typeof body === "string" ? body : "회원가입이 완료되었습니다.");
-            router.push("/");
+            setDoneMessage(body || "이제 로그인할 수 있어요.");
         } catch (error) {
             logWarn("Join request error", error);
-            alert("회원가입 처리 중 오류가 발생했습니다.");
+            setError("가입하는 중에 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.");
         }
     };
 
-  return (
-    <div className="bg-gray-200 flex items-center justify-center h-screen">
-      <div className="bg-white p-8 rounded-lg shadow-lg max-w-sm w-full">
-        <h1 className="text-xl mb-4">회원 가입</h1>
-        <form id="signup-form" method='post'  action={`${BASE_URL}/join`} onSubmit={handleSubmit}>
-          <div className="mb-4">
-            <label
-              htmlFor="name"
-              className="block text-sm font-medium text-gray-700"
-            >
-              닉네임
-            </label>
-            <input
-              type="text"
-              id="name"
-              name="name"
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-              onChange={(e)=>onChangeName(e)}
-              required
-            />
-            <p id="name-error" className={`text-red-500 text-xs ${!nameError && "hidden"}`}>
-            닉네임은 한글,영어,숫자 특수문자 _ - 만 입력가능합니다
-            </p>
-          </div>
-          <div className="mb-4">
-            <label
-              htmlFor="email"
-              className="block text-sm font-medium text-gray-700"
-            >
-              이메일
-            </label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-              onChange={(e)=>onChangeEmail(e)}
-              required
-            />
-            <p id="email-error" className={`text-red-500 text-xs ${!emailError && "hidden"}`}>
-              유효한 이메일 주소를 입력하세요.
-            </p>
-          </div>
-          <div className="mb-4">
-            <label
-              htmlFor="password"
-              className="block text-sm font-medium text-gray-700"
-            >
-              비밀번호
-            </label>
-            <input
-              type="password"
-              id="password"
-              name="password"
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-              onChange={(e)=>onChangePassword(e)}
-              required
-            />
-            <p id="password-error" className={`text-red-500 text-xs ${!passwordError && "hidden"}`}>
-              패스워드는 8글자 이상, 대문자 소문자 숫자 특수문자를 포함하여야 합니다.
-            </p>
-          </div>
-          <button
-            type="submit"
-            id="submit-button"
-            className="w-full bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-700 disabled:bg-gray-300"
-            disabled = {!isValid}
-          >
-            제출
-          </button>
-        </form>
-      </div>
-    </div>
-  )
+    return (
+        <div className="mx-auto w-full max-w-md px-4 pb-16 pt-6 md:pt-14">
+            <h1 className={`${uiTokenStyles.heading.page} mb-6`}>회원가입</h1>
+            {doneMessage ? (
+                <NoticePanel title="가입했어요" description={doneMessage}>
+                    <button
+                        type="button"
+                        className={uiTokenStyles.button.primary}
+                        onClick={() => router.push("/login")}
+                    >
+                        로그인하기
+                    </button>
+                </NoticePanel>
+            ) : (
+                <form
+                    id="signup-form"
+                    method="post"
+                    action={`${BASE_URL}/join`}
+                    className="space-y-5"
+                    onSubmit={handleSubmit}
+                >
+                    <TextField
+                        label="닉네임"
+                        name="name"
+                        autoComplete="nickname"
+                        required
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        error={name && !isValidName(name) ? "한글, 영문, 숫자와 _ - 만 쓸 수 있어요." : null}
+                    />
+                    <TextField
+                        label="이메일"
+                        name="email"
+                        type="email"
+                        autoComplete="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        error={email && !isValidEmail(email) ? "이메일 주소를 끝까지 적어 주세요." : null}
+                    />
+                    <div>
+                        <TextField
+                            label="비밀번호"
+                            name="password"
+                            type={isPasswordShown ? "text" : "password"}
+                            autoComplete="new-password"
+                            aria-describedby="password-rules"
+                            required
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            action={
+                                <button
+                                    type="button"
+                                    className="-mb-1.5 min-h-[44px] px-2 text-[15px] text-ink underline underline-offset-4"
+                                    onClick={() => setIsPasswordShown(!isPasswordShown)}
+                                >
+                                    비밀번호 {isPasswordShown ? "가리기" : "보기"}
+                                </button>
+                            }
+                        />
+                        <ul id="password-rules" className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[15px]">
+                            {PASSWORD_RULES.map(({ label, test }) => {
+                                const isMet = test(password);
+                                return (
+                                    <li key={label} className={isMet ? "font-semibold text-ink" : "text-muted"}>
+                                        <span aria-hidden="true">{isMet ? "✓" : "○"} </span>
+                                        {label}
+                                        <span className="sr-only">{isMet ? " 충족" : " 필요"}</span>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </div>
+                    {error && (
+                        <p role="alert" className="text-[15px] text-danger">
+                            {error}
+                        </p>
+                    )}
+                    <button
+                        type="submit"
+                        id="submit-button"
+                        className={`${uiTokenStyles.button.primary} w-full`}
+                        disabled={!isValid}
+                    >
+                        가입하기
+                    </button>
+                </form>
+            )}
+        </div>
+    );
 }
 
-export default JoinForm
+export default JoinForm;

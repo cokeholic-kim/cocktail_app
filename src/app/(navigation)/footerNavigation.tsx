@@ -1,66 +1,55 @@
 "use client";
 
 import Link from "next/link";
-import { RiHome4Line, RiShoppingBasket2Line } from "react-icons/ri";
-import { BiDrink } from "react-icons/bi";
-import { TbFilterSearch } from "react-icons/tb";
 import { usePathname } from "next/navigation";
-import { useMemo } from "react";
+import type { IconType } from "react-icons";
+import { BiDrink } from "react-icons/bi";
+import { RiHome4Line, RiSearchLine } from "react-icons/ri";
+import { TbBottle } from "react-icons/tb";
+import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
+import { isCurrentMenu, MENU_ITEMS } from "./menuItems";
 
+const ICONS: Record<(typeof MENU_ITEMS)[number]["href"], IconType> = {
+    "/": RiHome4Line,
+    "/cocktails": BiDrink,
+    "/myingredients": RiSearchLine,
+    "/ingredients": TbBottle,
+};
+
+/** 꼬리말과 휴대폰용 아래 메뉴. 넓은 화면의 메뉴는 TopNavigation에 있음 */
 export function FooterNavigation() {
     const path = usePathname();
-    const activeTab = useMemo(() => {
-        if (!path) {
-            return "";
-        }
-        if (path === "/") return "home";
-        if (path.startsWith("/cocktails")) return "cocktail";
-        if (path.startsWith("/ingredients")) return "ingredient";
-        if (path.startsWith("/myingredients")) return "myIngredient";
-
-        return "";
-    }, [path]);
 
     return (
-        <nav aria-label="하단 내비게이션" className="fixed inset-x-0 bottom-0 w-full z-10">
-            <div className="max-w-6xl mx-auto min-h-20 bg-gray-100 border rounded-tl-2xl rounded-tr-2xl px-4 flex justify-between items-center pt-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]">
-                <Link
-                    href={"/"}
-                    aria-current={activeTab === "home" ? "page" : undefined}
-                    className={`min-h-[44px] min-w-[44px] py-4 px-3 text-gray-700 hover:text-gray-900 w-1/4 text-center flex flex-col items-center ${activeTab === "home" ? "bg-gray-300" : ""}`}
-                    aria-label="홈"
-                >
-                    <RiHome4Line />
-                    <span>Home</span>
-                </Link>
-                <Link
-                    href={"/cocktails"}
-                    aria-current={activeTab === "cocktail" ? "page" : undefined}
-                    className={`min-h-[44px] min-w-[44px] py-4 px-3 text-gray-700 hover:text-gray-900 w-1/4 text-center flex flex-col items-center ${activeTab === "cocktail" ? "bg-gray-300" : ""}`}
-                    aria-label="칵테일 목록"
-                >
-                    <BiDrink />
-                    <span>Cocktails</span>
-                </Link>
-                <Link
-                    href={"/ingredients"}
-                    aria-current={activeTab === "ingredient" ? "page" : undefined}
-                    className={`min-h-[44px] min-w-[44px] py-4 px-3 text-gray-700 hover:text-gray-900 w-1/4 text-center flex flex-col items-center ${activeTab === "ingredient" ? "bg-gray-300" : ""}`}
-                    aria-label="재료 목록"
-                >
-                    <RiShoppingBasket2Line />
-                    <span>Ingredients</span>
-                </Link>
-                <Link
-                    href={"/myingredients"}
-                    aria-current={activeTab === "myIngredient" ? "page" : undefined}
-                    className={`min-h-[44px] min-w-[44px] py-4 px-3 text-gray-700 hover:text-gray-900 w-1/4 text-center flex flex-col items-center ${activeTab === "myIngredient" ? "bg-gray-300" : ""}`}
-                    aria-label="내 재료"
-                >
-                    <TbFilterSearch />
-                    <span>My Ingredients</span>
-                </Link>
-            </div>
-        </nav>
+        <>
+            <footer className={`${uiTokenStyles.layout.gutter} bg-noerok py-7 text-sm text-noerok-pale`}>
+                <div className="flex flex-wrap justify-between gap-x-6 gap-y-2">
+                    <span>술래, 가진 재료로 찾는 칵테일</span>
+                    <span>지나친 음주는 건강에 해롭습니다. 19세 미만은 마실 수 없습니다.</span>
+                </div>
+            </footer>
+            {/* 고정된 아래 메뉴가 꼬리말을 가리지 않게 비워 두는 자리 */}
+            <div aria-hidden="true" className="h-[calc(64px+env(safe-area-inset-bottom))] md:hidden" />
+            <nav
+                aria-label="아래 메뉴"
+                className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+            >
+                {MENU_ITEMS.map(({ href, label }) => {
+                    const Icon = ICONS[href];
+                    const isCurrent = isCurrentMenu(href, path);
+                    return (
+                        <Link
+                            key={href}
+                            href={href}
+                            aria-current={isCurrent ? "page" : undefined}
+                            className={`flex h-16 flex-1 flex-col items-center justify-center gap-0.5 border-t-[3px] text-[13px] text-ink ${isCurrent ? "border-seokganju font-semibold" : "border-transparent"}`}
+                        >
+                            <Icon aria-hidden="true" className="h-[22px] w-[22px]" />
+                            {label}
+                        </Link>
+                    );
+                })}
+            </nav>
+        </>
     );
 }

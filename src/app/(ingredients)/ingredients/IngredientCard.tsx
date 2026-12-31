@@ -1,72 +1,26 @@
-import Image from 'next/image';
-import Link from 'next/link';
-import { uiTokenStyles } from '@/app/(common)/components/uiTokens';
-import { ingredientDetailPath } from '@/app/(common)/detailPaths';
+import Link from "next/link";
+import { IngredientDot } from "@/app/(common)/components/IngredientChip";
+import { ingredientDetailPath } from "@/app/(common)/detailPaths";
 
-export interface IngredientCardData {
-  ingredientName: string;
-  enName: string;
-  category: string;
-  imagePath: string;
+interface IngredientCardProps {
+    ingredientName: string;
+    /** 이 재료를 쓰는 칵테일 수. 아직 모르면 비워 둠 */
+    useCount?: number;
 }
 
-function IngredientCard({ ingredient, size }: { ingredient: IngredientCardData; size: string }) {
-  return (
-    <div className={`p-6 ${uiTokenStyles.card.base} ${size ? size : ''}`}>
-      <div className="w-full h-44 mb-4 relative">
-        <div className={uiTokenStyles.card.imageFrame}>
-          <Image
-            src={ingredient.imagePath}
-            alt={ingredient.ingredientName}
-            width={400}
-            height={300}
-            className="rounded-t-lg w-full h-full object-contain"
-          />
-        </div>
-      </div>
-      <div className="mb-4">
-        <p className={uiTokenStyles.card.title}>
-          {ingredient.ingredientName}
-        </p>
-      </div>
-      <div className="mb-6">
-        <p className={uiTokenStyles.card.description}>
-          {ingredient.enName}
-        </p>
-      </div>
-      <div className="mb-6">
-        <p className={uiTokenStyles.card.description}>
-          {ingredient.category}
-        </p>
-      </div>
-      <div>
+function IngredientCard({ ingredientName, useCount }: IngredientCardProps) {
+    return (
         <Link
-          href={ingredientDetailPath(ingredient.ingredientName)}
-          className={uiTokenStyles.button.primary}
+            href={ingredientDetailPath(ingredientName)}
+            className="flex min-h-[56px] items-center gap-3 border-b border-line py-1.5 hover:text-seokganju"
         >
-          Read more
-          <svg
-            className="rtl:rotate-180 w-3.5 h-3.5 ms-2"
-            aria-hidden="true"
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 14 10"
-          >
-            <path
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M1 5h12m0 0L9 1m4 4L9 9"
-            />
-          </svg>
+            <IngredientDot name={ingredientName} className="h-6 w-6 border-[1.5px] border-ink" />
+            <span className="min-w-0 flex-1 font-semibold">{ingredientName}</span>
+            {useCount !== undefined && (
+                <span className="shrink-0 text-sm text-muted">{useCount > 0 ? `칵테일 ${useCount}개` : "아직 없음"}</span>
+            )}
         </Link>
-      </div>
-    </div>
-      
-    
-
-  );
+    );
 }
 
-export default IngredientCard
+export default IngredientCard;

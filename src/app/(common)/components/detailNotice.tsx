@@ -1,22 +1,34 @@
+import Link from "next/link";
 import type { FetchResult } from "../fetchUtils";
-import { DataStateNotice } from "./dataStateNotice";
+import { DataStateNotice, NoticePanel } from "./dataStateNotice";
+import { uiTokenStyles } from "./uiTokens";
 
 interface DetailNoticeProps {
     result: FetchResult<unknown> | null;
-    pageLabel: string;
+    /** 찾는 이름. 주소에 이름이 없으면 빈 문자열 */
+    name: string;
+    listPath: string;
+    listLabel: string;
 }
 
 /** 상세 화면의 로딩, 없는 이름, 오류 안내 */
-export function DetailNotice({ result, pageLabel }: DetailNoticeProps) {
-    if (!result) {
-        return <DataStateNotice state="loading" pageLabel={pageLabel} />;
-    }
-    if (result.ok) {
+export function DetailNotice({ result, name, listPath, listLabel }: DetailNoticeProps) {
+    if (result?.ok) {
         return null;
     }
-    // API는 이름이 없거나 등록되지 않은 이름이면 400을 보냄
-    if (result.status === 400) {
-        return <DataStateNotice state="empty" pageLabel={pageLabel} message="찾을 수 없습니다." />;
-    }
-    return <DataStateNotice state="error" pageLabel={pageLabel} />;
+
+    return (
+        <div className={`${uiTokenStyles.layout.gutter} py-10`}>
+            {/* API는 이름이 없거나 등록되지 않은 이름이면 400을 보냄 */}
+            {result?.status === 400 ? (
+                <NoticePanel title={name ? `‘${name}’ 정보를 찾지 못했어요` : "찾는 이름이 없어요"}>
+                    <Link href={listPath} className={uiTokenStyles.button.primary}>
+                        {listLabel} 보기
+                    </Link>
+                </NoticePanel>
+            ) : (
+                <DataStateNotice state={result ? "error" : "loading"} pageLabel={name || listLabel} />
+            )}
+        </div>
+    );
 }

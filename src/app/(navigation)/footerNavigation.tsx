@@ -22,7 +22,7 @@ export function FooterNavigation() {
 
     return (
         <>
-            <footer className={`${uiTokenStyles.layout.gutter} bg-navy py-7 text-sm text-navy-pale`}>
+            <footer className={`${uiTokenStyles.layout.gutter} bg-noerok py-7 text-sm text-noerok-pale`}>
                 <div className="flex flex-wrap justify-between gap-x-6 gap-y-2">
                     <span>술래, 가진 재료로 찾는 칵테일</span>
                     <span>지나친 음주는 건강에 해롭습니다. 19세 미만은 마실 수 없습니다.</span>
@@ -42,7 +42,7 @@ export function FooterNavigation() {
                             key={href}
                             href={href}
                             aria-current={isCurrent ? "page" : undefined}
-                            className={`flex h-16 flex-1 flex-col items-center justify-center gap-0.5 border-t-[3px] text-[13px] text-navy ${isCurrent ? "border-brass font-semibold" : "border-transparent"}`}
+                            className={`flex h-16 flex-1 flex-col items-center justify-center gap-0.5 border-t-[3px] text-[13px] text-ink ${isCurrent ? "border-seokganju font-semibold" : "border-transparent"}`}
                         >
                             <Icon aria-hidden="true" className="h-[22px] w-[22px]" />
                             {label}

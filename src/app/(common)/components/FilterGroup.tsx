@@ -19,7 +19,7 @@ export default function FilterGroup({ label, options, selected, onSelect }: Filt
                             type="button"
                             aria-pressed={isSelected}
                             onClick={() => onSelect(option.value)}
-                            className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-full border-[1.5px] px-4 text-[15px] ${isSelected ? "border-navy bg-navy text-white" : "border-line-strong bg-white text-navy hover:border-navy"}`}
+                            className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-full border-[1.5px] px-4 text-[15px] ${isSelected ? "border-noerok bg-noerok text-white" : "border-line-strong bg-white text-ink hover:border-ink"}`}
                         >
                             {option.label}
                         </button>

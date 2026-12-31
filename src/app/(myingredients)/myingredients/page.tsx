@@ -55,7 +55,7 @@ function Finder() {
                     {owned.length > 0 && (
                         <button
                             type="button"
-                            className={`${uiTokenStyles.button.text} shrink-0 text-navy`}
+                            className={`${uiTokenStyles.button.text} shrink-0 text-ink`}
                             onClick={clear}
                         >
                             모두 지우기
@@ -92,7 +92,7 @@ function Finder() {
                 </div>
             </div>
             <div
-                className={`${isResultView ? "" : "hidden md:block"} min-w-0 bg-navy px-4 pb-14 pt-3 text-white sm:px-6 md:pl-10 md:pt-10 lg:pr-[max(3.5rem,calc((100vw-1168px)/2))]`}
+                className={`${isResultView ? "" : "hidden md:block"} min-w-0 bg-noerok px-4 pb-14 pt-3 text-white sm:px-6 md:pl-10 md:pt-10 lg:pr-[max(3.5rem,calc((100vw-1168px)/2))]`}
             >
                 <Link href="/myingredients" className={`${uiTokenStyles.button.text} md:hidden`}>
                     재료 다시 고르기

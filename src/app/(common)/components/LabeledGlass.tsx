@@ -22,7 +22,7 @@ export default function LabeledGlass({ cocktail, className = "" }: { cocktail: C
             viewBox="8 0 228 156"
             role="img"
             aria-label={`${cocktail.cocktailName} 재료 비율 그림`}
-            className={`block text-navy ${className}`}
+            className={`block text-ink ${className}`}
         >
             <GlassShapes cocktail={cocktail} strokeWidth={1.8} garnishSide={-1} />
             {layers.map((layer, index) => {

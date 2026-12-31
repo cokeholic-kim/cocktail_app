@@ -188,7 +188,7 @@ function JoinForm() {
                             action={
                                 <button
                                     type="button"
-                                    className="-mb-1.5 min-h-[44px] px-2 text-[15px] text-navy underline underline-offset-4"
+                                    className="-mb-1.5 min-h-[44px] px-2 text-[15px] text-ink underline underline-offset-4"
                                     onClick={() => setIsPasswordShown(!isPasswordShown)}
                                 >
                                     비밀번호 {isPasswordShown ? "가리기" : "보기"}
@@ -199,7 +199,7 @@ function JoinForm() {
                             {PASSWORD_RULES.map(({ label, test }) => {
                                 const isMet = test(password);
                                 return (
-                                    <li key={label} className={isMet ? "font-semibold text-navy" : "text-muted"}>
+                                    <li key={label} className={isMet ? "font-semibold text-ink" : "text-muted"}>
                                         <span aria-hidden="true">{isMet ? "✓" : "○"} </span>
                                         {label}
                                         <span className="sr-only">{isMet ? " 충족" : " 필요"}</span>

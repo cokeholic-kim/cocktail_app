@@ -34,20 +34,20 @@ export default function PantryHero({ cocktails }: { cocktails: Cocktail[] }) {
 
     return (
         <section
-            className={`${uiTokenStyles.layout.gutter} grid items-center gap-x-14 gap-y-8 bg-navy py-8 text-white md:min-h-[540px] md:grid-cols-2 md:py-12`}
+            className={`${uiTokenStyles.layout.gutter} grid items-center gap-x-14 gap-y-8 bg-noerok py-8 text-white md:min-h-[540px] md:grid-cols-2 md:py-12`}
         >
             <div className="flex min-w-0 flex-col items-start gap-4 md:gap-5">
                 <h1 className="font-display text-[30px] font-semibold leading-tight md:text-[44px]">
                     집에 있는 재료로
                     <br />뭘 만들 수 있을까요?
                 </h1>
-                <p className="text-navy-pale">가진 재료를 누르면 만들 수 있는 칵테일을 바로 찾아 드려요.</p>
+                <p className="text-noerok-pale">가진 재료를 누르면 만들 수 있는 칵테일을 바로 찾아 드려요.</p>
                 {popular.length > 0 && (
                     <div role="group" aria-label="많이 쓰는 재료" className="flex flex-wrap gap-2 md:gap-2.5">
                         {popular.map((name, index) => (
                             <span key={name} className={index < MOBILE_CHIP_COUNT ? "" : "hidden md:block"}>
                                 <IngredientChip
-                                    onNavy
+                                    onDark
                                     name={name}
                                     selected={owned.includes(name)}
                                     onToggle={() => toggle(name)}
@@ -65,7 +65,7 @@ export default function PantryHero({ cocktails }: { cocktails: Cocktail[] }) {
                     <div role="status">
                         <p className="font-display text-xl font-semibold md:text-[22px]">{headline}</p>
                         {missingOne.length > 0 && (
-                            <p className="mt-1 text-navy-pale">
+                            <p className="mt-1 text-noerok-pale">
                                 {missingOne[0].ingredientName} 하나면 {missingOne[0].cocktailNames.length}잔 더 만들 수
                                 있어요. {summarizeNames(missingOne[0].cocktailNames)}
                             </p>
@@ -77,7 +77,7 @@ export default function PantryHero({ cocktails }: { cocktails: Cocktail[] }) {
                                 <Link
                                     key={cocktail.cocktailName}
                                     href={cocktailDetailPath(cocktail.cocktailName)}
-                                    className="flex min-w-0 flex-col items-center gap-2 text-center hover:text-brass-light"
+                                    className="flex min-w-0 flex-col items-center gap-2 text-center hover:text-chija"
                                 >
                                     <CocktailPicture cocktail={cocktail} className="h-[120px] w-full md:h-[200px]" />
                                     <span className="font-display text-base font-semibold leading-snug md:text-lg">

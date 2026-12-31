@@ -24,7 +24,7 @@ export default function Home() {
                 <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
                     <h2 className={uiTokenStyles.heading.section}>칵테일 둘러보기</h2>
                     {list.length > 0 && (
-                        <Link href="/cocktails" className={`${uiTokenStyles.button.text} font-semibold text-navy`}>
+                        <Link href="/cocktails" className={`${uiTokenStyles.button.text} font-semibold text-ink`}>
                             칵테일 {list.length}개 모두 보기
                         </Link>
                     )}

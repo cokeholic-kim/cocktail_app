@@ -28,7 +28,7 @@ function IngredientList({ cocktail }: { cocktail: Cocktail }) {
                 <div
                     role="group"
                     aria-label="몇 잔을 만들까요"
-                    className="flex divide-x-[1.5px] divide-navy rounded-md border-[1.5px] border-navy"
+                    className="flex divide-x-[1.5px] divide-ink rounded-md border-[1.5px] border-ink"
                 >
                     {SERVINGS.map((count) => (
                         <button
@@ -36,7 +36,7 @@ function IngredientList({ cocktail }: { cocktail: Cocktail }) {
                             type="button"
                             aria-pressed={servings === count}
                             onClick={() => setServings(count)}
-                            className={`min-h-[44px] px-4 ${servings === count ? "bg-navy text-white" : "text-navy hover:bg-mist"}`}
+                            className={`min-h-[44px] px-4 ${servings === count ? "bg-noerok text-white" : "text-ink hover:bg-okbit"}`}
                         >
                             {count}잔
                         </button>
@@ -46,10 +46,10 @@ function IngredientList({ cocktail }: { cocktail: Cocktail }) {
             <ul>
                 {cocktail.ingredients.map(({ ingredientName, volume, unit }) => (
                     <li key={ingredientName} className="flex min-h-[60px] items-center gap-3.5 border-b border-line">
-                        <IngredientDot name={ingredientName} className="h-[26px] w-[26px] border-[1.5px] border-navy" />
+                        <IngredientDot name={ingredientName} className="h-[26px] w-[26px] border-[1.5px] border-ink" />
                         <Link
                             href={ingredientDetailPath(ingredientName)}
-                            className="flex min-h-[44px] flex-1 items-center font-semibold hover:text-brass-deep"
+                            className="flex min-h-[44px] flex-1 items-center font-semibold hover:text-seokganju"
                         >
                             {ingredientName}
                         </Link>
@@ -75,7 +75,7 @@ function Steps({ steps }: { steps: string[] }) {
                 <ol className="space-y-4">
                     {steps.map((step, index) => (
                         <li key={index} className="flex gap-4 text-lg">
-                            <span aria-hidden="true" className="min-w-[1.2em] font-display font-semibold text-brass-deep">
+                            <span aria-hidden="true" className="min-w-[1.2em] font-display font-semibold text-seokganju">
                                 {index + 1}
                             </span>
                             <span>{step}</span>
@@ -102,7 +102,7 @@ function SimilarCocktails({ cocktail }: { cocktail: Cocktail }) {
                     <li key={other.cocktailName} className="min-w-0">
                         <Link
                             href={cocktailDetailPath(other.cocktailName)}
-                            className="flex items-center gap-4 text-navy hover:text-brass-deep"
+                            className="flex items-center gap-4 text-ink hover:text-seokganju"
                         >
                             <CocktailPicture cocktail={other} className="h-[110px] w-[84px]" />
                             <span className="min-w-0">
@@ -139,10 +139,10 @@ function CocktailDetail() {
     return (
         <article key={cocktail.cocktailName}>
             <div
-                className={`${uiTokenStyles.layout.gutter} grid items-center gap-x-14 gap-y-2 bg-mist pb-7 pt-3 md:grid-cols-2 md:py-10`}
+                className={`${uiTokenStyles.layout.gutter} grid items-center gap-x-14 gap-y-2 bg-okbit pb-7 pt-3 md:grid-cols-2 md:py-10`}
             >
                 <div className="min-w-0 md:order-2">
-                    <Link href="/cocktails" className={`${uiTokenStyles.button.text} text-navy`}>
+                    <Link href="/cocktails" className={`${uiTokenStyles.button.text} text-ink`}>
                         칵테일 목록
                     </Link>
                     <h1 className="mt-1 font-display text-[34px] font-semibold leading-tight md:text-5xl">

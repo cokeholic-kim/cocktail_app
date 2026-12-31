@@ -32,7 +32,7 @@ function UsedCocktails({ ingredient }: { ingredient: Ingredient }) {
                 {cards.length > CARD_COUNT && (
                     <Link
                         href={`/cocktails?ingredient=${encodeURIComponent(ingredient.ingredientName)}`}
-                        className={`${uiTokenStyles.button.text} font-semibold text-navy`}
+                        className={`${uiTokenStyles.button.text} font-semibold text-ink`}
                     >
                         {names.length}개 모두 보기
                     </Link>
@@ -49,7 +49,7 @@ function UsedCocktails({ ingredient }: { ingredient: Ingredient }) {
                 <ul className="flex flex-wrap gap-x-5">
                     {names.map((name) => (
                         <li key={name}>
-                            <Link href={cocktailDetailPath(name)} className={`${uiTokenStyles.button.text} text-navy`}>
+                            <Link href={cocktailDetailPath(name)} className={`${uiTokenStyles.button.text} text-ink`}>
                                 {name}
                             </Link>
                         </li>
@@ -74,8 +74,8 @@ function IngredientDetail() {
 
     return (
         <article>
-            <div className={`${uiTokenStyles.layout.gutter} bg-mist pb-8 pt-3 md:pb-10`}>
-                <Link href="/ingredients" className={`${uiTokenStyles.button.text} text-navy`}>
+            <div className={`${uiTokenStyles.layout.gutter} bg-okbit pb-8 pt-3 md:pb-10`}>
+                <Link href="/ingredients" className={`${uiTokenStyles.button.text} text-ink`}>
                     재료 목록
                 </Link>
                 <div className="mt-2 flex items-start gap-4 md:gap-8">
@@ -90,7 +90,7 @@ function IngredientDetail() {
                     ) : (
                         <IngredientDot
                             name={ingredient.ingredientName}
-                            className="mt-1 h-14 w-14 border-2 border-navy md:h-20 md:w-20"
+                            className="mt-1 h-14 w-14 border-2 border-ink md:h-20 md:w-20"
                         />
                     )}
                     <div className="min-w-0">

@@ -78,7 +78,7 @@ function SkeletonCard({ count }: { count: number }) {
             {Array.from({ length: count }, (_, index) => (
                 <div
                     key={index}
-                    className="h-64 animate-pulse rounded-md bg-mist"
+                    className="h-64 animate-pulse rounded-md bg-okbit"
                 />
             ))}
         </>

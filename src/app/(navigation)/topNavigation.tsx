@@ -102,7 +102,9 @@ export function TopNavigation() {
     };
 
     return (
-        <header className={`${uiTokenStyles.layout.gutter} flex items-center gap-7 bg-white`}>
+        <header
+            className={`${uiTokenStyles.layout.gutter} relative flex items-center gap-7 bg-white pb-1.5 after:absolute after:inset-x-0 after:bottom-0 after:h-1.5 after:bg-dancheong`}
+        >
             <Link href="/" className="flex shrink-0 py-3" aria-label="술래 홈">
                 <Image src="/assets/logo.png" alt="" width={214} height={86} priority className="h-9 w-auto md:h-[46px]" />
             </Link>
@@ -114,14 +116,14 @@ export function TopNavigation() {
                             key={href}
                             href={href}
                             aria-current={isCurrent ? "page" : undefined}
-                            className={`flex min-h-[44px] items-center border-b-[3px] px-3.5 text-navy hover:border-brass ${isCurrent ? "border-brass font-semibold" : "border-transparent"}`}
+                            className={`flex min-h-[44px] items-center border-b-[3px] px-3.5 text-ink hover:border-seokganju ${isCurrent ? "border-seokganju font-semibold" : "border-transparent"}`}
                         >
                             {label}
                         </Link>
                     );
                 })}
             </nav>
-            <div className="ml-auto text-navy">
+            <div className="ml-auto text-ink">
                 {isLogin ? (
                     <button type="button" className="min-h-[44px] px-1" onClick={handleLogout}>
                         로그아웃

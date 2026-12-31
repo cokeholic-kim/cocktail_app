@@ -68,7 +68,7 @@ export default function IngredientGroups({
                                 <li className={moreClassName}>
                                     <button
                                         type="button"
-                                        className="min-h-[44px] px-2 text-[15px] font-semibold text-navy underline underline-offset-4"
+                                        className="min-h-[44px] px-2 text-[15px] font-semibold text-ink underline underline-offset-4"
                                         onClick={() => setOpened((current) => [...current, category])}
                                     >
                                         {categoryLabel(category)} {hiddenCount}개 더 보기

@@ -16,6 +16,11 @@ const config: Config = {
             lg: "1280px",
         },
         extend: {
+            backgroundImage: {
+                // 단청의 색띠. 머리말 아래 한 곳에만 씀
+                dancheong:
+                    "repeating-linear-gradient(90deg, #8F3B2C 0 28px, #DB6B3C 28px 42px, #EFBF55 42px 56px, #FFFFFF 56px 60px, #4E8471 60px 88px, #A9CDB8 88px 102px, #2F6E8F 102px 116px, #FFFFFF 116px 120px)",
+            },
             keyframes: {
                 fadeIn: {
                     from: { opacity: "0", transform: "scale(0.5)" },
@@ -23,16 +28,20 @@ const config: Config = {
                 },
             },
             colors: {
-                // 쪽빛: 주 버튼, 찾기 화면
-                navy: { DEFAULT: "#1D3461", line: "#45608F", soft: "#8FA3C6", pale: "#DCE5F2" },
-                // 옅은 쪽빛: 그림 바탕, 안내
-                mist: "#E8EEF5",
-                line: { DEFAULT: "#D3DBE6", strong: "#AEBBD0" },
-                // 로고의 놋쇠색
-                brass: { DEFAULT: "#B5792A", light: "#F0C27A", deep: "#8A5A17" },
-                ink: "#1B2230",
-                muted: "#4A566B",
-                danger: "#A81D35",
+                // 단청과 전통 안료에서 가져온 색
+                // 뇌록: 단청 바탕의 녹색. 찾기 화면, 꼬리말, 고른 칩
+                noerok: { DEFAULT: "#2C574A", line: "#577F72", soft: "#93B3A7", pale: "#DDE9E2" },
+                // 석간주: 궁궐 기둥의 붉은색. 주 버튼, 현재 메뉴, 순서 숫자
+                seokganju: "#8F3B2C",
+                // 치자: 치자 열매로 물들인 노랑. 뇌록 바탕 위의 버튼
+                chija: "#EFBF55",
+                // 옥빛: 그림 바탕, 안내
+                okbit: "#E4ECE5",
+                // 먹: 본문, 잔 그림의 선
+                ink: "#23211F",
+                muted: "#58554E",
+                line: { DEFAULT: "#DAD8CF", strong: "#B4B2A6" },
+                danger: "#B3202C",
             },
         },
         fontFamily: {

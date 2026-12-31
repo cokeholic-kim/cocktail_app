@@ -74,7 +74,7 @@ function CocktailList() {
                         {filters.ingredient && (
                             <button
                                 type="button"
-                                className="min-h-[44px] rounded-full bg-mist px-4 text-[15px] text-navy"
+                                className="min-h-[44px] rounded-full bg-okbit px-4 text-[15px] text-ink"
                                 onClick={() => update({ ingredient: "", show: "" })}
                             >
                                 {filters.ingredient} 들어간 칵테일만 보는 중,{" "}

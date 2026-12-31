@@ -33,7 +33,7 @@ export default function FinderResult({ ready, missingOne, hasOwned, onAdd }: Fin
                     <li key={cocktail.cocktailName} className="min-w-0">
                         <Link
                             href={cocktailDetailPath(cocktail.cocktailName)}
-                            className="flex flex-col items-center gap-2 text-center hover:text-brass-light"
+                            className="flex flex-col items-center gap-2 text-center hover:text-chija"
                         >
                             <CocktailPicture cocktail={cocktail} className="h-[140px] w-full md:h-[160px]" />
                             <span className="font-display text-lg font-semibold leading-snug">
@@ -48,18 +48,18 @@ export default function FinderResult({ ready, missingOne, hasOwned, onAdd }: Fin
                     <h2 className="mb-2.5 font-display text-[22px] font-semibold">하나만 더 있으면</h2>
                     <ul>
                         {missingOne.slice(0, MISSING_COUNT).map(({ ingredientName, cocktailNames }) => (
-                            <li key={ingredientName} className="flex items-center gap-4 border-t border-navy-line py-3">
+                            <li key={ingredientName} className="flex items-center gap-4 border-t border-noerok-line py-3">
                                 <IngredientDot name={ingredientName} className="h-[30px] w-[30px] border-white" />
                                 <p className="min-w-0 flex-1">
                                     <span className="block font-semibold">
                                         {ingredientName} 하나면 {cocktailNames.length}잔 더
                                     </span>
-                                    <span className="block text-sm text-navy-pale">{summarizeNames(cocktailNames)}</span>
+                                    <span className="block text-sm text-noerok-pale">{summarizeNames(cocktailNames)}</span>
                                 </p>
                                 <button
                                     type="button"
                                     aria-label={`${ingredientName} 추가`}
-                                    className="min-h-[44px] shrink-0 rounded-md border-[1.5px] border-navy-soft px-4 hover:border-white"
+                                    className="min-h-[44px] shrink-0 rounded-md border-[1.5px] border-noerok-soft px-4 hover:border-white"
                                     onClick={() => onAdd(ingredientName)}
                                 >
                                     추가

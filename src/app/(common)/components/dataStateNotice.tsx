@@ -31,8 +31,8 @@ interface NoticePanelProps {
 /** 빈 화면, 오류, 없는 주소에 쓰는 안내 상자 */
 export function NoticePanel({ title, description, broken = false, children }: NoticePanelProps) {
     return (
-        <div className="flex items-center gap-4 rounded-md bg-mist px-4 py-6 sm:gap-6 sm:px-8">
-            <svg viewBox="0 0 120 156" aria-hidden="true" className="h-24 w-[72px] shrink-0 text-navy">
+        <div className="flex items-center gap-4 rounded-md bg-okbit px-4 py-6 sm:gap-6 sm:px-8">
+            <svg viewBox="0 0 120 156" aria-hidden="true" className="h-24 w-[72px] shrink-0 text-ink">
                 <path
                     d="M12 30L58 88H62L108 30ZM60 88V146M38 148H82"
                     fill="none"

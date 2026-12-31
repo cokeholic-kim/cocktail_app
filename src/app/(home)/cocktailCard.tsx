@@ -10,11 +10,11 @@ export default function CocktailCard({ cocktail }: { cocktail: Cocktail }) {
 
     return (
         <Link href={cocktailDetailPath(cocktail.cocktailName)} className="group flex min-w-0 flex-col gap-3">
-            <span className={`${uiTokenStyles.card.picture} text-navy`}>
+            <span className={`${uiTokenStyles.card.picture} text-ink`}>
                 <CocktailPicture cocktail={cocktail} className="h-[130px] w-auto md:h-[168px]" />
             </span>
             <span className="flex min-w-0 flex-col gap-0.5">
-                <span className={`${uiTokenStyles.card.title} group-hover:text-brass-deep`}>
+                <span className={`${uiTokenStyles.card.title} group-hover:text-seokganju`}>
                     {cocktail.cocktailName}
                 </span>
                 <span className={uiTokenStyles.card.description}>

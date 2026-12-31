@@ -14,7 +14,7 @@
     }
 
     :focus-visible {
-        outline: 3px solid theme("colors.brass.DEFAULT");
+        outline: 3px solid theme("colors.seokganju");
         outline-offset: 2px;
     }
 }

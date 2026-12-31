@@ -3,18 +3,18 @@ const buttonBase =
 
 export const uiTokenStyles = {
     card: {
-        imageFrame: "absolute inset-0 flex items-center justify-center bg-mist",
-        picture: "flex h-[184px] items-end justify-center overflow-hidden rounded-md bg-mist pb-4 md:h-[206px]",
+        imageFrame: "absolute inset-0 flex items-center justify-center bg-okbit",
+        picture: "flex h-[184px] items-end justify-center overflow-hidden rounded-md bg-okbit pb-4 md:h-[206px]",
         title: "font-display text-lg font-semibold leading-snug md:text-[19px]",
         description: "text-sm text-muted",
     },
     search: {
-        input: "min-h-[52px] w-full rounded-md border-[1.5px] border-navy bg-white px-4 text-base text-ink placeholder:text-muted",
+        input: "min-h-[52px] w-full rounded-md border-[1.5px] border-ink bg-white px-4 text-base text-ink placeholder:text-muted",
     },
     button: {
-        primary: `${buttonBase} bg-navy text-white hover:bg-navy/90`,
-        secondary: `${buttonBase} border-[1.5px] border-navy bg-white text-navy hover:bg-mist`,
-        accent: `${buttonBase} bg-brass-light text-ink hover:bg-brass-light/90`,
+        primary: `${buttonBase} bg-seokganju text-white hover:bg-seokganju/90`,
+        secondary: `${buttonBase} border-[1.5px] border-ink bg-white text-ink hover:bg-okbit`,
+        accent: `${buttonBase} bg-chija text-ink hover:bg-chija/90`,
         text: "inline-flex min-h-[44px] items-center underline underline-offset-4",
     },
     heading: {

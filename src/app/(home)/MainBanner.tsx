@@ -24,11 +24,11 @@ export default function MainBanner({ banners }: { banners: HomeBanner[] }) {
                 spaceBetween={16}
                 slidesPerView={1}
                 navigation={banners.length > 1}
-                className="rounded-md [--swiper-navigation-color:#1D3461]"
+                className="rounded-md [--swiper-navigation-color:#23211F]"
             >
                 {banners.map((banner) => (
                     <SwiperSlide key={banner.order}>
-                        <Link href={banner.src} className="relative block h-48 bg-mist md:h-80">
+                        <Link href={banner.src} className="relative block h-48 bg-okbit md:h-80">
                             <Image
                                 src={banner.imagePath}
                                 alt={banner.title || "배너"}

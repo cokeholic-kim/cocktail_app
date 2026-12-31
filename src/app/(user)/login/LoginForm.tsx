@@ -147,7 +147,7 @@ function LoginForm() {
             </div>
             <p className="mt-6">
                 아직 계정이 없나요?{" "}
-                <Link href="/join" className={`${uiTokenStyles.button.text} font-semibold text-navy`}>
+                <Link href="/join" className={`${uiTokenStyles.button.text} font-semibold text-ink`}>
                     회원가입
                 </Link>
             </p>

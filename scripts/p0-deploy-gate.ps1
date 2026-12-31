@@ -1,5 +1,5 @@
 param(
-    [string]$BaseUrl = "https://cocktail-app-sand.vercel.app"
+    [string]$BaseUrl = "http://127.0.0.1:3000"
 )
 
 Write-Host "[1/3] run lint"

@@ -7,16 +7,16 @@
 - 환경: `npm install` 후 `npm run dev` 또는 스테이징 URL
 - 사전 조건:
   - 빌드 통과: `npm run build`
-  - `BASE_URL` 원본 값(또는 환경별 기본값) 기록
+  - 로컬 PHP API 실행(API 저장소의 README 참고). 주소가 다르면 `BACKEND_URL`로 지정
   - 브라우저 콘솔/네트워크 탭에서 로그 수집 가능
 
 ## 2. 핵심 경로 점검
 대상 경로
 - `/`
 - `/cocktails`
-- `/cocktails/[name]`
+- `/cocktails/detail?name=이름`
 - `/ingredients`
-- `/ingredients/[name]`
+- `/ingredients/detail?name=이름`
 - `/myingredients`
 - `/login`
 - `/join`
@@ -31,26 +31,24 @@
 아래 케이스는 모두 실패 유발 후 복구(원복)까지 포함해서 기록한다.
 
 - 백엔드 미연결(오프라인)
-  - `BASE_URL`을 임시 미해결 도메인으로 변경
+  - 로컬 PHP API를 끄거나 개발자 도구에서 `/back/` 요청을 차단
   - 대상: `/`, `/cocktails`, `/ingredients`, `/myingredients`
-  - 확인: 화면이 크래시 없이 fallback/안내 메시지 유지
+  - 확인: 화면이 크래시 없이 오류 안내를 표시
   - 원복:
-    - `BASE_URL`을 원본 값으로 복원
+    - 로컬 PHP API 다시 실행
     - 네트워크 차단 설정 해제
     - 서버 모킹/프록시/개발 프록시 설정이 있으면 원복 또는 중단
 
 - 백엔드 빈 응답
   - API 응답을 빈 바디 또는 `body: []`로 강제
-  - 확인: 빈 응답에서 빈 목록/안내 메시지로 정상 fallback
+  - 확인: `body: []`이면 빈 목록 안내, 빈 바디면 오류 안내를 표시
   - 원복:
     - 모킹/프록시 응답을 정상 응답으로 복원
-    - `BASE_URL` 및 테스트 헤더 설정 원복
 
 - API 오류(4xx/5xx) 강제
   - 해당 API 요청을 실패 응답으로 강제
   - 확인: 에러 상태에서 화면이 죽지 않고 재시도/재진입 가능
   - 원복:
-    - `BASE_URL` 원본 복원
     - 실패 유도한 네트워크 규칙 및 모킹/스크립트 중단
 
 - 라우팅 인코딩 오류

@@ -39,7 +39,10 @@ next-env.d.ts
 TODO.md
 prompt/
 AGENTS.md
-/.github/
+/.github/*
+!/.github/workflows/
+/.github/workflows/*
+!/.github/workflows/deploy.yml
 docs/project-management.md
 scripts/github-issue-project-sync.ps1
 scripts/sync-issues-to-project.ps1

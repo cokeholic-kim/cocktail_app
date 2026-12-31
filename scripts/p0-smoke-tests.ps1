@@ -1,5 +1,5 @@
 param(
-    [string]$BaseUrl = "https://cocktail-app-sand.vercel.app",
+    [string]$BaseUrl = "http://127.0.0.1:3000",
     [string]$CocktailName = "Margarita",
     [string]$IngredientName = "vodka"
 )
@@ -39,8 +39,8 @@ $routes = @(
     "/myingredients",
     "/login",
     "/join",
-    "/cocktails/" + (& $encode $CocktailName),
-    "/ingredients/" + (& $encode $IngredientName)
+    "/cocktails/detail?name=" + (& $encode $CocktailName),
+    "/ingredients/detail?name=" + (& $encode $IngredientName)
 )
 
 $allPass = $true

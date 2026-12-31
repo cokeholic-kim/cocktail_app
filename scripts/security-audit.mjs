@@ -17,7 +17,7 @@ function runAuditCommand() {
     }
 }
 
-function extractVulnerabilities(audit: unknown) {
+function extractVulnerabilities(audit) {
     if (!audit || typeof audit !== "object" || !("vulnerabilities" in audit)) {
         return [];
     }

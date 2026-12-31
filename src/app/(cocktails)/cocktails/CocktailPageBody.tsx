@@ -9,17 +9,13 @@ import { Cocktail } from "../typeinterface";
 import SearchBox from "@/app/common/components/searchBox";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 
-function CocktailPageBody({
-    cocktails,
-    glass,
-    method,
-    ingredients,
-}: {
-    cocktails: Cocktail[];
+interface AddCocktailForm {
     glass: string[];
     method: string[];
     ingredients: Ingredient[];
-}) {
+}
+
+function CocktailPageBody({ cocktails, addForm }: { cocktails: Cocktail[]; addForm: AddCocktailForm | null }) {
     const [modalOpen, setModalOpen] = useState(false);
     const [searchValue, setSearchValue] = useState("");
 
@@ -46,20 +42,15 @@ function CocktailPageBody({
                                   description={cocktail.description}
                               />
                           ))}
-                {modalOpen && (
-                    <AddCocktailModal
-                        glass={glass}
-                        method={method}
-                        ingredients={ingredients}
+                {modalOpen && addForm && <AddCocktailModal {...addForm} setModalOpen={setModalOpen} />}
+                {addForm && (
+                    <AddCocktailCard
+                        imagePath={"/assets/questionMark.png"}
+                        name="더 추가하려면 클릭하세요"
+                        description="나만의 칵테일을 저장해 보세요"
                         setModalOpen={setModalOpen}
                     />
                 )}
-                <AddCocktailCard
-                    imagePath={"/assets/questionMark.png"}
-                    name="더 추가하려면 클릭하세요"
-                    description="샘플보다 더 많은 칵테일을 저장해 보세요"
-                    setModalOpen={setModalOpen}
-                />
             </div>
         </>
     );

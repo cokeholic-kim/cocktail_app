@@ -1,44 +1,26 @@
-import { BASE_URL } from "@/app/(common)/common";
-import { Ingredient } from "../page";
+"use client";
+
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { fetchWithCookie } from "@/app/(common)/fetchUtils";
-import { OfflineDataNotice } from "@/app/(common)/offlineMode";
-import { encodeRouteSegment } from '@/app/(common)/securityValidation';
+import { useSearchParams } from "next/navigation";
+import { DetailNotice } from "@/app/(common)/components/detailNotice";
+import { cocktailDetailPath } from "@/app/(common)/detailPaths";
+import { useApiBody } from "@/app/(common)/useApiBody";
+import type { Ingredient } from "../page";
 
-type ApiEnvelope<T> = {
-    body: T;
-}
+function IngredientDetail() {
+    const name = useSearchParams().get("name") ?? "";
+    const result = useApiBody<Ingredient>(`/ingredient/getDetail?name=${encodeURIComponent(name)}`);
 
-async function getDetailIngredients(name: string) {
-    return fetchWithCookie<ApiEnvelope<Ingredient | null>>(`${BASE_URL}/ingredient/getDetail/${encodeURIComponent(name)}`, "Authorization", {
-        fallback: { body: null },
-    });
-}
+    if (!result?.ok) {
+        return <DetailNotice result={result} pageLabel={name || "재료"} />;
+    }
 
-const fallbackIngredient: Ingredient = {
-    ingredientName: "Sample Ingredient",
-    enName: "Sample Ingredient",
-    category: "Spirit",
-    imagePath: "/assets/icon-384x384.png",
-    usedCocktail: [
-        {
-            cocktailName: "Sample Cocktail",
-            imagePath: "/assets/icon-384x384.png",
-        },
-    ],
-};
-
-async function IngredientDetail({ params }: { params: Promise<{ name: string }> }) {
-    const { name } = await params;
-    const ingredientData = await getDetailIngredients(name);
-    const isOffline = !ingredientData.ok || !ingredientData.data?.body;
-    const ingredient = ingredientData.ok && ingredientData.data?.body ? ingredientData.data.body : fallbackIngredient;
-    const errorMessage = !ingredientData.ok ? ingredientData.error : undefined;
+    const ingredient = result.data;
 
     return (
         <div className="text-black">
-            {isOffline && <OfflineDataNotice pageLabel={`Ingredient Detail (${name})`} errorMessage={errorMessage} />}
             <div className="w-full h-96 relative -mb-8 -z-10">
                 <div className="absolute inset-0 bg-slate-300 flex items-center justify-center">
                     <Image
@@ -71,7 +53,7 @@ async function IngredientDetail({ params }: { params: Promise<{ name: string }> 
                                     className="w-full h-full object-contain"
                                 />
                             </div>
-                            <Link href={`/cocktails/${encodeRouteSegment(cocktail.cocktailName)}`}>
+                            <Link href={cocktailDetailPath(cocktail.cocktailName)}>
                                 <p className="ml-5 text-base">{cocktail.cocktailName}</p>
                             </Link>
                         </li>
@@ -82,4 +64,11 @@ async function IngredientDetail({ params }: { params: Promise<{ name: string }> 
     );
 }
 
-export default IngredientDetail;
+// 정적 빌드에서 주소의 쿼리를 읽는 컴포넌트는 Suspense 안에 있어야 함
+export default function IngredientDetailPage() {
+    return (
+        <Suspense fallback={<DetailNotice result={null} pageLabel="재료" />}>
+            <IngredientDetail />
+        </Suspense>
+    );
+}

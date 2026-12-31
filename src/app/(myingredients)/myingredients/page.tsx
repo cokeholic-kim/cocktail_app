@@ -1,40 +1,19 @@
-import { BASE_URL } from "@/app/(common)/common";
+"use client";
+
 import MyIngredientBody from "./MyIngredientBody";
-import { fetchWithCookie } from "@/app/(common)/fetchUtils";
+import { useApiBody } from "@/app/(common)/useApiBody";
 import type { Ingredient } from "@/app/(ingredients)/ingredients/page";
-import { OfflineDataNotice } from "@/app/(common)/offlineMode";
-import { DataViewState, normalizeErrorMessage, resolveDataState } from "@/app/(common)/components/dataStateNotice";
+import { DataStateNotice, resolveListState } from "@/app/(common)/components/dataStateNotice";
 
-type ApiEnvelope<T> = {
-    body: T;
-}
-
-const fallbackIngredients: Ingredient[] = [
-    {
-        ingredientName: "Sample Ingredient",
-        enName: "Sample Ingredient",
-        category: "Spirit",
-        imagePath: "/assets/icon-384x384.png",
-        usedCocktail: null,
-    },
-];
-
-async function getIngredient() {
-    return fetchWithCookie<ApiEnvelope<Ingredient[]>>(`${BASE_URL}/ingredient/getAll`, "Authorization", {
-        fallback: { body: [] },
-    });
-}
-
-async function MyIngredient() {
-    const ingredientData = await getIngredient();
-    const ingredients = ingredientData.ok ? ingredientData.data?.body ?? [] : [];
-    const errorMessage = normalizeErrorMessage([ingredientData.error]);
-    const ingredientListState: DataViewState = resolveDataState(ingredientData.ok, ingredients.length > 0);
+function MyIngredient() {
+    const ingredients = useApiBody<Ingredient[]>("/ingredient/getAll");
+    const state = resolveListState(ingredients);
 
     return (
         <div>
-            {ingredientListState === "error" && <OfflineDataNotice pageLabel="My Ingredients" errorMessage={errorMessage} />}
-            <MyIngredientBody ingredients={ingredients.length > 0 ? ingredients : fallbackIngredients} />
+            <DataStateNotice state={state} pageLabel="나의 재료" />
+            {/* MyIngredientBody는 처음 받은 목록을 state로 복사하므로 목록이 온 뒤에 그림 */}
+            {state === "ready" && <MyIngredientBody ingredients={ingredients?.data ?? []} />}
         </div>
     );
 }

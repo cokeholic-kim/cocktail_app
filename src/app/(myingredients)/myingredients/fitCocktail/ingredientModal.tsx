@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { encodeRouteSegment } from '@/app/(common)/securityValidation';
+import { ingredientDetailPath } from '@/app/(common)/detailPaths';
 
 function IngredientModal({ includeIngredients, excludeIngredients }: { includeIngredients: string[]; excludeIngredients: string[] }) {
   return (
@@ -15,7 +15,7 @@ function IngredientModal({ includeIngredients, excludeIngredients }: { includeIn
           return (
             <p key={index}>
               <Link
-                href={`/ingredients/${encodeRouteSegment(ingredient)}`}
+                href={ingredientDetailPath(ingredient)}
                 className="mr-3"
                 aria-label={`${ingredient} 상세 보기`}
               >
@@ -33,7 +33,7 @@ function IngredientModal({ includeIngredients, excludeIngredients }: { includeIn
             return (
               <p key={index}>
                 <Link
-                  href={`/ingredients/${encodeRouteSegment(ingredient)}`}
+                  href={ingredientDetailPath(ingredient)}
                   className="mr-3"
                   aria-label={`${ingredient} 상세 보기`}
                 >

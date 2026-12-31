@@ -1,0 +1,20 @@
+# html/front/ 설정. 실제 서비스 주소는 도메인 루트이고 주소 연결은 root/.htaccess 참고
+Options -Indexes
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # /front/... 로 직접 들어오면 도메인 루트 주소로 이동 (THE_REQUEST 는 브라우저가 보낸 원래 요청)
+    RewriteCond %{THE_REQUEST} \s/front/?([^\s?]*)
+    RewriteRule ^ /%1 [R=301,L]
+</IfModule>
+
+# 이름에 해시가 붙은 JS, CSS, 글꼴은 오래 저장하고, 배포할 때 바뀌는 HTML 과 화면 데이터(.txt), 서비스 워커는 매번 확인
+<IfModule mod_headers.c>
+    <FilesMatch "\.(js|css|woff2?)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+    <FilesMatch "(\.(html|txt)|^sw\.js|^manifest\.json)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>

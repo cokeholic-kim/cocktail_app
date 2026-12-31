@@ -13,13 +13,13 @@
   - /cocktails
   - /ingredients
   - /myingredients
-  - /cocktails/[name]
-  - /ingredients/[name]
+  - /cocktails/detail?name=이름
+  - /ingredients/detail?name=이름
   - /login
   - /join
 
 ## 폴백/오류 대응
-- 목록/상세/재료 페이지에서 fallback UI가 깨지지 않는지 확인한다.
+- 목록/상세/재료 페이지에서 로딩, 빈 목록, 오류 안내가 표시되는지 확인한다. 샘플 데이터로 대신하지 않는다.
 - API 응답이 비어 있어도 빈 화면/에러 화면으로 안정적으로 렌더링되는지 확인한다.
 - API 실패/네트워크 미연결 상태에서 핵심 화면 진입이 중단되지 않는지 확인한다.
 
@@ -28,6 +28,8 @@
   - npm run dev (`next dev --webpack`)
   - npm run build (`next build --webpack`)
 - `next.config.mjs` 변경 시 설정 충돌이 없도록 `webpack/turbopack` 의도에 맞게 일치성 점검한다.
+- `npm run build`는 정적 파일을 `out/`에 만든다. 서버에서만 되는 기능(`cookies()`, `headers()`, 라우트 핸들러 등)은 쓸 수 없다.
+- 보안 헤더와 주소 연결은 `root/.htaccess`, `public/.htaccess`에서 관리한다.
 - dev/build 시 `--turbopack`/`--webpack` 사용 의도를 문서화한다.
 
 ## PR 체크

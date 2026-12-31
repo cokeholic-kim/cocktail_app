@@ -13,7 +13,7 @@
 - 로그인/세션 토큰/쿠키를 콘솔로 노출하지 않도록 로그 점검
 
 ## 정적 자산/헤더
-- `next.config.mjs`의 보안 헤더 적용 여부 점검
+- `root/.htaccess`의 보안 헤더 적용 여부 점검 (정적 빌드에는 `next.config.mjs`의 헤더가 적용되지 않음)
   - `Content-Security-Policy`
   - `X-Content-Type-Options`
   - `X-Frame-Options`
@@ -38,7 +38,7 @@
 - API 실패/catch 구간은 로그 수집용 메시지를 유지하되 민감값은 가림 처리한다.
 
 ## 이미지/원격 URL 정책
-- `next.config.mjs`의 `images.remotePatterns`에 허용 도메인만 등록되어 있는지 확인
+- 이미지는 같은 도메인의 `/assets`, `/file`에서만 불러온다. 다른 도메인이 필요하면 `root/.htaccess`의 `img-src`에 추가한다.
 - 허용되지 않은 외부 URL은 API/DB 단계에서 차단
 
 ## 배포 후 확인

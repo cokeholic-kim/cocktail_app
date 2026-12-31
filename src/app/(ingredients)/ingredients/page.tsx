@@ -1,17 +1,8 @@
-import { BASE_URL } from "@/app/(common)/common";
-import { fetchWithCookie } from "@/app/(common)/fetchUtils";
-import { AUTH_COOKIE_NAME } from "@/app/(common)/constants";
-import IngredientPageBody from "./IngredientPageBody";
-import {
-    DataStateNotice,
-    DataViewState,
-    normalizeErrorMessage,
-    resolveDataState,
-} from "@/app/(common)/components/dataStateNotice";
+"use client";
 
-type ApiEnvelope<T> = {
-    body: T;
-}
+import { useApiBody } from "@/app/(common)/useApiBody";
+import IngredientPageBody from "./IngredientPageBody";
+import { DataStateNotice, resolveListState } from "@/app/(common)/components/dataStateNotice";
 
 export interface Ingredient {
     ingredientName: string;
@@ -26,36 +17,13 @@ interface UsedCocktail {
     imagePath: string;
 }
 
-const fallbackIngredients: Ingredient[] = [
-    {
-        ingredientName: "Sample Ingredient",
-        enName: "Rum",
-        category: "Spirit",
-        imagePath: "/assets/icon-384x384.png",
-        usedCocktail: null,
-    },
-];
-
-async function getIngredients() {
-    return fetchWithCookie<ApiEnvelope<Ingredient[]>>(`${BASE_URL}/ingredient/getAll`, AUTH_COOKIE_NAME, {
-        fallback: { body: [] },
-    });
-}
-
-async function IngredientsPage() {
-    const ingredientsData = await getIngredients();
-    const ingredients = ingredientsData.ok ? ingredientsData.data?.body ?? [] : [];
-    const ingredientListState: DataViewState = resolveDataState(ingredientsData.ok, ingredients.length > 0);
-    const errorMessage = normalizeErrorMessage([ingredientsData.error]);
+function IngredientsPage() {
+    const ingredients = useApiBody<Ingredient[]>("/ingredient/getAll");
 
     return (
         <div>
-            <DataStateNotice
-                state={ingredientListState}
-                pageLabel="Ingredient List"
-                message={errorMessage}
-            />
-            <IngredientPageBody ingredients={ingredients.length > 0 ? ingredients : fallbackIngredients} />
+            <DataStateNotice state={resolveListState(ingredients)} pageLabel="재료" />
+            <IngredientPageBody ingredients={ingredients?.data ?? []} />
         </div>
     );
 }

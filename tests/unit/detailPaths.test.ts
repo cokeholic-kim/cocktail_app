@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cocktailDetailPath, ingredientDetailPath } from "../../src/app/(common)/detailPaths";
+import { cocktailDetailPath, ingredientDetailPath, swappedCocktailPath } from "../../src/app/(common)/detailPaths";
 
 describe("상세 화면 주소", () => {
     it("이름을 쿼리로 넣습니다", () => {
@@ -12,5 +12,10 @@ describe("상세 화면 주소", () => {
         const url = new URL(cocktailDetailPath(name), "https://example.com");
         expect(url.pathname).toBe("/cocktails/detail");
         expect(url.searchParams.get("name")).toBe(name);
+    });
+
+    it("바꾼 레시피 주소는 칵테일과 전통주 이름을 함께 담습니다", () => {
+        const url = new URL(swappedCocktailPath("진 & 토닉", "문배주"), "https://example.com");
+        expect([url.searchParams.get("name"), url.searchParams.get("swap")]).toEqual(["진 & 토닉", "문배주"]);
     });
 });

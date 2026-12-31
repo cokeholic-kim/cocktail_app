@@ -7,6 +7,8 @@ const criticalPaths = [
     '/',
     '/cocktails',
     '/cocktails/detail?name=%EC%A7%84%ED%86%A0%EB%8B%89',
+    '/liquors',
+    '/liquors/detail?name=%EC%B2%AD%EB%AA%85%EC%A3%BC',
     '/ingredients',
     '/ingredients/detail?name=%EC%A7%84',
     '/myingredients',

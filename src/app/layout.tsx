@@ -6,8 +6,9 @@ import { FooterNavigation } from "./(navigation)/footerNavigation";
 import { LoginContextProvider } from "./(context)/LoginContext";
 
 // 한글 글꼴은 글자 묶음별 파일로 나뉘어 있어 화면에 쓰인 묶음만 받도록 preload를 끔
-const bodyFont = IBM_Plex_Sans_KR({ weight: ["400", "600"], preload: false, variable: "--font-body" });
-const displayFont = Hahmlet({ weight: "600", preload: false, variable: "--font-display" });
+// 획이 가늘면 Windows의 일반 해상도 화면에서 글자가 울퉁불퉁해 보여서 본문은 500, 강조와 제목은 700을 씀
+const bodyFont = IBM_Plex_Sans_KR({ weight: ["500", "700"], preload: false, variable: "--font-body" });
+const displayFont = Hahmlet({ weight: "700", preload: false, variable: "--font-display" });
 
 export const viewport = {
     themeColor: "#ffffff",
@@ -31,7 +32,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
     return (
         <html lang="ko" className={`${bodyFont.variable} ${displayFont.variable}`}>
-            <body className="flex min-h-screen flex-col overflow-x-hidden font-body leading-relaxed">
+            <body className="flex min-h-screen flex-col overflow-x-hidden font-body font-medium leading-relaxed">
                 <LoginContextProvider>
                     <TopNavigation />
                     <main className="flex w-full flex-1 flex-col">{children}</main>

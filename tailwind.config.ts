@@ -27,6 +27,10 @@ const config: Config = {
                     to: { opacity: "1", transform: "scale(1)" },
                 },
             },
+            // 글꼴 파일은 500과 700만 받으므로 semibold도 700으로 맞춤
+            fontWeight: { semibold: "700" },
+            // 작은 글자도 또렷하게 보이도록 기본 14px보다 키움
+            fontSize: { sm: ["15px", "22px"] },
             colors: {
                 // 단청과 전통 안료에서 가져온 색
                 // 뇌록: 단청 바탕의 녹색. 찾기 화면, 꼬리말, 고른 칩

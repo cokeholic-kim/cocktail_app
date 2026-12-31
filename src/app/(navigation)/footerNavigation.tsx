@@ -47,7 +47,7 @@ export function FooterNavigation() {
                             key={href}
                             href={href}
                             aria-current={isCurrent ? "page" : undefined}
-                            className={`flex h-16 flex-1 flex-col items-center justify-center gap-0.5 border-t-[3px] text-[13px] text-ink ${isCurrent ? "border-seokganju font-semibold" : "border-transparent"}`}
+                            className={`flex h-16 flex-1 flex-col items-center justify-center gap-0.5 border-t-[3px] text-sm leading-tight text-ink ${isCurrent ? "border-seokganju font-semibold" : "border-transparent"}`}
                         >
                             <Icon aria-hidden="true" className="h-[22px] w-[22px]" />
                             {label}

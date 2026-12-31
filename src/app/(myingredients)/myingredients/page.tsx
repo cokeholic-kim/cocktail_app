@@ -23,6 +23,7 @@ function Finder() {
     const { isLogin } = useLoginContext();
     const savedPlace = isLogin ? "내 계정" : "이 브라우저";
     const [search, setSearch] = useState("");
+    const [category, setCategory] = useState("");
     // 좁은 화면에서는 고르기와 결과를 한 번에 하나씩 보여 줌. 넓은 화면에서는 늘 나란히 보임
     const isResultView = useSearchParams().get("view") === "result";
 
@@ -77,7 +78,8 @@ function Finder() {
                         ingredients={ingredients?.data ?? []}
                         uses={countIngredientUses(cocktailList)}
                         search={search}
-                        pinned={owned}
+                        category={category}
+                        onCategoryChange={setCategory}
                         listClassName="flex flex-wrap gap-2 md:gap-2.5"
                         renderItem={({ ingredientName }) => (
                             <IngredientChip
@@ -95,12 +97,15 @@ function Finder() {
                 </div>
             </div>
             <div
-                className={`${isResultView ? "" : "hidden md:block"} min-w-0 bg-noerok px-4 pb-14 pt-3 text-white sm:px-6 md:pl-10 md:pt-10 lg:pr-[max(3.5rem,calc((100vw-1168px)/2))]`}
+                className={`${isResultView ? "" : "hidden md:block"} min-w-0 bg-noerok px-4 pb-14 pt-3 text-white sm:px-6 md:pl-10 md:pt-4 lg:pr-[max(3.5rem,calc((100vw-1168px)/2))]`}
             >
                 <Link href="/myingredients" className={`${uiTokenStyles.button.text} md:hidden`}>
                     재료 다시 고르기
                 </Link>
-                <FinderResult {...result} hasOwned={owned.length > 0} onAdd={toggle} />
+                {/* 넓은 화면에서 재료를 아래까지 내려 보며 골라도 결과가 계속 보이게 함 */}
+                <div className="scrollbar-none md:sticky md:top-0 md:max-h-screen md:overflow-y-auto md:py-6">
+                    <FinderResult {...result} hasOwned={owned.length > 0} onAdd={toggle} />
+                </div>
             </div>
         </div>
     );

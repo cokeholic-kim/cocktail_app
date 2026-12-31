@@ -59,8 +59,9 @@ function IngredientList() {
                             ingredients={ingredients?.data ?? []}
                             uses={uses}
                             search={params.get("q") ?? ""}
+                            category={params.get("category") ?? ""}
+                            onCategoryChange={(category) => update({ category })}
                             listClassName="grid gap-x-10 sm:grid-cols-2"
-                            moreClassName="pt-1 sm:col-span-2"
                             renderItem={({ ingredientName }) => (
                                 <IngredientCard
                                     ingredientName={ingredientName}

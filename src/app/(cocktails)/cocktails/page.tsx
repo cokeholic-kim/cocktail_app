@@ -6,6 +6,7 @@ import CocktailCard from "@/app/(home)/cocktailCard";
 import SearchBox from "@/app/common/components/searchBox";
 import { DataStateNotice, NoticePanel, resolveListState } from "@/app/(common)/components/dataStateNotice";
 import FilterGroup from "@/app/(common)/components/FilterGroup";
+import LoadOnScroll from "@/app/(common)/components/LoadOnScroll";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { METHOD_LABELS, methodLabel } from "@/app/(common)/drinkLabels";
 import { isRegisterEnabled } from "@/app/(common)/environment";
@@ -33,7 +34,6 @@ function CocktailList() {
     const shownCount = Number(params.get("show")) || FIRST_COUNT;
 
     const found = filterCocktails(all, filters);
-    const hiddenCount = found.length - shownCount;
     const usedMethods = new Set(all.map(({ method }) => method));
     const methodOptions = [
         { value: "", label: "전체" },
@@ -105,16 +105,8 @@ function CocktailList() {
                             <CocktailCard key={cocktail.cocktailName} cocktail={cocktail} />
                         ))}
                     </div>
-                    {hiddenCount > 0 && (
-                        <div className="mt-9 text-center">
-                            <button
-                                type="button"
-                                className={`${uiTokenStyles.button.secondary} w-full max-w-[420px]`}
-                                onClick={() => update({ show: String(shownCount + MORE_COUNT) })}
-                            >
-                                더 보기 ({hiddenCount}개 남음)
-                            </button>
-                        </div>
+                    {found.length > shownCount && (
+                        <LoadOnScroll onNear={() => update({ show: String(shownCount + MORE_COUNT) })} />
                     )}
                 </>
             )}

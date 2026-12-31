@@ -32,7 +32,8 @@ const ingredients = [
     { ingredientName: '토닉워터', enName: 'Tonic Water', category: 'Etc', imagePath: IMAGE, usedCocktail: [] },
 ];
 
-type Reply = { status: number; body: unknown };
+/** code는 오류 번호(resultCode). 없으면 status와 같음 */
+type Reply = { status: number; body: unknown; code?: number };
 export type ApiHandler = (request: { name: string | null; json: () => unknown }) => Reply;
 
 const ok = (body: unknown): Reply => ({ status: 200, body });
@@ -82,7 +83,7 @@ export async function mockApi(page: Page, overrides: Record<string, ApiHandler> 
                 status: reply.status,
                 contentType: 'application/json; charset=utf-8',
                 body: JSON.stringify({
-                    result: { resultCode: reply.status, resultMessage: '', resultDescription: '' },
+                    result: { resultCode: reply.code ?? reply.status, resultMessage: '', resultDescription: '' },
                     body: reply.body,
                 }),
             });

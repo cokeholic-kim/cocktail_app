@@ -8,6 +8,7 @@ import { DataStateNotice, NoticePanel, resolveListState } from "@/app/(common)/c
 import FilterGroup from "@/app/(common)/components/FilterGroup";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { METHOD_LABELS, methodLabel } from "@/app/(common)/drinkLabels";
+import { isRegisterEnabled } from "@/app/(common)/environment";
 import { useApiBody } from "@/app/(common)/useApiBody";
 import { useQueryState } from "@/app/(common)/useQueryState";
 import { useLoginContext } from "@/app/(context)/LoginContext";
@@ -45,7 +46,7 @@ function CocktailList() {
         <div className={`${uiTokenStyles.layout.gutter} pb-16 pt-5 md:pt-10`}>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <h1 className={uiTokenStyles.heading.page}>칵테일</h1>
-                {isLogin && <AddCocktail />}
+                {isLogin && isRegisterEnabled && <AddCocktail />}
             </div>
             <DataStateNotice state={resolveListState(cocktails)} pageLabel="칵테일" />
             {all.length > 0 && (

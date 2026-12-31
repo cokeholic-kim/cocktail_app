@@ -12,6 +12,8 @@ const criticalPaths = [
     '/myingredients',
     '/login',
     '/join',
+    '/my',
+    '/privacy',
 ];
 
 test.describe('핵심 경로 접근성 스모크', () => {

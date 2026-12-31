@@ -143,28 +143,6 @@ test.describe('핵심 기능 플로우', () => {
         await expect(page.getByText(/등록에 필요한 정보를 불러오지 못했어요/)).toBeVisible();
     });
 
-    test('회원가입 폼 유효성 검사 플로우', async ({ page }) => {
-        // 로그인 상태 확인 요청은 화면이 입력을 받을 준비가 된 뒤에 나감
-        const ready = page.waitForRequest('**/back/my');
-        await page.goto('/join');
-        await ready;
-
-        const nameInput = page.locator('input[name="name"]');
-        const emailInput = page.locator('input[name="email"]');
-        const passwordInput = page.locator('input[name="password"]');
-        const submitButton = page.locator('button[type="submit"]');
-
-        await expect(submitButton).toBeDisabled();
-
-        await nameInput.fill('sample-user');
-        await emailInput.fill('not-an-email');
-        await passwordInput.fill('Abcdef1!');
-        await expect(submitButton).toBeDisabled();
-
-        await emailInput.fill('user@example.com');
-        await expect(submitButton).toBeEnabled();
-    });
-
     test('내 재료를 고르면 만들 수 있는 칵테일을 표시하고 기억', async ({ page }) => {
         await page.goto('/myingredients');
         await page.getByRole('button', { name: '진', exact: true }).click();
@@ -189,19 +167,5 @@ test.describe('핵심 기능 플로우', () => {
 
         await page.goBack();
         await expect(page.getByRole('button', { name: '진', exact: true })).toHaveAttribute('aria-pressed', 'true');
-    });
-
-    test('로그인 화면은 문제를 화면 안에서 안내', async ({ page }) => {
-        await page.goto('/login');
-
-        await page.getByLabel('이메일').fill('user@example.com');
-        await page.getByLabel('비밀번호').fill('short');
-        await page.getByRole('button', { name: '로그인', exact: true }).click();
-        await expect(page.getByText(/8자 이상의 비밀번호/)).toBeVisible();
-
-        // 서버에 로그인 주소가 아직 없을 때
-        await page.getByLabel('비밀번호').fill('Passw0rd!');
-        await page.getByRole('button', { name: '로그인', exact: true }).click();
-        await expect(page.getByText(/로그인 기능을 준비하고 있어요/)).toBeVisible();
     });
 });

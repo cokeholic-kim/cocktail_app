@@ -3,103 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
-import { BASE_URL } from "../(common)/common";
-import { logWarn } from "../(common)/safeLogger";
 import { useLoginContext } from "../(context)/LoginContext";
 import { uiTokenStyles } from "../(common)/components/uiTokens";
 import { isCurrentMenu, MENU_ITEMS } from "./menuItems";
 
-function getCsrfTokenValue(cookieHeader: string): string | undefined {
-    const tokenPair = cookieHeader
-        .split("; ")
-        .find((item) => item.startsWith("XSRF-TOKEN="));
-
-    if (!tokenPair) {
-        return undefined;
-    }
-
-    const rawToken = tokenPair.split("=", 2)[1];
-    if (!rawToken) {
-        return undefined;
-    }
-
-    try {
-        return decodeURIComponent(rawToken);
-    } catch {
-        return undefined;
-    }
-}
-
 export function TopNavigation() {
     const path = usePathname();
-    const { isLogin, setIsLogin } = useLoginContext();
-
-    const checkLoginSession = async () => {
-        try {
-            const response = await fetch(`${BASE_URL}/my`, {
-                method: "GET",
-                credentials: "include",
-            });
-
-            if (response.ok) {
-                setIsLogin(true);
-                return;
-            }
-
-            if (response.status === 401 || response.status === 403) {
-                setIsLogin(false);
-                return;
-            }
-
-            logWarn("Session check returned unexpected status", response.status);
-        } catch (error) {
-            logWarn("Session check request failed", error);
-        }
-    };
-
-    useEffect(() => {
-        void checkLoginSession();
-    }, [setIsLogin]);
-
-    useEffect(() => {
-        if (!isLogin) {
-            return;
-        }
-
-        const timer = setInterval(() => {
-            void checkLoginSession();
-        }, 600000);
-
-        return () => clearInterval(timer);
-    }, [isLogin, setIsLogin]);
-
-    const handleLogout = async () => {
-        try {
-            const csrfToken = document.cookie
-                ? getCsrfTokenValue(document.cookie)
-                : undefined;
-
-            const headers = csrfToken
-                ? { "X-CSRF-Token": csrfToken }
-                : undefined;
-
-            const response = await fetch(`${BASE_URL}/logout`, {
-                method: "POST",
-                credentials: "include",
-                ...(headers ? { headers } : {}),
-            });
-
-            if (!response.ok) {
-                logWarn("Logout API returned error", response.status);
-                return;
-            }
-
-            setIsLogin(false);
-        } catch (error) {
-            logWarn("Logout API request failed", error);
-        }
-    };
+    const { isLogin } = useLoginContext();
 
     return (
         <header
@@ -124,15 +34,9 @@ export function TopNavigation() {
                 })}
             </nav>
             <div className="ml-auto text-ink">
-                {isLogin ? (
-                    <button type="button" className="min-h-[44px] px-1" onClick={handleLogout}>
-                        로그아웃
-                    </button>
-                ) : (
-                    <Link href="/login" className="flex min-h-[44px] items-center px-1">
-                        로그인
-                    </Link>
-                )}
+                <Link href={isLogin ? "/my" : "/login"} className="flex min-h-[44px] items-center px-1">
+                    {isLogin ? "내 정보" : "로그인"}
+                </Link>
             </div>
         </header>
     );

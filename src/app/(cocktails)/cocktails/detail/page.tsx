@@ -8,6 +8,7 @@ import type { Cocktail } from "@/app/(cocktails)/typeinterface";
 import { splitDescription } from "@/app/(common)/cocktailText";
 import CocktailPicture, { hasPhoto } from "@/app/(common)/components/CocktailPicture";
 import { DetailNotice } from "@/app/(common)/components/detailNotice";
+import FavoriteButton from "@/app/(common)/components/FavoriteButton";
 import { IngredientDot } from "@/app/(common)/components/IngredientChip";
 import LabeledGlass from "@/app/(common)/components/LabeledGlass";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
@@ -158,6 +159,9 @@ function CocktailDetail() {
                             </div>
                         ))}
                     </dl>
+                    <div className="mt-5 flex items-center gap-3">
+                        <FavoriteButton withLabel cocktailName={cocktail.cocktailName} />
+                    </div>
                 </div>
                 {hasPhoto(cocktail.imagePath) ? (
                     <Image

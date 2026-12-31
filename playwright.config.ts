@@ -19,8 +19,6 @@ export default defineConfig({
     },
     webServer: {
         command: 'npm run dev',
-        // 아직 공개하지 않은 등록 화면도 함께 시험함
-        env: { NEXT_PUBLIC_REGISTER: 'true' },
         url: process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:3000',
         reuseExistingServer: true,
         timeout: 120_000,

@@ -67,7 +67,7 @@ const liquors = [
 
 /** code는 오류 번호(resultCode). 없으면 status와 같음 */
 type Reply = { status: number; body: unknown; code?: number };
-export type ApiHandler = (request: { name: string | null; json: () => unknown }) => Reply;
+export type ApiHandler = (request: { name: string | null; params: URLSearchParams; json: () => unknown }) => Reply;
 
 const ok = (body: unknown): Reply => ({ status: 200, body });
 const missing: Reply = { status: 400, body: null };
@@ -112,7 +112,7 @@ export async function mockApi(page: Page, overrides: Record<string, ApiHandler> 
             const url = new URL(route.request().url());
             const handler = handlers[url.pathname.slice('/back'.length)];
             const reply = handler
-                ? handler({ name: url.searchParams.get('name'), json: () => route.request().postDataJSON() })
+                ? handler({ name: url.searchParams.get('name'), params: url.searchParams, json: () => route.request().postDataJSON() })
                 : { status: 404, body: null };
 
             await route.fulfill({

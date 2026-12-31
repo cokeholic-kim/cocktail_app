@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import MemberOnly from "@/app/(common)/components/MemberOnly";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import EditorSection from "./EditorSection";
+import ReportSection from "./ReportSection";
 import StorySection from "./StorySection";
 
 export const metadata: Metadata = { title: "관리자 화면", robots: { index: false } };
@@ -12,6 +13,7 @@ export default function AdminPage() {
         <MemberOnly need="admin">
             <div className={`${uiTokenStyles.layout.gutter} space-y-12 pb-16 pt-5 md:pt-10`}>
                 <h1 className={uiTokenStyles.heading.page}>관리자 화면</h1>
+                <ReportSection />
                 <EditorSection />
                 <StorySection />
             </div>

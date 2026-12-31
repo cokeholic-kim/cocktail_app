@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense } from "react";
 import type { Cocktail } from "@/app/(cocktails)/typeinterface";
 import { splitDescription } from "@/app/(common)/cocktailText";
 import CocktailPicture, { hasPhoto } from "@/app/(common)/components/CocktailPicture";
@@ -11,59 +11,18 @@ import { DetailNotice } from "@/app/(common)/components/detailNotice";
 import FavoriteButton from "@/app/(common)/components/FavoriteButton";
 import { IngredientDot } from "@/app/(common)/components/IngredientChip";
 import LabeledGlass from "@/app/(common)/components/LabeledGlass";
+import { IngredientList, Steps } from "@/app/(common)/components/RecipeParts";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
-import { cocktailDetailPath, ingredientDetailPath, swappedCocktailPath } from "@/app/(common)/detailPaths";
-import { amountLabel, glassLabel, methodLabel, proofLabel } from "@/app/(common)/drinkLabels";
+import { cocktailDetailPath, swappedCocktailPath } from "@/app/(common)/detailPaths";
+import { glassLabel, methodLabel, proofLabel } from "@/app/(common)/drinkLabels";
 import { applySwap, findSwap, swapLabel, type Swap } from "@/app/(common)/liquorSwap";
 import { useApiBody } from "@/app/(common)/useApiBody";
 import RelatedStories from "@/app/(stories)/RelatedStories";
 import { useLiquors } from "@/app/(common)/useLiquors";
+import CommentSection from "@/app/(community)/CommentSection";
+import { remixCocktailPath } from "@/app/(recipes)/recipe";
+import RemixedRecipes from "@/app/(recipes)/RemixedRecipes";
 import { findSimilar } from "./findSimilar";
-
-const SERVINGS = [1, 2, 4];
-
-function IngredientList({ cocktail }: { cocktail: Cocktail }) {
-    const [servings, setServings] = useState(1);
-
-    return (
-        <section aria-label="재료" className="min-w-0">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-                <h2 className={uiTokenStyles.heading.section}>재료</h2>
-                <div
-                    role="group"
-                    aria-label="몇 잔을 만들까요"
-                    className="flex divide-x-[1.5px] divide-ink rounded-md border-[1.5px] border-ink"
-                >
-                    {SERVINGS.map((count) => (
-                        <button
-                            key={count}
-                            type="button"
-                            aria-pressed={servings === count}
-                            onClick={() => setServings(count)}
-                            className={`min-h-[44px] px-4 ${servings === count ? "bg-noerok text-white" : "text-ink hover:bg-okbit"}`}
-                        >
-                            {count}잔
-                        </button>
-                    ))}
-                </div>
-            </div>
-            <ul>
-                {cocktail.ingredients.map(({ ingredientName, volume, unit }) => (
-                    <li key={ingredientName} className="flex min-h-[60px] items-center gap-3.5 border-b border-line">
-                        <IngredientDot name={ingredientName} className="h-[26px] w-[26px] border-[1.5px] border-ink" />
-                        <Link
-                            href={ingredientDetailPath(ingredientName)}
-                            className="flex min-h-[44px] flex-1 items-center font-semibold hover:text-seokganju"
-                        >
-                            {ingredientName}
-                        </Link>
-                        <span className="shrink-0">{amountLabel(volume, unit, servings)}</span>
-                    </li>
-                ))}
-            </ul>
-        </section>
-    );
-}
 
 /** 이 칵테일을 만들 수 있는 전통주. 누르면 바꾼 레시피를 보여 줌 */
 function SwapOptions({ cocktailName, swaps }: { cocktailName: string; swaps: Swap[] }) {
@@ -90,32 +49,6 @@ function SwapOptions({ cocktailName, swaps }: { cocktailName: string; swaps: Swa
                     </li>
                 ))}
             </ul>
-        </section>
-    );
-}
-
-function Steps({ steps }: { steps: string[] }) {
-    if (steps.length === 0) {
-        return null;
-    }
-
-    return (
-        <section aria-label="만드는 법" className="min-w-0">
-            <h2 className={`${uiTokenStyles.heading.section} mb-4`}>만드는 법</h2>
-            {steps.length === 1 ? (
-                <p className="text-lg">{steps[0]}</p>
-            ) : (
-                <ol className="space-y-4">
-                    {steps.map((step, index) => (
-                        <li key={index} className="flex gap-4 text-lg">
-                            <span aria-hidden="true" className="min-w-[1.2em] font-display font-semibold text-seokganju">
-                                {index + 1}
-                            </span>
-                            <span>{step}</span>
-                        </li>
-                    ))}
-                </ol>
-            )}
         </section>
     );
 }
@@ -214,8 +147,14 @@ function CocktailDetail() {
                             </div>
                         ))}
                     </dl>
-                    <div className="mt-5 flex items-center gap-3">
+                    <div className="mt-5 flex flex-wrap items-center gap-3">
                         <FavoriteButton withLabel cocktailName={cocktail.cocktailName} />
+                        <Link
+                            href={remixCocktailPath(cocktail.cocktailName, swap?.liquorName)}
+                            className={uiTokenStyles.button.secondary}
+                        >
+                            바꿔 만들기
+                        </Link>
                     </div>
                 </div>
                 {hasPhoto(cocktail.imagePath) ? (
@@ -232,7 +171,7 @@ function CocktailDetail() {
             </div>
             <div className={`${uiTokenStyles.layout.gutter} grid gap-x-16 gap-y-10 py-8 md:grid-cols-2 md:py-14`}>
                 <div className="min-w-0">
-                    <IngredientList cocktail={cocktail} />
+                    <IngredientList ingredients={cocktail.ingredients} />
                     {!swap && <SwapOptions cocktailName={cocktail.cocktailName} swaps={swaps} />}
                 </div>
                 <div className="min-w-0">
@@ -244,8 +183,10 @@ function CocktailDetail() {
                     )}
                 </div>
             </div>
+            <RemixedRecipes baseQuery={`baseCocktailName=${encodeURIComponent(original.cocktailName)}`} />
             <SimilarCocktails cocktail={original} />
             <RelatedStories type="cocktail" name={original.cocktailName} />
+            <CommentSection target={{ target: "COCKTAIL", cocktailName: original.cocktailName }} kinds={["MADE"]} />
         </article>
     );
 }

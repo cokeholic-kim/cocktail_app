@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { mockApi, SPECIAL_NAME } from './mockApi';
+import { ginTonic, mockApi, SPECIAL_NAME } from './mockApi';
 
 test.describe('핵심 기능 플로우', () => {
     test.beforeEach(async ({ page }) => {
@@ -167,5 +167,46 @@ test.describe('핵심 기능 플로우', () => {
 
         await page.goBack();
         await expect(page.getByRole('button', { name: '진', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    test('칵테일 목록은 스크롤하면 이어서 나오고 돌아와도 보던 자리를 유지', async ({ page }) => {
+        const cocktails = Array.from({ length: 60 }, (_, index) => ({
+            ...ginTonic,
+            cocktailName: `칵테일 ${index + 1}번`,
+        }));
+        await mockApi(page, {
+            '/cocktail/getAll': () => ({ status: 200, body: cocktails }),
+            '/cocktail/getDetail': ({ name }) => ({
+                status: 200,
+                body: cocktails.find(({ cocktailName }) => cocktailName === name),
+            }),
+        });
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto('/cocktails');
+        const cards = page.getByRole('link', { name: /^칵테일 \d+번/ });
+        await expect(cards.first()).toBeVisible();
+        expect(await cards.count()).toBeLessThan(60);
+
+        // 끝까지 내리면 모두 나오고 꼬리말에 닿음
+        await expect(async () => {
+            await page.mouse.wheel(0, 3000);
+            await expect(cards).toHaveCount(60, { timeout: 300 });
+        }).toPass();
+        await page.getByText('지나친 음주는').scrollIntoViewIfNeeded();
+        await expect(page.getByText('지나친 음주는')).toBeInViewport();
+
+        const target = page.getByRole('link', { name: /^칵테일 41번/ });
+        await target.scrollIntoViewIfNeeded();
+        await target.click();
+        await expect(page.getByRole('heading', { name: '칵테일 41번' })).toBeVisible();
+        await page.goBack();
+        await expect(target).toBeInViewport();
+    });
+
+    test('재료를 분류로 골라 보기', async ({ page }) => {
+        await page.goto('/ingredients');
+        await page.getByRole('button', { name: '독한 술' }).click();
+        await expect(page.getByRole('link', { name: /^진/ })).toBeVisible();
+        await expect(page.getByRole('link', { name: /^토닉워터/ })).toHaveCount(0);
     });
 });

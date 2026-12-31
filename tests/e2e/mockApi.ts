@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 
 const IMAGE = '/assets/questionMark.png';
 
-const ginTonic = {
+export const ginTonic = {
     cocktailName: '진토닉',
     proof: 12,
     glass: 'HIGHBALL',

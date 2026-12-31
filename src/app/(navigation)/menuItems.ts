@@ -1,5 +1,6 @@
 export const MENU_ITEMS = [
     { href: "/", label: "홈" },
+    { href: "/liquors", label: "우리 술" },
     { href: "/cocktails", label: "칵테일" },
     { href: "/myingredients", label: "재료로 찾기" },
     { href: "/ingredients", label: "재료" },

@@ -29,9 +29,9 @@ function CocktailRemix({ name, swapName }: { name: string; swapName: string | nu
     const result = useApiBody<Cocktail>(`/cocktail/getDetail?name=${encodeURIComponent(name)}`);
     const liquors = useLiquors();
 
-    if (!result?.ok || (swapName && !liquors)) {
+    if (!result?.ok || (swapName && !liquors?.ok)) {
         return (
-            <DetailNotice result={result?.ok ? null : result} name={name} listPath="/cocktails" listLabel="칵테일 목록" />
+            <DetailNotice result={result?.ok ? liquors : result} name={name} listPath="/cocktails" listLabel="칵테일 목록" />
         );
     }
     const liquor = liquors?.data?.find(({ ingredientName }) => ingredientName === swapName);

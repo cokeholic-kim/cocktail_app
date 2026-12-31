@@ -280,6 +280,28 @@ test.describe('모두의 레시피', () => {
         await expect(page.getByRole('button', { name: /좋아요|신고/ })).toHaveCount(0);
     });
 
+    test('전통주 정보를 받지 못하면 바꾸지 않은 레시피로 시작하지 않음', async ({ page }) => {
+        await mockApi(page, { ...communityApi().handlers, '/liquor/getAll': () => ({ status: 500, body: null }) });
+        await page.goto(`/recipes/edit?cocktail=${encodeURIComponent('진토닉')}&swap=${encodeURIComponent('문배주')}`);
+        await expect(page.getByText(/불러오지 못했어요/)).toBeVisible();
+        await expect(page.getByLabel('이름', { exact: true })).toHaveCount(0);
+    });
+
+    test('저장하는 동안에는 고칠 수 없음', async ({ page }) => {
+        await mockApi(page, communityApi().handlers);
+        await page.route('**/back/recipe/save', async (route) => {
+            await new Promise((resolve) => setTimeout(resolve, 1500));
+            await route.fallback();
+        });
+        await page.goto('/recipes/edit');
+        const name = page.getByLabel('이름', { exact: true });
+        await name.fill('늦은 저장');
+        await page.getByRole('button', { name: '임시 저장' }).click();
+        await expect(page.getByText('저장하고 있어요')).toBeVisible();
+        await expect(name).toBeDisabled();
+        await expect(page).toHaveURL(/\/recipes\/detail\?id=50/);
+    });
+
     test('남의 레시피는 고치는 화면을 열 수 없음', async ({ page }) => {
         await mockApi(page, communityApi().handlers);
         await page.goto('/recipes/edit?id=1');

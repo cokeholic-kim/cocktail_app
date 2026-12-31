@@ -130,7 +130,8 @@ export default function RecipeForm({ title, start, saved, baseName, base }: Reci
                     </p>
                     <p className="text-center text-[15px] text-muted">재료의 대표 도수와 녹는 얼음으로 어림한 값이에요.</p>
                 </div>
-                <div className="min-w-0 space-y-8">
+                {/* 저장하는 사이에 고친 내용은 보낸 것에 들어가지 않으므로 끝날 때까지 막음 */}
+                <fieldset disabled={isSaving} className="min-w-0 space-y-8">
                     <TextField
                         label="이름"
                         name="recipeName"
@@ -202,7 +203,7 @@ export default function RecipeForm({ title, start, saved, baseName, base }: Reci
                             </p>
                         )}
                     </div>
-                </div>
+                </fieldset>
             </div>
         </form>
     );

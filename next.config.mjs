@@ -24,7 +24,7 @@ export default withPWA({
     dest: 'public',
     register: true,
     skipWaiting: true,
-    // 한글 글꼴은 파일이 280개라 미리 받지 않고, 화면에 쓰는 것만 브라우저가 받게 함
+    // 한글 글꼴은 파일이 180개가 넘어 미리 받지 않고, 화면에 쓰는 것만 브라우저가 받게 함
     buildExcludes: [/static\/media\/.*\.woff2$/],
     runtimeCaching: [
         // 로그인 상태나 예전 목록이 남지 않도록 API 응답은 저장하지 않음. 먼저 맞는 규칙이 적용되므로 맨 앞에 둠

@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { Hahmlet, IBM_Plex_Sans_KR } from "next/font/google";
+import { Hahmlet } from "next/font/google";
+import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
 import { TopNavigation } from "./(navigation)/topNavigation";
 import { FooterNavigation } from "./(navigation)/footerNavigation";
 import { LoginContextProvider } from "./(context)/LoginContext";
 
+// 제목에만 쓰는 글꼴. 본문 글꼴 Pretendard는 위의 CSS로 불러옴
 // 한글 글꼴은 글자 묶음별 파일로 나뉘어 있어 화면에 쓰인 묶음만 받도록 preload를 끔
-// 획이 가늘면 Windows의 일반 해상도 화면에서 글자가 울퉁불퉁해 보여서 본문은 500, 강조와 제목은 700을 씀
-const bodyFont = IBM_Plex_Sans_KR({ weight: ["500", "700"], preload: false, variable: "--font-body" });
 const displayFont = Hahmlet({ weight: "700", preload: false, variable: "--font-display" });
 
 export const viewport = {
@@ -31,7 +31,7 @@ export default function RootLayout({
     children,
 }: Readonly<{ children: React.ReactNode }>) {
     return (
-        <html lang="ko" className={`${bodyFont.variable} ${displayFont.variable}`}>
+        <html lang="ko" className={displayFont.variable}>
             <body className="flex min-h-screen flex-col overflow-x-hidden font-body font-medium leading-relaxed">
                 <LoginContextProvider>
                     <TopNavigation />

@@ -1,6 +1,7 @@
 import type { Config } from "tailwindcss";
 
-const systemFonts = ["Apple SD Gothic Neo", "Malgun Gothic", "system-ui", "sans-serif"];
+// 본문은 Pretendard, 파일을 받기 전에는 기기의 기본 한글 글꼴을 씀
+const bodyFonts = ["Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", "system-ui", "sans-serif"];
 
 const config: Config = {
     darkMode: "class",
@@ -27,7 +28,7 @@ const config: Config = {
                     to: { opacity: "1", transform: "scale(1)" },
                 },
             },
-            // 글꼴 파일은 500과 700만 받으므로 semibold도 700으로 맞춤
+            // 제목 글꼴은 700만 받고 강조도 또렷해야 하므로 semibold를 700으로 맞춤
             fontWeight: { semibold: "700" },
             // 작은 글자도 또렷하게 보이도록 기본 14px보다 키움
             fontSize: { sm: ["15px", "22px"] },
@@ -43,14 +44,14 @@ const config: Config = {
                 okbit: "#E4ECE5",
                 // 먹: 본문, 잔 그림의 선
                 ink: "#23211F",
-                muted: "#58554E",
+                muted: "#46433D",
                 line: { DEFAULT: "#DAD8CF", strong: "#B4B2A6" },
                 danger: "#B3202C",
             },
         },
         fontFamily: {
-            body: ["var(--font-body)", ...systemFonts],
-            sans: ["var(--font-body)", ...systemFonts],
+            body: bodyFonts,
+            sans: bodyFonts,
             display: ["var(--font-display)", "Nanum Myeongjo", "serif"],
         },
     },

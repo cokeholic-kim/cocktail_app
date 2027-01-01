@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { RiHeart3Fill, RiHeart3Line, RiThumbUpFill, RiThumbUpLine } from "react-icons/ri";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
+import { loginPathFromHere } from "@/app/(common)/loginPath";
 import { postApi } from "@/app/(common)/memberApi";
 import { clearApiCache } from "@/app/(common)/useApiBody";
 import { useLoginContext } from "@/app/(context)/LoginContext";
@@ -19,7 +20,7 @@ export default function ReactionButtons({ recipe }: { recipe: Recipe }) {
 
     const toggle = async (type: "LIKE" | "FAVORITE") => {
         if (!isLogin) {
-            router.push("/login?from=recipe");
+            router.push(loginPathFromHere("recipe"));
             return;
         }
         const next = !isOn[type];

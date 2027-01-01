@@ -12,7 +12,7 @@ interface Member {
     nickName: string;
     role: MemberRole;
     favorites: string[];
-    /** 마지막으로 본 뒤 내 레시피에 생긴 반응이 있는지 */
+    /** 소식함을 마지막으로 본 뒤 생긴 소식이 있는지 */
     hasNewReaction: boolean;
 }
 

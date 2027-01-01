@@ -2,10 +2,13 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense } from "react";
 import { DataStateNotice, NoticePanel } from "@/app/(common)/components/dataStateNotice";
+import ShareButton from "@/app/(common)/components/ShareButton";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
+import { storyDetailPath } from "@/app/(common)/detailPaths";
 import { useApiBody } from "@/app/(common)/useApiBody";
+import { usePageTitle } from "@/app/(common)/usePageTitle";
 import CommentSection from "@/app/(community)/CommentSection";
 import type { Story, StorySummary } from "../../story";
 import StoryArticle from "../../StoryArticle";
@@ -13,40 +16,11 @@ import StoryList from "../../StoryList";
 
 const OTHER_COUNT = 3;
 
-function CopyAddress() {
-    const [message, setMessage] = useState("");
-
-    const copy = async () => {
-        try {
-            await navigator.clipboard.writeText(window.location.href);
-            setMessage("주소를 복사했어요.");
-        } catch {
-            setMessage("복사하지 못했어요. 주소창의 주소를 복사해 주세요.");
-        }
-    };
-
-    return (
-        <div className="flex flex-wrap items-center gap-4">
-            <button type="button" className={uiTokenStyles.button.secondary} onClick={copy}>
-                글 주소 복사
-            </button>
-            <p role="status">{message}</p>
-        </div>
-    );
-}
-
 function StoryDetail() {
     const id = Number(useSearchParams().get("id")) || 0;
     const result = useApiBody<Story>(`/story/getDetail?id=${id}`);
     const stories = useApiBody<StorySummary[]>("/story/getAll")?.data ?? [];
-    const title = result?.data?.title;
-
-    // 화면이 정적 파일이라 글마다 다른 제목은 글을 받은 뒤에 붙임
-    useEffect(() => {
-        if (title) {
-            document.title = `${title} | 술래`;
-        }
-    }, [title]);
+    usePageTitle(result?.data?.title);
 
     if (!result?.ok) {
         return (
@@ -68,8 +42,8 @@ function StoryDetail() {
         <>
             <StoryArticle story={result.data} />
             <div className={`${uiTokenStyles.layout.gutter} pb-8`}>
-                <div className="mx-auto max-w-[720px] border-t border-line pt-6">
-                    <CopyAddress />
+                <div className="mx-auto flex max-w-[720px] flex-wrap items-center gap-3 border-t border-line pt-6">
+                    <ShareButton title={result.data.title} path={storyDetailPath(id)} />
                 </div>
             </div>
             <CommentSection key={id} isCentered target={{ target: "STORY", storyId: id }} kinds={["COMMENT"]} />

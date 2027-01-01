@@ -1,11 +1,13 @@
 "use client";
 
-import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
 import ConfirmButton from "@/app/(common)/components/ConfirmButton";
 import { DataStateNotice } from "@/app/(common)/components/dataStateNotice";
 import FilterGroup from "@/app/(common)/components/FilterGroup";
 import LoadOnScroll from "@/app/(common)/components/LoadOnScroll";
+import LoginLink from "@/app/(common)/components/LoginLink";
+import MemberLink from "@/app/(common)/components/MemberLink";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { fetchApiBody } from "@/app/(common)/fetchUtils";
 import { postApi } from "@/app/(common)/memberApi";
@@ -58,14 +60,23 @@ interface CommentSectionProps {
     isCentered?: boolean;
 }
 
-/** 만들어 본 소감과 댓글. 두 가지를 모두 받는 글이면 단추로 하나씩 골라 봄 */
+/** 만들어 본 소감과 댓글. 두 가지를 모두 받는 글이면 단추로 하나씩 골라 봄. 소식함에서 오면(reaction) 그 반응이 있는 자리를 보여 줌 */
 export default function CommentSection({ target, kinds, isCentered = false }: CommentSectionProps) {
-    const [kind, setKind] = useState(kinds[0]);
+    const reaction = useSearchParams().get("reaction");
+    const requested = kinds.find((value) => value === reaction);
+    const [kind, setKind] = useState(requested ?? kinds[0]);
+    const sectionRef = useRef<HTMLElement>(null);
     const { target: type, ...key } = target;
     const query = new URLSearchParams({ target: type, ...Object.fromEntries(Object.entries(key).map(([name, value]) => [name, String(value)])) });
 
+    useEffect(() => {
+        if (requested) {
+            sectionRef.current?.scrollIntoView();
+        }
+    }, [requested]);
+
     return (
-        <section aria-label="반응" className={`${uiTokenStyles.layout.gutter} pb-16`}>
+        <section ref={sectionRef} aria-label="반응" className={`${uiTokenStyles.layout.gutter} pb-16`}>
             <div className={isCentered ? "mx-auto max-w-[720px]" : "max-w-2xl"}>
                 <h2 className={`${uiTokenStyles.heading.section} mb-3`}>{kinds.length > 1 ? "반응" : KINDS[kind].label}</h2>
                 {kinds.length > 1 && (
@@ -161,9 +172,9 @@ function CommentList({ target, kind, query }: { target: CommentTarget; kind: Com
                     onSubmit={(content) => write(content)}
                 />
             ) : (
-                <Link href="/login?from=recipe" className={uiTokenStyles.button.secondary}>
+                <LoginLink reason="recipe" className={uiTokenStyles.button.secondary}>
                     로그인하고 남기기
-                </Link>
+                </LoginLink>
             )}
             <div className="mt-6">
                 {comments === null && !isFailed && <DataStateNotice state="loading" pageLabel="반응" />}
@@ -209,7 +220,7 @@ function CommentItem({ comment, onRemove, onReply }: CommentItemProps) {
     return (
         <li className="border-b border-line py-4 last:border-b-0">
             <p className="flex flex-wrap items-baseline gap-x-2.5">
-                <span className="font-semibold">{comment.nickName}</span>
+                <MemberLink nickName={comment.nickName} />
                 <span className="text-[15px] text-muted">{timeLabel(comment.createdAt)}</span>
             </p>
             {comment.isHidden && (

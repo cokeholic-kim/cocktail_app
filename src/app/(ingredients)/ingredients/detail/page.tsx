@@ -14,6 +14,7 @@ import { cocktailDetailPath, liquorDetailPath } from "@/app/(common)/detailPaths
 import { categoryLabel } from "@/app/(common)/drinkLabels";
 import { useApiBody } from "@/app/(common)/useApiBody";
 import { useLiquors } from "@/app/(common)/useLiquors";
+import { usePageTitle } from "@/app/(common)/usePageTitle";
 import { usePantry } from "@/app/(common)/usePantry";
 import RelatedStories from "@/app/(stories)/RelatedStories";
 import type { Ingredient } from "../page";
@@ -67,6 +68,8 @@ function IngredientDetail() {
     const result = useApiBody<Ingredient>(`/ingredient/getDetail?name=${encodeURIComponent(name)}`);
     const liquors = useLiquors()?.data ?? [];
     const { owned, toggle } = usePantry();
+
+    usePageTitle(result?.data?.ingredientName);
 
     if (!result?.ok) {
         return <DetailNotice result={result} name={name} listPath="/ingredients" listLabel="재료 목록" />;

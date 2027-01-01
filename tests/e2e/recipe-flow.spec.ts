@@ -34,7 +34,7 @@ const baseRecipe = {
 };
 
 /** 서버처럼 레시피와 댓글을 기억하는 가짜 API */
-function communityApi(start: { isLogin?: boolean; role?: string; recipes?: Json[]; hasNewReaction?: boolean } = {}) {
+function communityApi(start: { isLogin?: boolean; role?: string; recipes?: Json[]; hasNewReaction?: boolean; news?: Json[] } = {}) {
     const state = {
         recipes: (start.recipes ?? [baseRecipe]).map((recipe): Json => ({ ...recipe })),
         comments: [] as Json[],
@@ -88,8 +88,9 @@ function communityApi(start: { isLogin?: boolean; role?: string; recipes?: Json[
             return ok();
         },
         '/my/recipes': () =>
-            ok({ recipes: state.recipes.filter(({ isMine }) => isMine).map((recipe) => ({ newCount: 2, ...recipe })), checkedAt: '2027-01-01 00:00:00.000001' }),
-        '/my/recipes/seen': ({ json }) => {
+            ok({ recipes: state.recipes.filter(({ isMine }) => isMine).map((recipe) => ({ newCount: 2, ...recipe })) }),
+        '/my/news': () => ok({ news: start.news ?? [], checkedAt: '2027-01-01 00:00:00.000001' }),
+        '/my/news/seen': ({ json }) => {
             state.seen.push((json() as Json).checkedAt);
             state.hasNewReaction = false;
             return ok();
@@ -159,7 +160,7 @@ test.describe('모두의 레시피', () => {
         await mockApi(page, communityApi({ isLogin: false }).handlers);
         await page.goto('/recipes/detail?id=1');
         await page.getByRole('button', { name: /^좋아요/ }).click();
-        await expect(page).toHaveURL(/\/login\?from=recipe/);
+        await expect(page).toHaveURL('/login?from=recipe&returnTo=%2Frecipes%2Fdetail%3Fid%3D1');
         await expect(page.getByText(/레시피를 올리고/)).toBeVisible();
     });
 
@@ -418,20 +419,68 @@ test.describe('모두의 레시피', () => {
         expect(state.lists.filter((query) => Number(new URLSearchParams(query).get('page')) > 50)).toEqual([]);
     });
 
-    test('새 반응을 내 정보에 표시하고 내 레시피를 보면 사라짐', async ({ page }) => {
+    test('내 레시피에 새 반응과 가려진 글을 표시', async ({ page }) => {
         const mine = { ...baseRecipe, isMine: true };
         const draft = { ...mine, id: 2, cocktailName: '쓰다 만 술', isPublic: false, newCount: 0 };
         const hidden = { ...mine, id: 3, cocktailName: '가려진 술', isHidden: true, newCount: 0 };
-        const { state, handlers } = communityApi({ recipes: [mine, draft, hidden], hasNewReaction: true });
+        const { handlers } = communityApi({ recipes: [mine, draft, hidden] });
         await mockApi(page, handlers);
-        await page.goto('/');
-        await page.getByRole('link', { name: '내 정보, 새 반응 있음' }).click();
+        await page.goto('/my');
         await page.getByRole('link', { name: /내 레시피와 반응 보기/ }).click();
         await expect(page.getByText('새 반응 2개')).toHaveCount(1);
         await expect(page.getByText('임시 저장', { exact: true })).toBeVisible();
         await expect(page.getByText(/신고로 가려졌어요/)).toBeVisible();
-        await expect(page.getByRole('banner').getByRole('link', { name: '내 정보', exact: true })).toBeVisible();
+    });
+
+    test('소식함을 열면 새 소식 표시가 사라지고, 소식을 누르면 그 글로 감', async ({ page }) => {
+        const news = (rest: Json) => ({
+            nickName: null, count: 1, content: null, recipeId: 1, storyId: null, title: '유자 하이볼', createdAt: 1_798_700_000, isNew: false, ...rest,
+        });
+        const { state, handlers } = communityApi({
+            recipes: [{ ...baseRecipe, isMine: true }],
+            hasNewReaction: true,
+            news: [
+                news({ type: 'COMMENT', nickName: '손님', content: '맛있어요', isNew: true }),
+                news({ type: 'LIKE', count: 3 }),
+                news({ type: 'REPLY', nickName: '에디터', content: '고마워요', recipeId: null, storyId: 7, title: '안동의 술' }),
+                news({ type: 'REMIX', nickName: '바텐더', content: '유자 하이볼', recipeId: 9, title: '매실 하이볼' }),
+            ],
+        });
+        await mockApi(page, handlers);
+        await page.goto('/');
+        await page.getByRole('link', { name: '소식함, 새 소식 있음' }).click();
+        const list = page.getByRole('main').getByRole('listitem');
+        await expect(list).toHaveCount(4);
+        await expect(list.nth(1)).toContainText('‘유자 하이볼’에 좋아요 3개');
+        await expect(list.nth(2).getByRole('link')).toHaveAttribute('href', /stories\/detail\?id=7&reaction=COMMENT/);
+        await expect(list.nth(3)).toContainText('바텐더 님이 ‘유자 하이볼’ 레시피를 바꿔 ‘매실 하이볼’ 레시피를 올렸어요');
+        await expect(page.getByRole('link', { name: '소식함', exact: true })).toBeVisible();
+        await expect(list.getByText('새 소식', { exact: true })).toHaveCount(1);
         expect(state.seen[0]).toBe('2027-01-01 00:00:00.000001');
+
+        await list.first().getByRole('link').click();
+        await expect(page.getByRole('button', { name: /^댓글/ })).toHaveAttribute('aria-pressed', 'true');
+        await expect(page.getByRole('region', { name: '반응' })).toBeInViewport();
+    });
+
+    test('닉네임을 누르면 그 회원이 올린 레시피를 모아 봄', async ({ page }) => {
+        const { state, handlers } = communityApi({ isLogin: false });
+        await mockApi(page, {
+            ...handlers,
+            '/member/getDetail': ({ params }) =>
+                params.get('nickName') === '술꾼'
+                    ? { status: 200, body: { nickName: '술꾼', recipeCount: 1, likeCount: 3 } }
+                    : { status: 400, code: 306, body: null },
+        });
+        await page.goto('/recipes/detail?id=1');
+        await page.getByRole('link', { name: '술꾼' }).click();
+        await expect(page.getByRole('heading', { name: '술꾼' })).toBeVisible();
+        await expect(page.getByText('올린 레시피 1개, 받은 좋아요 3개')).toBeVisible();
+        await expect(page.getByRole('link', { name: /유자 하이볼/ })).toBeVisible();
+        expect(new URLSearchParams(state.lists.at(-1)).get('nickName')).toBe('술꾼');
+
+        await page.goto('/members/detail?nickName=' + encodeURIComponent('없는사람'));
+        await expect(page.getByText('이 회원을 찾지 못했어요')).toBeVisible();
     });
 
     test('관리자가 신고된 글을 가리거나 다시 보임', async ({ page }) => {

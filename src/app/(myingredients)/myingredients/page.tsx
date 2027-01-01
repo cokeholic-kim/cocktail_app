@@ -12,6 +12,7 @@ import IngredientChip from "@/app/(common)/components/IngredientChip";
 import IngredientGroups from "@/app/(common)/components/IngredientGroups";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { useApiBody } from "@/app/(common)/useApiBody";
+import { useLiquors } from "@/app/(common)/useLiquors";
 import { usePantry } from "@/app/(common)/usePantry";
 import { useLoginContext } from "@/app/(context)/LoginContext";
 import FinderResult from "./FinderResult";
@@ -19,6 +20,8 @@ import FinderResult from "./FinderResult";
 function Finder() {
     const ingredients = useApiBody<Ingredient[]>("/ingredient/getAll");
     const cocktails = useApiBody<Cocktail[]>("/cocktail/getAll");
+    // 전통주 정보를 받지 못해도 원래 레시피대로 찾음
+    const liquors = useLiquors()?.data ?? [];
     const { owned, toggle, clear } = usePantry();
     const { isLogin } = useLoginContext();
     const savedPlace = isLogin ? "내 계정" : "이 브라우저";
@@ -42,7 +45,7 @@ function Finder() {
     }
 
     const cocktailList = cocktails?.data ?? [];
-    const result = findCocktails(cocktailList, owned);
+    const result = findCocktails(cocktailList, owned, liquors);
 
     return (
         <div className="grid flex-1 md:grid-cols-[1fr_1.15fr]">

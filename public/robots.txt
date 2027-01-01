@@ -1,0 +1,7 @@
+# API(/back)는 막지 않음. 검색 엔진이 화면을 그릴 때 내용을 받아야 함
+User-agent: *
+Disallow: /admin
+Disallow: /my$
+Disallow: /my/
+Disallow: /join
+Sitemap: https://christmas.dothome.co.kr/sitemap.xml

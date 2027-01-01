@@ -11,6 +11,8 @@ export const storyEditPath = (id?: number) => (id === undefined ? "/stories/edit
 
 export const liquorDetailPath = (name: string) => `/liquors/detail?name=${encodeRouteSegment(name)}`;
 
+export const memberPath = (nickName: string) => `/members/detail?nickName=${encodeRouteSegment(nickName)}`;
+
 /** 재료 하나를 전통주로 바꾼 레시피 화면 */
 export const swappedCocktailPath = (cocktailName: string, liquorName: string) =>
     `${cocktailDetailPath(cocktailName)}&swap=${encodeRouteSegment(liquorName)}`;

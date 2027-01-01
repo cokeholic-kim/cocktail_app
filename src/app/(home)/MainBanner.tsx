@@ -14,7 +14,7 @@ import { findCocktails } from "@/app/(common)/cocktailFinder";
 import CocktailPicture from "@/app/(common)/components/CocktailPicture";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { storyDetailPath } from "@/app/(common)/detailPaths";
-import { findLiquorCocktails, type Liquor } from "@/app/(common)/liquorSwap";
+import { applySwap, findLiquorCocktails, type Liquor } from "@/app/(common)/liquorSwap";
 import { usePantry } from "@/app/(common)/usePantry";
 import type { StorySummary } from "@/app/(stories)/story";
 
@@ -82,7 +82,8 @@ interface MainBannerProps {
 /** 홈 맨 위에서 옆으로 넘기는 배너 */
 export default function MainBanner({ cocktails, liquors, stories, banners }: MainBannerProps) {
     const { owned } = usePantry();
-    const { ready } = findCocktails(cocktails, owned);
+    const { ready } = findCocktails(cocktails, owned, liquors);
+    const readyCocktails = ready.map(({ cocktail, swap }) => (swap ? applySwap(cocktail, swap) : cocktail));
     const [swiper, setSwiper] = useState<SwiperInstance | null>(null);
     const [current, setCurrent] = useState(0);
     const [isPlaying, setIsPlaying] = useState(false);
@@ -112,7 +113,7 @@ export default function MainBanner({ cocktails, liquors, stories, banners }: Mai
                             ? { href: "/myingredients?view=result", label: `${ready.length}잔 모두 보기`, style: accent }
                             : { href: "/myingredients", label: "내 재료 고르기", style: accent }
                     }
-                    picture={<Glasses cocktails={ready.length > 0 ? ready : cocktails} />}
+                    picture={<Glasses cocktails={ready.length > 0 ? readyCocktails : cocktails} />}
                 />
             ),
         },

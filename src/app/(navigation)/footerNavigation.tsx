@@ -4,22 +4,24 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { IconType } from "react-icons";
 import { BiDrink } from "react-icons/bi";
-import { LuAmphora } from "react-icons/lu";
-import { RiBookOpenLine, RiHome4Line } from "react-icons/ri";
+import { LuAmphora, LuCitrus } from "react-icons/lu";
+import { RiBookOpenLine } from "react-icons/ri";
 import { TbNotebook } from "react-icons/tb";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { isCurrentMenu, MENU_ITEMS } from "./menuItems";
 
 type MenuHref = (typeof MENU_ITEMS)[number]["href"];
 
-// 좁은 화면에 다섯 칸까지만 들어감. 여기 없는 메뉴는 꼬리말에 둠
+// 좁은 화면에 다섯 칸까지만 들어감. 여기 없는 메뉴는 꼬리말에 두고, 홈은 위의 로고로도 감
 const BOTTOM_ICONS: Partial<Record<MenuHref, IconType>> = {
-    "/": RiHome4Line,
     "/liquors": LuAmphora,
     "/cocktails": BiDrink,
     "/recipes": TbNotebook,
+    "/myingredients": LuCitrus,
     "/stories": RiBookOpenLine,
 };
+
+const SHORT_LABELS: Partial<Record<MenuHref, string>> = { "/recipes": "레시피", "/myingredients": "재료 찾기" };
 
 /** 꼬리말과 휴대폰용 아래 메뉴. 넓은 화면의 메뉴는 TopNavigation에 있음 */
 export function FooterNavigation() {
@@ -69,7 +71,7 @@ export function FooterNavigation() {
                             className={`flex h-16 flex-1 flex-col items-center justify-center gap-0.5 border-t-[3px] text-sm leading-tight text-ink ${isCurrent ? "border-seokganju font-semibold" : "border-transparent"}`}
                         >
                             <Icon aria-hidden="true" className="h-[22px] w-[22px]" />
-                            {href === "/recipes" ? "레시피" : label}
+                            {SHORT_LABELS[href] ?? label}
                         </Link>
                     );
                 })}

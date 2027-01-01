@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { useLoginContext } from "@/app/(context)/LoginContext";
 import { DataStateNotice, NoticePanel } from "./dataStateNotice";
+import LoginLink from "./LoginLink";
 import { uiTokenStyles } from "./uiTokens";
 
 /** 권한이 있는 사람에게만 화면을 보여 줌. 화면을 가릴 뿐이고 자료를 지키는 일은 서버가 함 */
@@ -20,9 +21,7 @@ export default function MemberOnly({ need, children }: { need: "member" | "edito
             {isChecking && <DataStateNotice state="loading" pageLabel="화면" />}
             {!isChecking && !isLogin && (
                 <NoticePanel title="로그인하면 볼 수 있어요">
-                    <Link href="/login" className={uiTokenStyles.button.primary}>
-                        로그인하기
-                    </Link>
+                    <LoginLink className={uiTokenStyles.button.primary}>로그인하기</LoginLink>
                 </NoticePanel>
             )}
             {!isChecking && isLogin && (

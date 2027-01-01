@@ -12,11 +12,13 @@ import FavoriteButton from "@/app/(common)/components/FavoriteButton";
 import { IngredientDot } from "@/app/(common)/components/IngredientChip";
 import LabeledGlass from "@/app/(common)/components/LabeledGlass";
 import { IngredientList, Steps } from "@/app/(common)/components/RecipeParts";
+import ShareButton from "@/app/(common)/components/ShareButton";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { cocktailDetailPath, swappedCocktailPath } from "@/app/(common)/detailPaths";
 import { glassLabel, methodLabel, proofLabel } from "@/app/(common)/drinkLabels";
 import { applySwap, findSwap, swapLabel, type Swap } from "@/app/(common)/liquorSwap";
 import { useApiBody } from "@/app/(common)/useApiBody";
+import { usePageTitle } from "@/app/(common)/usePageTitle";
 import RelatedStories from "@/app/(stories)/RelatedStories";
 import { useLiquors } from "@/app/(common)/useLiquors";
 import CommentSection from "@/app/(community)/CommentSection";
@@ -92,6 +94,8 @@ function CocktailDetail() {
     const liquors = useLiquors();
     const result = useApiBody<Cocktail>(`/cocktail/getDetail?name=${encodeURIComponent(name)}`);
 
+    usePageTitle(result?.data?.cocktailName);
+
     if (!result?.ok) {
         return <DetailNotice result={result} name={name} listPath="/cocktails" listLabel="칵테일 목록" />;
     }
@@ -155,6 +159,14 @@ function CocktailDetail() {
                         >
                             바꿔 만들기
                         </Link>
+                        <ShareButton
+                            title={cocktail.cocktailName}
+                            path={
+                                swap
+                                    ? swappedCocktailPath(cocktail.cocktailName, swap.liquorName)
+                                    : cocktailDetailPath(cocktail.cocktailName)
+                            }
+                        />
                     </div>
                 </div>
                 {hasPhoto(cocktail.imagePath) ? (

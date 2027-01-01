@@ -14,6 +14,7 @@ const criticalPaths = [
     '/recipes/edit',
     '/my/recipes',
     '/my/news',
+    '/my/tastings',
     '/members/detail?nickName=%EC%88%A0%EA%BE%BC',
     '/ingredients',
     '/ingredients/detail?name=%EC%A7%84',

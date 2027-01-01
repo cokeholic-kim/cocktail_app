@@ -79,6 +79,8 @@ const defaultHandlers: Record<string, ApiHandler> = {
         const found = cocktails.find((cocktail) => cocktail.cocktailName === name);
         return found ? ok(found) : missing;
     },
+    '/tasting/getSummary': () => ok({ summary: null }),
+    '/tasting/getMine': () => ok({ tasting: null }),
     '/story/getAll': () => ok([]),
     '/story/getByDrink': () => ok([]),
     '/cocktail/glass': () => ok(['HIGHBALL', 'MARTINI']),

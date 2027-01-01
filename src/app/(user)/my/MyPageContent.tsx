@@ -91,6 +91,12 @@ export default function MyPageContent() {
                 <h2 className={`${uiTokenStyles.heading.section} mb-4`}>찜한 칵테일 {member.favorites.length}개</h2>
                 <Favorites names={member.favorites} />
             </section>
+            <section>
+                <h2 className={`${uiTokenStyles.heading.section} mb-4`}>만들어 본 잔</h2>
+                <Link href="/my/tastings" className={uiTokenStyles.button.secondary}>
+                    내 한 잔 기록 보기
+                </Link>
+            </section>
             <MyRecipeLinks />
             <section className="max-w-md">
                 <h2 className={`${uiTokenStyles.heading.section} mb-4`}>계정</h2>

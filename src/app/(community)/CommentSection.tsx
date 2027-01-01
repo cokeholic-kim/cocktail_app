@@ -78,7 +78,7 @@ export default function CommentSection({ target, kinds, isCentered = false }: Co
     }, [requested]);
 
     return (
-        <section ref={sectionRef} id="reaction" aria-label="반응" className={`scroll-mt-4 ${uiTokenStyles.layout.gutter} pb-16`}>
+        <section ref={sectionRef} id="reaction" aria-label="반응" className={`scroll-mt-4 bg-okbit ${uiTokenStyles.layout.gutter} py-10 md:py-14`}>
             <div className={isCentered ? "mx-auto max-w-[720px]" : "max-w-2xl"}>
                 <h2 className={`${uiTokenStyles.heading.section} mb-3`}>{kinds.length > 1 ? "반응" : KINDS[kind].label}</h2>
                 {kinds.length > 1 && (
@@ -92,7 +92,7 @@ export default function CommentSection({ target, kinds, isCentered = false }: Co
                     </div>
                 )}
                 {kind === "MADE" && isLogin && target.target !== "STORY" && (
-                    <div className="mb-6">
+                    <div className="mb-4">
                         <TastingForm target={target} />
                     </div>
                 )}
@@ -169,7 +169,7 @@ function CommentList({ target, kind, query }: { target: CommentTarget; kind: Com
     };
 
     return (
-        <>
+        <div className="rounded-md bg-white p-4 md:p-5">
             {isLogin ? (
                 <CommentForm
                     label={inputLabel}
@@ -179,11 +179,11 @@ function CommentList({ target, kind, query }: { target: CommentTarget; kind: Com
                     onSubmit={(content) => write(content)}
                 />
             ) : (
-                <LoginLink reason="recipe" className={uiTokenStyles.button.secondary}>
+                <LoginLink reason="recipe" className={`${uiTokenStyles.button.secondary} w-full`}>
                     로그인하고 남기기
                 </LoginLink>
             )}
-            <div className="mt-6">
+            <div className="mt-5 border-t border-line pt-4">
                 {comments === null && !isFailed && <DataStateNotice state="loading" pageLabel="반응" />}
                 {comments?.length === 0 && !isFailed && <p className="text-muted">{empty}</p>}
                 <ul>
@@ -210,7 +210,7 @@ function CommentList({ target, kind, query }: { target: CommentTarget; kind: Com
                 )}
                 {hasMore && comments && <LoadOnScroll key={comments.length} onNear={() => load(comments.at(-1)?.id ?? null)} />}
             </div>
-        </>
+        </div>
     );
 }
 
@@ -225,7 +225,7 @@ function CommentItem({ comment, onRemove, onReply }: CommentItemProps) {
     const [isReplying, setIsReplying] = useState(false);
 
     return (
-        <li className="border-b border-line py-4 last:border-b-0">
+        <li className="border-b border-line py-4 first:pt-0 last:border-b-0 last:pb-0">
             <p className="flex flex-wrap items-baseline gap-x-2.5">
                 <MemberLink nickName={comment.nickName} />
                 <span className="text-[15px] text-muted">{timeLabel(comment.createdAt)}</span>
@@ -257,7 +257,7 @@ function CommentItem({ comment, onRemove, onReply }: CommentItemProps) {
                 )}
             </div>
             {onReply && isReplying && (
-                <div className="mt-2 pl-5">
+                <div className="mt-2 pl-4">
                     <CommentForm
                         label={`${comment.nickName} 님에게 답글`}
                         submitLabel="답글 남기기"
@@ -274,7 +274,7 @@ function CommentItem({ comment, onRemove, onReply }: CommentItemProps) {
                 </div>
             )}
             {comment.replies.length > 0 && (
-                <ul className="mt-1 border-l-[3px] border-okbit pl-4">
+                <ul className="mt-3 border-l-[3px] border-okbit pl-4">
                     {comment.replies.map((reply) => (
                         <CommentItem key={reply.id} comment={reply} onRemove={onRemove} />
                     ))}

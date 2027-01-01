@@ -1,6 +1,7 @@
 "use client";
 
 import { type FormEvent, useId, useState } from "react";
+import TextBox from "@/app/(common)/components/TextBox";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 
 interface CommentFormProps {
@@ -32,31 +33,24 @@ export default function CommentForm({ label, placeholder, submitLabel, maxLength
 
     return (
         <form onSubmit={submit}>
-            <label htmlFor={id} className="mb-1.5 block font-semibold">
-                {label}
-            </label>
-            <textarea
+            <TextBox
                 id={id}
+                label={label}
                 rows={3}
                 maxLength={maxLength}
                 placeholder={placeholder}
                 value={content}
-                onChange={(event) => setContent(event.target.value)}
-                className={`${uiTokenStyles.search.input} block py-3`}
-            />
-            <div className="mt-2.5 flex items-center gap-3">
-                <button type="submit" className={uiTokenStyles.button.secondary} disabled={!content.trim() || isSending}>
-                    {submitLabel}
-                </button>
+                onChange={setContent}
+            >
                 {onCancel && (
                     <button type="button" className={uiTokenStyles.button.text} onClick={onCancel}>
                         그만두기
                     </button>
                 )}
-                <span className="ml-auto text-[15px] text-muted">
-                    {content.length}/{maxLength}
-                </span>
-            </div>
+                <button type="submit" className={uiTokenStyles.button.primary} disabled={!content.trim() || isSending}>
+                    {submitLabel}
+                </button>
+            </TextBox>
             {error && (
                 <p role="alert" className="mt-2 text-[15px] text-danger">
                     {error}

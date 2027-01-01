@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import ConfirmButton from "@/app/(common)/components/ConfirmButton";
+import TextBox from "@/app/(common)/components/TextBox";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { fetchApiBody } from "@/app/(common)/fetchUtils";
 import { postApi } from "@/app/(common)/memberApi";
@@ -120,7 +121,7 @@ export default function TastingForm({ target }: { target: TastingTarget }) {
     };
 
     return (
-        <div className="rounded-md bg-okbit p-4 md:p-5">
+        <div className="rounded-md bg-white p-4 md:p-5">
             <h3 className="text-lg font-semibold">내 한 잔 기록</h3>
             <p className="text-[15px]">나에게만 보여요. 다섯 명 이상 모이면 메모를 뺀 내용을 닉네임 없이 수로만 보여 줘요.</p>
             {isLoaded && (
@@ -154,19 +155,15 @@ export default function TastingForm({ target }: { target: TastingTarget }) {
                             save({ ...draft, memo: memo.trim() });
                         }}
                     >
-                        <label htmlFor={memoId} className="mb-1.5 block font-semibold">
-                            나만 보는 메모
-                        </label>
-                        <textarea
+                        <TextBox
                             id={memoId}
+                            label="나만 보는 메모"
                             rows={2}
                             maxLength={MEMO_MAX_LENGTH}
                             placeholder="다음에 바꿔 볼 점을 적어 두세요."
                             value={memo}
-                            onChange={(event) => setMemo(event.target.value)}
-                            className={`${uiTokenStyles.search.input} block py-3`}
-                        />
-                        <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-2">
+                            onChange={setMemo}
+                        >
                             <button
                                 type="submit"
                                 className={uiTokenStyles.button.secondary}
@@ -174,16 +171,18 @@ export default function TastingForm({ target }: { target: TastingTarget }) {
                             >
                                 메모 저장
                             </button>
-                            {saved && (
-                                <ConfirmButton
-                                    label="기록 지우기"
-                                    question="고른 맛과 메모가 지워지고 되돌릴 수 없어요."
-                                    confirmLabel="지우기"
-                                    onConfirm={remove}
-                                />
-                            )}
-                        </div>
+                        </TextBox>
                     </form>
+                    {saved && (
+                        <div className="mt-1">
+                            <ConfirmButton
+                                label="기록 지우기"
+                                question="고른 맛과 메모가 지워지고 되돌릴 수 없어요."
+                                confirmLabel="지우기"
+                                onConfirm={remove}
+                            />
+                        </div>
+                    )}
                 </>
             )}
             <p role="status" className="mt-2 text-[15px] empty:mt-0">

@@ -1,5 +1,18 @@
+/** 서식이 같은 글자끼리 묶은 것. 한 줄은 이 목록으로 나타냄 */
+export interface StorySpan {
+    text: string;
+    bold?: true;
+    italic?: true;
+    underline?: true;
+    strike?: true;
+    /** http나 https 주소만 */
+    href?: string;
+}
+
 export type StoryBlock =
-    | { type: "paragraph" | "heading" | "quote"; text: string }
+    | { type: "paragraph" | "heading" | "quote"; spans: StorySpan[] }
+    | { type: "list"; ordered: boolean; items: StorySpan[][] }
+    | { type: "divider" }
     | { type: "image"; path: string; caption: string }
     | { type: "ingredient" | "cocktail"; name: string };
 

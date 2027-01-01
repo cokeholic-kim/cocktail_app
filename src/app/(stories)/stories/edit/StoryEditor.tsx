@@ -13,11 +13,8 @@ import { clearApiCache } from "@/app/(common)/useApiBody";
 import { useLoginContext } from "@/app/(context)/LoginContext";
 import type { Story, StoryBlock, StoryStatus } from "../../story";
 import StoryArticle from "../../StoryArticle";
-import AddBlock from "./AddBlock";
-import BlockEditor from "./BlockEditor";
-
-/** 순서를 바꿔도 입력 칸이 섞이지 않게 조각마다 번호를 붙임 */
-type KeyedBlock = { key: number; block: StoryBlock };
+import StoryBodyEditor from "./StoryBodyEditor";
+import { toBlocks, toDoc } from "./storyDoc";
 
 const SAVE_ERRORS: Record<number, string> = {
     401: "로그인이 끝났어요. 이 화면을 그대로 두고 새 탭에서 로그인한 뒤 다시 저장해 주세요.",
@@ -28,8 +25,6 @@ const SAVE_ERRORS: Record<number, string> = {
     706: "쓸 수 없는 사진이 있어요. 사진을 빼고 다시 올려 주세요.",
 };
 
-const isFilled = (block: StoryBlock) => !("text" in block) || block.text.trim() !== "";
-
 export default function StoryEditor({ story }: { story: Story | null }) {
     const router = useRouter();
     const { member } = useLoginContext();
@@ -38,17 +33,16 @@ export default function StoryEditor({ story }: { story: Story | null }) {
     const [title, setTitle] = useState(story?.title ?? "");
     const [summary, setSummary] = useState(story?.summary ?? "");
     const [coverPath, setCoverPath] = useState(story?.coverPath ?? null);
-    const [items, setItems] = useState<KeyedBlock[]>(() =>
-        (story?.blocks ?? [{ type: "paragraph" as const, text: "" }]).map((block, key) => ({ key, block })),
-    );
-    const nextKey = useRef(items.length);
-    const [insertBelow, setInsertBelow] = useState<number | null>(null);
+    // 편집기를 거친 모양으로 맞춰 두어야 고치지 않은 글을 고친 글로 보지 않음
+    const [initialBlocks] = useState(() => toBlocks(toDoc(story?.blocks ?? [])));
+    const [blocks, setBlocks] = useState<StoryBlock[]>(initialBlocks);
+    const barRef = useRef<HTMLDivElement>(null);
+    const [barHeight, setBarHeight] = useState(0);
     const [isPreview, setIsPreview] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const [isAskingDelete, setIsAskingDelete] = useState(false);
     const [notice, setNotice] = useState<{ text: string; isError: boolean } | null>(null);
 
-    const blocks = items.map(({ block }) => block).filter(isFilled);
     const content = JSON.stringify([title, summary, coverPath, blocks]);
     const [savedContent, setSavedContent] = useState(content);
     const isChanged = content !== savedContent;
@@ -75,18 +69,16 @@ export default function StoryEditor({ story }: { story: Story | null }) {
         };
     }, [isChanged]);
 
-    const addBlock = (block: StoryBlock, index: number) => {
-        const item = { key: nextKey.current++, block };
-        setItems((now) => [...now.slice(0, index), item, ...now.slice(index)]);
-        setInsertBelow(null);
-    };
-
-    const moveBlock = (index: number, step: -1 | 1) =>
-        setItems((now) => {
-            const next = [...now];
-            [next[index], next[index + step]] = [next[index + step], next[index]];
-            return next;
-        });
+    // 저장 줄은 안내가 뜨거나 화면이 좁으면 높아지므로, 도구 모음이 그 바로 아래에 붙도록 높이를 잼
+    useEffect(() => {
+        const bar = barRef.current;
+        if (!bar) {
+            return;
+        }
+        const observer = new ResizeObserver(() => setBarHeight(bar.offsetHeight));
+        observer.observe(bar);
+        return () => observer.disconnect();
+    }, []);
 
     const save = async (isPublished: boolean) => {
         if (isPublished && (!title.trim() || blocks.length === 0)) {
@@ -131,8 +123,8 @@ export default function StoryEditor({ story }: { story: Story | null }) {
 
     return (
         <>
-            <div className={`${uiTokenStyles.layout.gutter} sticky top-0 z-10 border-b border-line bg-white py-3`}>
-                <div className="mx-auto flex max-w-[720px] flex-wrap items-center gap-2">
+            <div ref={barRef} className={`${uiTokenStyles.layout.gutter} sticky top-0 z-10 border-b border-line bg-white py-3`}>
+                <div className="mx-auto flex max-w-[820px] flex-wrap items-center gap-2">
                     <button
                         type="button"
                         aria-pressed={isPreview}
@@ -158,7 +150,7 @@ export default function StoryEditor({ story }: { story: Story | null }) {
                 </div>
                 <p
                     role={notice?.isError ? "alert" : "status"}
-                    className={`mx-auto max-w-[720px] text-[15px] ${notice ? "mt-2" : ""} ${notice?.isError ? "text-danger" : ""}`}
+                    className={`mx-auto max-w-[820px] text-[15px] ${notice ? "mt-2" : ""} ${notice?.isError ? "text-danger" : ""}`}
                 >
                     {notice?.text}
                     {notice && !notice.isError && status === "PUBLISHED" && id !== undefined && (
@@ -168,7 +160,7 @@ export default function StoryEditor({ story }: { story: Story | null }) {
                     )}
                 </p>
             </div>
-            {isPreview ? (
+            {isPreview && (
                 <StoryArticle
                     story={{
                         title,
@@ -179,9 +171,11 @@ export default function StoryEditor({ story }: { story: Story | null }) {
                         publishedAt: story?.publishedAt ?? new Date().toISOString(),
                     }}
                 />
-            ) : (
+            )}
+            {/* 미리 보기를 닫았을 때 커서와 되돌리기 기록이 남도록 지우지 않고 숨김 */}
+            <div hidden={isPreview}>
                 <div className={`${uiTokenStyles.layout.gutter} pb-16 pt-6`}>
-                    <div className="mx-auto max-w-[720px] space-y-7">
+                    <div className="mx-auto max-w-[820px] space-y-7">
                         <h1 className={uiTokenStyles.heading.page}>{id === undefined ? "새 글 쓰기" : "글 고치기"}</h1>
                         {status === "HIDDEN" && (
                             <p className="rounded-md bg-okbit px-4 py-3">
@@ -225,28 +219,10 @@ export default function StoryEditor({ story }: { story: Story | null }) {
                                 )}
                             </div>
                         </div>
-                        <section aria-label="본문" className="space-y-5 border-t border-line pt-6">
-                            {items.map(({ key, block }, index) => (
-                                <div key={key} className="space-y-4">
-                                    <BlockEditor
-                                        block={block}
-                                        order={index + 1}
-                                        isFirst={index === 0}
-                                        isLast={index === items.length - 1}
-                                        onChange={(changed) =>
-                                            setItems((now) => now.map((item) => (item.key === key ? { key, block: changed } : item)))
-                                        }
-                                        onMove={(step) => moveBlock(index, step)}
-                                        onRemove={() => setItems((now) => now.filter((item) => item.key !== key))}
-                                        onInsertBelow={() => setInsertBelow(insertBelow === key ? null : key)}
-                                    />
-                                    {insertBelow === key && (
-                                        <AddBlock label={`${index + 1}번째 아래에 넣기`} onAdd={(added) => addBlock(added, index + 1)} />
-                                    )}
-                                </div>
-                            ))}
-                            <AddBlock label="본문에 더하기" onAdd={(added) => addBlock(added, items.length)} />
-                        </section>
+                        <div>
+                            <p className="mb-1.5 font-semibold">본문</p>
+                            <StoryBodyEditor initialBlocks={initialBlocks} onChange={setBlocks} stickyTop={barHeight} />
+                        </div>
                         {id !== undefined && (
                             <div className="border-t border-line pt-6">
                                 {isAskingDelete ? (
@@ -274,7 +250,7 @@ export default function StoryEditor({ story }: { story: Story | null }) {
                         )}
                     </div>
                 </div>
-            )}
+            </div>
         </>
     );
 }

@@ -38,3 +38,17 @@
         transition-duration: 0.01ms !important;
     }
 }
+
+/* 글쓰기 편집기의 빈 본문 안내. 글이 아니므로 저장되지 않음 */
+.tiptap p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    color: theme("colors.muted");
+    pointer-events: none;
+}
+
+.tiptap hr.ProseMirror-selectednode {
+    outline: 2px solid theme("colors.seokganju");
+    outline-offset: 4px;
+}

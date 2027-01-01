@@ -27,6 +27,13 @@
     "node": ">=24.0.0"
   },
   "dependencies": {
+    "@tiptap/core": "^3.35.4",
+    "@tiptap/extension-blockquote": "^3.35.4",
+    "@tiptap/extension-list": "^3.35.4",
+    "@tiptap/extensions": "^3.35.4",
+    "@tiptap/pm": "^3.35.4",
+    "@tiptap/react": "^3.35.4",
+    "@tiptap/starter-kit": "^3.35.4",
     "classnames": "^2.5.1",
     "cookies-next": "^6.1.1",
     "js-cookie": "^3.0.5",

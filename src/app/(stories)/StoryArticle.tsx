@@ -1,20 +1,60 @@
 import Image from "next/image";
+import { Fragment, type ReactNode } from "react";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import DrinkCard from "./DrinkCard";
-import { bylineOf, type Story, type StoryBlock } from "./story";
+import { bylineOf, type Story, type StoryBlock, type StorySpan } from "./story";
+import { storyTextStyles } from "./storyTextStyles";
+
+function Spans({ spans }: { spans: StorySpan[] }) {
+    return spans.map(({ text, bold, italic, underline, strike, href }, index) => {
+        const lines = [underline && "underline", strike && "line-through"].filter(Boolean).join(" ");
+        let content: ReactNode = lines ? <span style={{ textDecorationLine: lines }}>{text}</span> : text;
+        content = italic ? <em>{content}</em> : content;
+        content = bold ? <strong>{content}</strong> : content;
+        return href ? (
+            <a key={index} href={href} target="_blank" rel="noopener noreferrer nofollow" className={storyTextStyles.link}>
+                {content}
+            </a>
+        ) : (
+            <Fragment key={index}>{content}</Fragment>
+        );
+    });
+}
 
 function Block({ block }: { block: StoryBlock }) {
     switch (block.type) {
         case "paragraph":
-            return <p className="whitespace-pre-line">{block.text}</p>;
+            return (
+                <p className="whitespace-pre-line">
+                    <Spans spans={block.spans} />
+                </p>
+            );
         case "heading":
-            return <h2 className="pt-5 font-display text-2xl font-semibold leading-snug md:text-[28px]">{block.text}</h2>;
+            return (
+                <h2 className={storyTextStyles.heading}>
+                    <Spans spans={block.spans} />
+                </h2>
+            );
         case "quote":
             return (
-                <blockquote className="whitespace-pre-line border-l-4 border-seokganju py-1 pl-5 font-display text-xl font-semibold leading-relaxed">
-                    {block.text}
+                <blockquote className={`whitespace-pre-line ${storyTextStyles.quote}`}>
+                    <Spans spans={block.spans} />
                 </blockquote>
             );
+        case "list": {
+            const List = block.ordered ? "ol" : "ul";
+            return (
+                <List className={block.ordered ? storyTextStyles.orderedList : storyTextStyles.bulletList}>
+                    {block.items.map((spans, index) => (
+                        <li key={index} className="whitespace-pre-line">
+                            <Spans spans={spans} />
+                        </li>
+                    ))}
+                </List>
+            );
+        }
+        case "divider":
+            return <hr className={storyTextStyles.divider} />;
         case "image":
             return (
                 <figure>

@@ -9,11 +9,8 @@ import FilterGroup from "@/app/(common)/components/FilterGroup";
 import LoadOnScroll from "@/app/(common)/components/LoadOnScroll";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { METHOD_LABELS, methodLabel } from "@/app/(common)/drinkLabels";
-import { isRegisterEnabled } from "@/app/(common)/environment";
 import { useApiBody } from "@/app/(common)/useApiBody";
 import { useQueryState } from "@/app/(common)/useQueryState";
-import { useLoginContext } from "@/app/(context)/LoginContext";
-import AddCocktail from "./AddCocktail";
 import { filterCocktails, PROOF_OPTIONS } from "./filterCocktails";
 
 const FIRST_COUNT = 12;
@@ -21,7 +18,6 @@ const MORE_COUNT = 24;
 
 function CocktailList() {
     const cocktails = useApiBody<Cocktail[]>("/cocktail/getAll");
-    const { isLogin } = useLoginContext();
     const { params, update } = useQueryState();
 
     const all = cocktails?.data ?? [];
@@ -44,10 +40,7 @@ function CocktailList() {
 
     return (
         <div className={`${uiTokenStyles.layout.gutter} pb-16 pt-5 md:pt-10`}>
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <h1 className={uiTokenStyles.heading.page}>칵테일</h1>
-                {isLogin && isRegisterEnabled && <AddCocktail />}
-            </div>
+            <h1 className={`${uiTokenStyles.heading.page} mb-4`}>칵테일</h1>
             <DataStateNotice state={resolveListState(cocktails)} pageLabel="칵테일" />
             {all.length > 0 && (
                 <>

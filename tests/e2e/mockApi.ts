@@ -19,7 +19,13 @@ export const ginTonic = {
 
 export const SPECIAL_NAME = '럼 & 콜라 1/2 + 100%';
 
-const cocktails = [ginTonic, { ...ginTonic, cocktailName: SPECIAL_NAME, description: null }];
+const songhwaTonic = {
+    ...ginTonic,
+    cocktailName: '송화 토닉',
+    ingredients: [{ ...ginTonic.ingredients[0], ingredientName: '송화백일주' }, ginTonic.ingredients[1]],
+};
+
+const cocktails = [ginTonic, songhwaTonic, { ...ginTonic, cocktailName: SPECIAL_NAME, description: null }];
 
 const ingredients = [
     {
@@ -32,9 +38,36 @@ const ingredients = [
     { ingredientName: '토닉워터', enName: 'Tonic Water', category: 'Etc', imagePath: IMAGE, usedCocktail: [] },
 ];
 
+const liquors = [
+    {
+        ingredientName: '송화백일주',
+        enName: 'Songhwa Baegilju',
+        kind: '증류주',
+        area: '전라',
+        region: '전북 완주',
+        proof: 38,
+        base: '찹쌀, 솔잎',
+        story: '모악산에서 이어 온 술입니다.',
+        imagePath: IMAGE,
+        substitutes: [{ ingredientName: '진', note: '솔잎 향이 닮았어요' }],
+    },
+    {
+        ingredientName: '청명주',
+        enName: 'Cheongmyeongju',
+        kind: '약주',
+        area: '충청',
+        region: '충북 충주',
+        proof: 18,
+        base: '찹쌀',
+        story: '청명에 마시던 술입니다.',
+        imagePath: IMAGE,
+        substitutes: [],
+    },
+];
+
 /** code는 오류 번호(resultCode). 없으면 status와 같음 */
 type Reply = { status: number; body: unknown; code?: number };
-export type ApiHandler = (request: { name: string | null; json: () => unknown }) => Reply;
+export type ApiHandler = (request: { name: string | null; params: URLSearchParams; json: () => unknown }) => Reply;
 
 const ok = (body: unknown): Reply => ({ status: 200, body });
 const missing: Reply = { status: 400, body: null };
@@ -46,8 +79,11 @@ const defaultHandlers: Record<string, ApiHandler> = {
         const found = cocktails.find((cocktail) => cocktail.cocktailName === name);
         return found ? ok(found) : missing;
     },
+    '/story/getAll': () => ok([]),
+    '/story/getByDrink': () => ok([]),
     '/cocktail/glass': () => ok(['HIGHBALL', 'MARTINI']),
     '/cocktail/method': () => ok(['BUILD', 'SHAKE']),
+    '/liquor/getAll': () => ok(liquors),
     '/ingredient/getAll': () => ok(ingredients),
     '/ingredient/getDetail': ({ name }) => {
         const found = ingredients.find((ingredient) => ingredient.ingredientName === name);
@@ -76,7 +112,7 @@ export async function mockApi(page: Page, overrides: Record<string, ApiHandler> 
             const url = new URL(route.request().url());
             const handler = handlers[url.pathname.slice('/back'.length)];
             const reply = handler
-                ? handler({ name: url.searchParams.get('name'), json: () => route.request().postDataJSON() })
+                ? handler({ name: url.searchParams.get('name'), params: url.searchParams, json: () => route.request().postDataJSON() })
                 : { status: 404, body: null };
 
             await route.fulfill({

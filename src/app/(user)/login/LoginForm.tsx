@@ -14,6 +14,12 @@ const ERRORS: Record<string, string> = {
     failed: "로그인하는 중에 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.",
 };
 
+// 로그인이 필요한 단추를 누르고 온 사람에게 보여 줄 말
+const REASONS: Record<string, string> = {
+    favorite: "로그인하면 칵테일을 찜하고 나중에 모아 볼 수 있어요.",
+    recipe: "로그인하면 레시피를 올리고 다른 사람의 레시피에 반응을 남길 수 있어요.",
+};
+
 const SOCIAL_LOGINS = [
     { provider: "naver", label: "네이버로 로그인", icon: "/assets/naver_icon.png", className: "bg-[#03c75a] text-ink" },
     {
@@ -33,9 +39,7 @@ function LoginForm() {
         <div className="mx-auto w-full max-w-md px-4 pb-16 pt-6 md:pt-14">
             <h1 className={uiTokenStyles.heading.page}>로그인</h1>
             <p className="mb-6 mt-2">
-                {params.get("from") === "favorite"
-                    ? "로그인하면 칵테일을 찜하고 나중에 모아 볼 수 있어요."
-                    : "로그인하면 가진 재료와 찜한 칵테일을 어느 기기에서나 볼 수 있어요."}
+                {REASONS[params.get("from") ?? ""] ?? "로그인하면 가진 재료와 찜한 칵테일을 어느 기기에서나 볼 수 있어요."}
             </p>
             {error && (
                 <p role="alert" className="mb-5 text-danger">

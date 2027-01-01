@@ -3,17 +3,26 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { fetchApiBody } from "@/app/(common)/fetchUtils";
 import { postApi, watchChanges } from "@/app/(common)/memberApi";
+import { clearApiCache } from "@/app/(common)/useApiBody";
 import { connectPantry, disconnectPantry } from "@/app/(common)/usePantry";
+
+export type MemberRole = "ROLE_USER" | "ROLE_EDITOR" | "ROLE_ADMIN";
 
 interface Member {
     nickName: string;
+    role: MemberRole;
     favorites: string[];
+    /** 마지막으로 본 뒤 내 레시피에 생긴 반응이 있는지 */
+    hasNewReaction: boolean;
 }
 
 interface LoginContextType {
     /** 서버에 로그인 상태를 확인하는 중 */
     isChecking: boolean;
     isLogin: boolean;
+    /** 이야기를 쓸 수 있는 사람. 관리자도 포함. 화면을 보여 줄지만 정하고 실제 권한은 서버가 확인함 */
+    isEditor: boolean;
+    isAdmin: boolean;
     member: Member | null;
     /** 가입이나 닉네임 변경 뒤에 내 정보를 다시 받음 */
     reload: () => Promise<void>;
@@ -42,8 +51,8 @@ export const LoginContextProvider = ({ children }: { children: React.ReactNode }
             return;
         }
         if (result.ok) {
-            const { nickName = "", favorites = [], ingredients = [] } = result.data;
-            setMember({ nickName, favorites });
+            const { nickName = "", role = "ROLE_USER", favorites = [], ingredients = [], hasNewReaction = false } = result.data;
+            setMember({ nickName, role, favorites, hasNewReaction });
             connectPantry(ingredients);
         } else if (result.status === 401) {
             leaveScreen();
@@ -98,6 +107,8 @@ export const LoginContextProvider = ({ children }: { children: React.ReactNode }
         // 이미 로그인이 풀린 상태면 화면도 로그아웃으로 맞춤
         const isLeft = result.ok || result.status === 401;
         if (isLeft) {
+            // 기억해 둔 응답에 내 글과 내가 누른 표시가 들어 있음
+            clearApiCache();
             leaveScreen();
         }
         return isLeft;
@@ -107,6 +118,8 @@ export const LoginContextProvider = ({ children }: { children: React.ReactNode }
         () => ({
             isChecking,
             isLogin: member !== null,
+            isEditor: member?.role === "ROLE_EDITOR" || member?.role === "ROLE_ADMIN",
+            isAdmin: member?.role === "ROLE_ADMIN",
             member,
             reload,
             toggleFavorite,

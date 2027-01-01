@@ -9,7 +9,8 @@ import { isCurrentMenu, MENU_ITEMS } from "./menuItems";
 
 export function TopNavigation() {
     const path = usePathname();
-    const { isLogin } = useLoginContext();
+    const { isLogin, member } = useLoginContext();
+    const hasNews = member?.hasNewReaction ?? false;
 
     return (
         <header
@@ -34,8 +35,15 @@ export function TopNavigation() {
                 })}
             </nav>
             <div className="ml-auto text-ink">
-                <Link href={isLogin ? "/my" : "/login"} className="flex min-h-[44px] items-center px-1">
+                <Link
+                    href={isLogin ? "/my" : "/login"}
+                    aria-label={hasNews ? "내 정보, 새 반응 있음" : undefined}
+                    className="relative flex min-h-[44px] items-center px-1"
+                >
                     {isLogin ? "내 정보" : "로그인"}
+                    {hasNews && (
+                        <span aria-hidden="true" className="absolute -right-1.5 top-2 h-2.5 w-2.5 rounded-full bg-seokganju" />
+                    )}
                 </Link>
             </div>
         </header>

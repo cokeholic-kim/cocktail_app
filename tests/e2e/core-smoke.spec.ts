@@ -7,6 +7,12 @@ const criticalPaths = [
     '/',
     '/cocktails',
     '/cocktails/detail?name=%EC%A7%84%ED%86%A0%EB%8B%89',
+    '/liquors',
+    '/liquors/detail?name=%EC%B2%AD%EB%AA%85%EC%A3%BC',
+    '/recipes',
+    '/recipes/detail?id=1',
+    '/recipes/edit',
+    '/my/recipes',
     '/ingredients',
     '/ingredients/detail?name=%EC%A7%84',
     '/myingredients',
@@ -37,4 +43,17 @@ test.describe('핵심 경로 접근성 스모크', () => {
             await page.screenshot({ path: `test-results/${path.replace(/[^A-Za-z]/g, '_')}-smoke.png` });
         });
     }
+});
+
+test('휴대폰 아래 메뉴는 다섯 칸이고 나머지는 꼬리말에 있음', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await mockApi(page);
+    await page.goto('/');
+
+    const bottomMenu = page.getByRole('navigation', { name: '아래 메뉴', exact: true });
+    await expect(bottomMenu.getByRole('link')).toHaveText(['홈', '우리 술', '칵테일', '레시피', '이야기']);
+    await expect(page.getByRole('navigation', { name: '꼬리말 메뉴' }).getByRole('link')).toHaveText([
+        '재료로 찾기',
+        '재료',
+    ]);
 });

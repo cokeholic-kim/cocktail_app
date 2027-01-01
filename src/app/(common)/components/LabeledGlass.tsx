@@ -1,13 +1,13 @@
 import { drawGlass } from "@/app/(common)/glassDrawing";
 import { amountLabel } from "@/app/(common)/drinkLabels";
-import type { Cocktail } from "@/app/(cocktails)/typeinterface";
+import type { Drink } from "@/app/(cocktails)/typeinterface";
 import { GlassShapes } from "./GlassDrawing";
 
 const LABEL_GAP = 11;
 const LABEL_BOTTOM = 146;
 
 /** 층마다 재료와 용량을 적은 큰 잔 그림 */
-export default function LabeledGlass({ cocktail, className = "" }: { cocktail: Cocktail; className?: string }) {
+export default function LabeledGlass({ cocktail, className = "" }: { cocktail: Drink; className?: string }) {
     const layers = [...drawGlass(cocktail.glass, cocktail.ingredients).layers].reverse();
 
     // 얇은 층의 글자가 겹치지 않게 아래로 밀고, 바닥을 넘으면 전체를 올림

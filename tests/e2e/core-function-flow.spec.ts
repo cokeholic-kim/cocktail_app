@@ -122,27 +122,6 @@ test.describe('핵심 기능 플로우', () => {
         }
     });
 
-    test('등록 단추는 로그인했을 때만 보이고, 등록 정보가 없어도 목록은 표시', async ({ page }) => {
-        await page.goto('/cocktails');
-        await expect(page.getByText('진토닉', { exact: true })).toBeVisible();
-        await expect(page.getByRole('button', { name: '내 칵테일 등록' })).toHaveCount(0);
-
-        await mockApi(page, { '/my': () => ({ status: 200, body: {} }) });
-        await page.reload();
-        await page.getByRole('button', { name: '내 칵테일 등록' }).click();
-        await expect(page.getByRole('dialog', { name: '내 칵테일 등록' })).toBeVisible();
-        await page.keyboard.press('Escape');
-        await expect(page.getByRole('dialog')).toHaveCount(0);
-
-        await mockApi(page, {
-            '/my': () => ({ status: 200, body: {} }),
-            '/cocktail/glass': () => ({ status: 500, body: null }),
-        });
-        await page.reload();
-        await expect(page.getByText('진토닉', { exact: true })).toBeVisible();
-        await expect(page.getByText(/등록에 필요한 정보를 불러오지 못했어요/)).toBeVisible();
-    });
-
     test('내 재료를 고르면 만들 수 있는 칵테일을 표시하고 기억', async ({ page }) => {
         await page.goto('/myingredients');
         await page.getByRole('button', { name: '진', exact: true }).click();

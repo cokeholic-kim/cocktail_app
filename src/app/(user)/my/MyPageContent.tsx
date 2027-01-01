@@ -10,6 +10,7 @@ import { useApiBody } from "@/app/(common)/useApiBody";
 import { usePantry } from "@/app/(common)/usePantry";
 import { useLoginContext } from "@/app/(context)/LoginContext";
 import AccountActions from "./AccountActions";
+import MyRecipeLinks from "./MyRecipeLinks";
 import NickNameForm from "./NickNameForm";
 
 function Favorites({ names }: { names: string[] }) {
@@ -41,7 +42,7 @@ function Favorites({ names }: { names: string[] }) {
 
 export default function MyPageContent() {
     const router = useRouter();
-    const { isChecking, member } = useLoginContext();
+    const { isChecking, member, isEditor, isAdmin } = useLoginContext();
     const { owned } = usePantry();
 
     if (!member) {
@@ -71,11 +72,24 @@ export default function MyPageContent() {
                         재료로 찾기
                     </Link>
                 </p>
+                {isEditor && (
+                    <p className="mt-2 flex gap-5">
+                        <Link href="/stories/mine" className={uiTokenStyles.button.text}>
+                            내가 쓴 글
+                        </Link>
+                        {isAdmin && (
+                            <Link href="/admin" className={uiTokenStyles.button.text}>
+                                관리자 화면
+                            </Link>
+                        )}
+                    </p>
+                )}
             </div>
             <section>
                 <h2 className={`${uiTokenStyles.heading.section} mb-4`}>찜한 칵테일 {member.favorites.length}개</h2>
                 <Favorites names={member.favorites} />
             </section>
+            <MyRecipeLinks hasNewReaction={member.hasNewReaction} />
             <section className="max-w-md">
                 <h2 className={`${uiTokenStyles.heading.section} mb-4`}>계정</h2>
                 <NickNameForm key={member.nickName} nickName={member.nickName} />

@@ -63,6 +63,29 @@ test('단추 두 번으로 기록하고, 메모를 더한 뒤 내 기록에서 �
     expect(state.mine).toBeNull();
 });
 
+test('기록을 지우는 동안에는 단추를 잠가 지운 기록이 다시 생기지 않음', async ({ page }) => {
+    const { state, handlers } = tastingApi();
+    await mockApi(page, handlers);
+    let release = () => {};
+    const held = new Promise<void>((resolve) => {
+        release = resolve;
+    });
+    await page.route('**/tasting/delete', async (route) => {
+        await held;
+        await route.fallback();
+    });
+    await page.goto(DETAIL);
+    await page.getByRole('button', { name: '괜찮아요' }).click();
+    await expect(page.getByText('저장했어요.')).toBeVisible();
+    await page.getByRole('button', { name: '기록 지우기' }).click();
+    await page.getByRole('button', { name: '지우기', exact: true }).click();
+    await expect(page.getByRole('button', { name: '아쉬워요' })).toBeDisabled();
+    release();
+    await expect(page.getByText('기록을 지웠어요.')).toBeVisible();
+    await expect(page.getByRole('button', { name: '아쉬워요' })).toBeEnabled();
+    expect(state.mine).toBeNull();
+});
+
 test('저장하지 못하면 저장된 기록으로 되돌리고 알림', async ({ page }) => {
     const { state, handlers } = tastingApi();
     await mockApi(page, handlers);

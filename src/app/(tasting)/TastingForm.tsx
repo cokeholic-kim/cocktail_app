@@ -43,6 +43,7 @@ export default function TastingForm({ target }: { target: TastingTarget }) {
     const [memo, setMemo] = useState("");
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
+    const [isRemoving, setIsRemoving] = useState(false);
     // 빠르게 여러 번 눌러도 누른 순서대로 저장되게 하나씩 보냄
     const queue = useRef<Promise<void>>(Promise.resolve());
     const lastSaved = useRef<Tasting | null>(null);
@@ -97,8 +98,10 @@ export default function TastingForm({ target }: { target: TastingTarget }) {
     };
 
     const remove = async () => {
+        setIsRemoving(true);
         await queue.current;
         const result = await postApi("/tasting/delete", { id: lastSaved.current?.id ?? 0 });
+        setIsRemoving(false);
         if (result.ok) {
             clearApiCache();
             lastSaved.current = null;
@@ -124,67 +127,70 @@ export default function TastingForm({ target }: { target: TastingTarget }) {
         <div className="rounded-md bg-white p-4 md:p-5">
             <h3 className="text-lg font-semibold">내 한 잔 기록</h3>
             <p className="text-[15px]">나에게만 보여요. 다섯 명 이상 모이면 메모를 뺀 내용을 닉네임 없이 수로만 보여 줘요.</p>
-            {isLoaded && (
-                <div role="group" aria-label="만들어 보니 어땠나요?" className="mt-3 flex flex-wrap gap-2">
-                    {RATINGS.map(({ value, label }) => (
-                        <ToggleButton key={value} label={label} isOn={draft?.rating === value} onClick={() => rate(value)} />
-                    ))}
-                </div>
-            )}
-            {draft && (
-                <>
-                    <div role="group" aria-labelledby={`${memoId}-taste`} className="mt-4">
-                        <p id={`${memoId}-taste`} className="mb-2 font-semibold">
-                            어떤 맛이었나요?
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                            {TASTES.map(({ value, label }) => (
-                                <ToggleButton
-                                    key={value}
-                                    label={label}
-                                    isOn={draft.tastes.includes(value)}
-                                    onClick={() => toggleTaste(value)}
-                                />
-                            ))}
-                        </div>
+            {/* 지우는 동안 누른 단추가 지운 기록을 다시 만들지 않게 잠금 */}
+            <fieldset disabled={isRemoving} className="min-w-0 disabled:opacity-50">
+                {isLoaded && (
+                    <div role="group" aria-label="만들어 보니 어땠나요?" className="mt-3 flex flex-wrap gap-2">
+                        {RATINGS.map(({ value, label }) => (
+                            <ToggleButton key={value} label={label} isOn={draft?.rating === value} onClick={() => rate(value)} />
+                        ))}
                     </div>
-                    <form
-                        className="mt-4"
-                        onSubmit={(event) => {
-                            event.preventDefault();
-                            save({ ...draft, memo: memo.trim() });
-                        }}
-                    >
-                        <TextBox
-                            id={memoId}
-                            label="나만 보는 메모"
-                            rows={2}
-                            maxLength={MEMO_MAX_LENGTH}
-                            placeholder="다음에 바꿔 볼 점을 적어 두세요."
-                            value={memo}
-                            onChange={setMemo}
-                        >
-                            <button
-                                type="submit"
-                                className={uiTokenStyles.button.secondary}
-                                disabled={memo.trim() === (saved?.memo ?? "")}
-                            >
-                                메모 저장
-                            </button>
-                        </TextBox>
-                    </form>
-                    {saved && (
-                        <div className="mt-1">
-                            <ConfirmButton
-                                label="기록 지우기"
-                                question="고른 맛과 메모가 지워지고 되돌릴 수 없어요."
-                                confirmLabel="지우기"
-                                onConfirm={remove}
-                            />
+                )}
+                {draft && (
+                    <>
+                        <div role="group" aria-labelledby={`${memoId}-taste`} className="mt-4">
+                            <p id={`${memoId}-taste`} className="mb-2 font-semibold">
+                                어떤 맛이었나요?
+                            </p>
+                            <div className="flex flex-wrap gap-2">
+                                {TASTES.map(({ value, label }) => (
+                                    <ToggleButton
+                                        key={value}
+                                        label={label}
+                                        isOn={draft.tastes.includes(value)}
+                                        onClick={() => toggleTaste(value)}
+                                    />
+                                ))}
+                            </div>
                         </div>
-                    )}
-                </>
-            )}
+                        <form
+                            className="mt-4"
+                            onSubmit={(event) => {
+                                event.preventDefault();
+                                save({ ...draft, memo: memo.trim() });
+                            }}
+                        >
+                            <TextBox
+                                id={memoId}
+                                label="나만 보는 메모"
+                                rows={2}
+                                maxLength={MEMO_MAX_LENGTH}
+                                placeholder="다음에 바꿔 볼 점을 적어 두세요."
+                                value={memo}
+                                onChange={setMemo}
+                            >
+                                <button
+                                    type="submit"
+                                    className={uiTokenStyles.button.secondary}
+                                    disabled={memo.trim() === (saved?.memo ?? "")}
+                                >
+                                    메모 저장
+                                </button>
+                            </TextBox>
+                        </form>
+                        {saved && (
+                            <div className="mt-1">
+                                <ConfirmButton
+                                    label="기록 지우기"
+                                    question="고른 맛과 메모가 지워지고 되돌릴 수 없어요."
+                                    confirmLabel="지우기"
+                                    onConfirm={remove}
+                                />
+                            </div>
+                        )}
+                    </>
+                )}
+            </fieldset>
             <p role="status" className="mt-2 text-[15px] empty:mt-0">
                 {message}
             </p>

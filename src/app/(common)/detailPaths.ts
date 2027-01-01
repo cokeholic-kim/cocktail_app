@@ -16,3 +16,6 @@ export const memberPath = (nickName: string) => `/members/detail?nickName=${enco
 /** 재료 하나를 전통주로 바꾼 레시피 화면 */
 export const swappedCocktailPath = (cocktailName: string, liquorName: string) =>
     `${cocktailDetailPath(cocktailName)}&swap=${encodeRouteSegment(liquorName)}`;
+
+/** 추천 게임의 결과를 공유하는 화면. 고른 답은 주소에 넣지 않음 */
+export const todayResultPath = (cocktailName: string) => `/today/detail?name=${encodeRouteSegment(cocktailName)}`;

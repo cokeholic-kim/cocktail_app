@@ -27,6 +27,25 @@ const config: Config = {
                     from: { opacity: "0", transform: "scale(0.5)" },
                     to: { opacity: "1", transform: "scale(1)" },
                 },
+                // 아래는 달토끼의 한 잔 화면에서 씀
+                rise: { from: { transform: "scaleY(0)" }, to: { transform: "none" } },
+                hop: { "40%": { transform: "translateY(-22px)" } },
+                pop: { from: { transform: "scale(0.3)" }, to: { transform: "none" } },
+                earTwitch: { "0%, 90%, 100%": { transform: "none" }, "94%": { transform: "rotate(-9deg)" } },
+                earFlap: { from: { transform: "rotate(-7deg)" }, to: { transform: "rotate(9deg)" } },
+                sparkle: {
+                    "0%": { transform: "scale(0)" },
+                    "40%": { transform: "scale(1.2)" },
+                    "100%": { transform: "scale(0) rotate(60deg)" },
+                },
+            },
+            animation: {
+                rise: "rise 0.7s ease-out",
+                hop: "hop 0.5s",
+                pop: "pop 0.55s cubic-bezier(0.2, 1.5, 0.4, 1)",
+                earTwitch: "earTwitch 5s infinite",
+                earFlap: "earFlap 0.24s infinite alternate",
+                sparkle: "sparkle 0.9s ease-out both",
             },
             // 제목 글꼴은 700만 받고 강조도 또렷해야 하므로 semibold를 700으로 맞춤
             fontWeight: { semibold: "700" },

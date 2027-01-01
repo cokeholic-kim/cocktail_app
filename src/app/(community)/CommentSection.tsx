@@ -15,6 +15,7 @@ import { timeLabel } from "@/app/(common)/timeLabel";
 import { clearApiCache } from "@/app/(common)/useApiBody";
 import { useLoginContext } from "@/app/(context)/LoginContext";
 import { communityErrorMessage } from "@/app/(recipes)/recipe";
+import TastingForm from "@/app/(tasting)/TastingForm";
 import CommentForm from "./CommentForm";
 import ReportButton from "./ReportButton";
 
@@ -39,9 +40,9 @@ interface Comment {
 const KINDS: Record<CommentKind, { label: string; inputLabel: string; placeholder: string; empty: string; maxLength: number }> = {
     MADE: {
         label: "만들어 봤어요",
-        inputLabel: "만들어 본 소감",
+        inputLabel: "모두에게 남기는 소감",
         placeholder: "맛은 어땠나요? 바꿔 본 재료가 있으면 알려 주세요.",
-        empty: "아직 만들어 본 사람이 없어요. 첫 소감을 남겨 보세요.",
+        empty: "아직 남긴 소감이 없어요. 첫 소감을 남겨 보세요.",
         maxLength: 200,
     },
     COMMENT: {
@@ -62,6 +63,7 @@ interface CommentSectionProps {
 
 /** 만들어 본 소감과 댓글. 두 가지를 모두 받는 글이면 단추로 하나씩 골라 봄. 소식함에서 오면(reaction) 그 반응이 있는 자리를 보여 줌 */
 export default function CommentSection({ target, kinds, isCentered = false }: CommentSectionProps) {
+    const { isLogin } = useLoginContext();
     const reaction = useSearchParams().get("reaction");
     const requested = kinds.find((value) => value === reaction);
     const [kind, setKind] = useState(requested ?? kinds[0]);
@@ -76,7 +78,7 @@ export default function CommentSection({ target, kinds, isCentered = false }: Co
     }, [requested]);
 
     return (
-        <section ref={sectionRef} aria-label="반응" className={`${uiTokenStyles.layout.gutter} pb-16`}>
+        <section ref={sectionRef} id="reaction" aria-label="반응" className={`scroll-mt-4 ${uiTokenStyles.layout.gutter} pb-16`}>
             <div className={isCentered ? "mx-auto max-w-[720px]" : "max-w-2xl"}>
                 <h2 className={`${uiTokenStyles.heading.section} mb-3`}>{kinds.length > 1 ? "반응" : KINDS[kind].label}</h2>
                 {kinds.length > 1 && (
@@ -87,6 +89,11 @@ export default function CommentSection({ target, kinds, isCentered = false }: Co
                             selected={kind}
                             onSelect={(value) => setKind(value as CommentKind)}
                         />
+                    </div>
+                )}
+                {kind === "MADE" && isLogin && target.target !== "STORY" && (
+                    <div className="mb-6">
+                        <TastingForm target={target} />
                     </div>
                 )}
                 <CommentList key={kind} target={target} kind={kind} query={`${query}&kind=${kind}`} />

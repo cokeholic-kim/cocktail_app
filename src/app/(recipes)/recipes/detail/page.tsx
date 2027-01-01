@@ -18,6 +18,7 @@ import { postApi } from "@/app/(common)/memberApi";
 import { timeLabel } from "@/app/(common)/timeLabel";
 import { clearApiCache, useApiBody } from "@/app/(common)/useApiBody";
 import { usePageTitle } from "@/app/(common)/usePageTitle";
+import TasteSummaryNote from "@/app/(tasting)/TasteSummaryNote";
 import CommentSection from "@/app/(community)/CommentSection";
 import ReportButton from "@/app/(community)/ReportButton";
 import { recipeDetailPath, recipeEditPath, remixRecipePath, type Recipe } from "../../recipe";
@@ -118,6 +119,7 @@ function RecipeDetail() {
                             </div>
                         ))}
                     </dl>
+                    {recipe.isPublic && !recipe.isHidden && <TasteSummaryNote target={{ target: "RECIPE", recipeId: recipe.id }} />}
                     {recipe.isMine && recipe.isPublic && (
                         <p className="mt-4 font-semibold">
                             좋아요 {recipe.likeCount}, 찜 {recipe.favoriteCount}, 만들어 본 사람 {recipe.madeCount}
@@ -136,7 +138,14 @@ function RecipeDetail() {
                             <ShareButton title={recipe.cocktailName} path={recipeDetailPath(recipe.id)} />
                         )}
                         {recipe.isMine && <OwnerActions recipe={recipe} />}
-                        {!recipe.isMine && !recipe.isHidden && <ReportButton target={{ recipeId: recipe.id }} />}
+                        {!recipe.isMine && !recipe.isHidden && (
+                            <>
+                                <a href="#reaction" className={uiTokenStyles.button.text}>
+                                    만들어 봤어요
+                                </a>
+                                <ReportButton target={{ recipeId: recipe.id }} />
+                            </>
+                        )}
                     </div>
                 </div>
                 {hasPhoto(recipe.imagePath) ? (

@@ -315,7 +315,7 @@ test.describe('모두의 레시피', () => {
         state.comments = [comment(30, { content: '<b>맛있어요</b>' })];
         await mockApi(page, handlers);
         await page.goto('/recipes/detail?id=1');
-        await page.getByLabel('만들어 본 소감').fill('유자를 더 넣었어요');
+        await page.getByLabel('모두에게 남기는 소감').fill('유자를 더 넣었어요');
         await page.getByRole('button', { name: '남기기' }).click();
         await expect(page.getByText('유자를 더 넣었어요')).toBeVisible();
         expect(state.saved[0]).toEqual({ target: 'RECIPE', recipeId: 1, kind: 'MADE', content: '유자를 더 넣었어요' });
@@ -349,10 +349,10 @@ test.describe('모두의 레시피', () => {
     test('짧은 시간에 많이 쓰면 이유를 알리고 쓴 글은 남김', async ({ page }) => {
         await mockApi(page, { ...communityApi().handlers, '/comment/save': () => ({ status: 429, code: 803, body: null }) });
         await page.goto('/recipes/detail?id=1');
-        await page.getByLabel('만들어 본 소감').fill('맛있어요');
+        await page.getByLabel('모두에게 남기는 소감').fill('맛있어요');
         await page.getByRole('button', { name: '남기기' }).click();
         await expect(page.getByText(/짧은 시간에 너무 많이/)).toBeVisible();
-        await expect(page.getByLabel('만들어 본 소감')).toHaveValue('맛있어요');
+        await expect(page.getByLabel('모두에게 남기는 소감')).toHaveValue('맛있어요');
     });
 
     test('공식 칵테일에도 소감을 남기고 바꿔 만든 레시피를 봄', async ({ page }) => {
@@ -362,7 +362,7 @@ test.describe('모두의 레시피', () => {
         await expect(page.getByRole('link', { name: '바꿔 만들기', exact: true })).toHaveAttribute('href', /recipes\/edit\?cocktail=/);
         await expect(page.getByRole('link', { name: /^유자 하이볼/ })).toBeVisible();
         await expect(page.getByRole('button', { name: '댓글', exact: true })).toHaveCount(0);
-        await page.getByLabel('만들어 본 소감').fill('시원해요');
+        await page.getByLabel('모두에게 남기는 소감').fill('시원해요');
         await page.getByRole('button', { name: '남기기' }).click();
         await expect(page.getByText('시원해요')).toBeVisible();
         expect(state.saved[0]).toMatchObject({ target: 'COCKTAIL', cocktailName: '진토닉', kind: 'MADE' });
@@ -376,7 +376,7 @@ test.describe('모두의 레시피', () => {
         await page.getByLabel('댓글 쓰기').fill('잘 읽었어요');
         await page.getByRole('button', { name: '남기기' }).click();
         await expect(page.getByText('잘 읽었어요')).toBeVisible();
-        await expect(page.getByLabel('만들어 본 소감')).toHaveCount(0);
+        await expect(page.getByLabel('모두에게 남기는 소감')).toHaveCount(0);
         expect(state.saved[0]).toMatchObject({ target: 'STORY', storyId: 7, kind: 'COMMENT' });
     });
 

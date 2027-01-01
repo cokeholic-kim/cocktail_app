@@ -22,6 +22,7 @@ import { usePageTitle } from "@/app/(common)/usePageTitle";
 import RelatedStories from "@/app/(stories)/RelatedStories";
 import { useLiquors } from "@/app/(common)/useLiquors";
 import CommentSection from "@/app/(community)/CommentSection";
+import TasteSummaryNote from "@/app/(tasting)/TasteSummaryNote";
 import { remixCocktailPath } from "@/app/(recipes)/recipe";
 import RemixedRecipes from "@/app/(recipes)/RemixedRecipes";
 import { findSimilar } from "./findSimilar";
@@ -151,6 +152,7 @@ function CocktailDetail() {
                             </div>
                         ))}
                     </dl>
+                    <TasteSummaryNote target={{ target: "COCKTAIL", cocktailName: original.cocktailName }} />
                     <div className="mt-5 flex flex-wrap items-center gap-3">
                         <FavoriteButton withLabel cocktailName={cocktail.cocktailName} />
                         <Link
@@ -167,6 +169,9 @@ function CocktailDetail() {
                                     : cocktailDetailPath(cocktail.cocktailName)
                             }
                         />
+                        <a href="#reaction" className={uiTokenStyles.button.text}>
+                            만들어 봤어요
+                        </a>
                     </div>
                 </div>
                 {hasPhoto(cocktail.imagePath) ? (

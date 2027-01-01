@@ -11,6 +11,7 @@ import { findLiquorCocktails } from "@/app/(common)/liquorSwap";
 import { useApiBody } from "@/app/(common)/useApiBody";
 import { useLiquors } from "@/app/(common)/useLiquors";
 import { useQueryState } from "@/app/(common)/useQueryState";
+import MonthlyLink from "@/app/(monthly)/MonthlyLink";
 import LiquorCard from "./LiquorCard";
 
 const toOptions = (values: string[]) => [
@@ -33,6 +34,7 @@ function LiquorList() {
         <div className={`${uiTokenStyles.layout.gutter} pb-16 pt-5 md:pt-10`}>
             <h1 className={uiTokenStyles.heading.page}>우리 술</h1>
             <p className="mb-5 mt-1 text-muted">술을 누르면 이야기와 그 술로 만드는 칵테일을 볼 수 있어요.</p>
+            <MonthlyLink className="mb-6 max-w-3xl" />
             <DataStateNotice state={resolveListState(liquors)} pageLabel="우리 술" />
             {all.length > 0 && (
                 <>

@@ -16,6 +16,8 @@ import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { storyDetailPath } from "@/app/(common)/detailPaths";
 import { applySwap, findLiquorCocktails, type Liquor } from "@/app/(common)/liquorSwap";
 import { usePantry } from "@/app/(common)/usePantry";
+import DrinkPicture from "@/app/(drinks)/DrinkPicture";
+import { MONTHLY_PATH, monthLabel, type Monthly } from "@/app/(monthly)/monthly";
 import { RabbitPicture } from "@/app/(today)/today/sceneArt";
 import type { StorySummary } from "@/app/(stories)/story";
 
@@ -76,12 +78,13 @@ function Glasses({ cocktails }: { cocktails: Cocktail[] }) {
 interface MainBannerProps {
     cocktails: Cocktail[];
     liquors: Liquor[];
+    monthly: Monthly | null;
     stories: StorySummary[];
     banners: HomeBanner[];
 }
 
 /** 홈 맨 위에서 옆으로 넘기는 배너 */
-export default function MainBanner({ cocktails, liquors, stories, banners }: MainBannerProps) {
+export default function MainBanner({ cocktails, liquors, monthly, stories, banners }: MainBannerProps) {
     const { owned } = usePantry();
     const { ready } = findCocktails(cocktails, owned, liquors);
     const readyCocktails = ready.map(({ cocktail, swap }) => (swap ? applySwap(cocktail, swap) : cocktail));
@@ -89,6 +92,7 @@ export default function MainBanner({ cocktails, liquors, stories, banners }: Mai
     const [current, setCurrent] = useState(0);
     const [isPlaying, setIsPlaying] = useState(false);
     const story = stories.at(0);
+    const pick = monthly?.current;
     const { accent, primary, secondary } = uiTokenStyles.button;
 
     const slides: { key: string; content: ReactNode }[] = [
@@ -118,6 +122,32 @@ export default function MainBanner({ cocktails, liquors, stories, banners }: Mai
                 />
             ),
         },
+        ...(monthly && pick
+            ? [
+                  {
+                      key: "monthly",
+                      content: (
+                          <Slide
+                              color="bg-seokganju text-white"
+                              title={
+                                  <>
+                                      {monthLabel(monthly.month)}의 우리 술,
+                                      <br />
+                                      {pick.drink.name}
+                                  </>
+                              }
+                              description="같은 술을 마셔 보고 서로의 노트를 나눠요."
+                              link={{ href: MONTHLY_PATH, label: "함께 마시기", style: accent }}
+                              picture={
+                                  <span className="shrink-0 rounded-md bg-okbit px-3 py-4 md:mr-60 md:px-12 md:py-5">
+                                      <DrinkPicture drink={pick.drink} className="h-[130px] w-[72px] text-ink md:h-[220px] md:w-[130px]" />
+                                  </span>
+                              }
+                          />
+                      ),
+                  },
+              ]
+            : []),
         {
             key: "today",
             content: (
@@ -136,24 +166,29 @@ export default function MainBanner({ cocktails, liquors, stories, banners }: Mai
                 />
             ),
         },
-        {
-            key: "liquor",
-            content: (
-                <Slide
-                    color="bg-seokganju text-white"
-                    title={
-                        <>
-                            안동소주, 문배주
-                            <br />
-                            우리 술로 한 잔
-                        </>
-                    }
-                    description="전국의 우리 술과 그 술로 만드는 칵테일을 모았어요."
-                    link={{ href: "/liquors", label: "우리 술 둘러보기", style: accent }}
-                    picture={<Glasses cocktails={findLiquorCocktails(cocktails, liquors)} />}
-                />
-            ),
-        },
+        // 이달의 우리 술이 있으면 우리 술 소개는 그 배너가 대신함
+        ...(pick
+            ? []
+            : [
+                  {
+                      key: "liquor",
+                      content: (
+                          <Slide
+                              color="bg-seokganju text-white"
+                              title={
+                                  <>
+                                      안동소주, 문배주
+                                      <br />
+                                      우리 술로 한 잔
+                                  </>
+                              }
+                              description="전국의 우리 술과 그 술로 만드는 칵테일을 모았어요."
+                              link={{ href: "/liquors", label: "우리 술 둘러보기", style: accent }}
+                              picture={<Glasses cocktails={findLiquorCocktails(cocktails, liquors)} />}
+                          />
+                      ),
+                  },
+              ]),
         {
             key: "recipes",
             content: (

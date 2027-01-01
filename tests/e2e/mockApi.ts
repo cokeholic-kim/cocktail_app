@@ -85,6 +85,7 @@ const defaultHandlers: Record<string, ApiHandler> = {
     '/tasting/getMine': () => ok({ tasting: null }),
     '/story/getAll': () => ok([]),
     '/story/getByDrink': () => ok([]),
+    '/monthly/get': () => ok({ month: '2027-01', current: null, next: null, past: [] }),
     '/note/getAll': () => ok({ notes: [], hasMore: false }),
     '/cocktail/glass': () => ok(['HIGHBALL', 'MARTINI']),
     '/cocktail/method': () => ok(['BUILD', 'SHAKE']),

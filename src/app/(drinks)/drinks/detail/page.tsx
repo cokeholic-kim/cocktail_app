@@ -17,6 +17,7 @@ import { usePageTitle } from "@/app/(common)/usePageTitle";
 import CommentSection from "@/app/(community)/CommentSection";
 import ReportButton from "@/app/(community)/ReportButton";
 import { useLoginContext } from "@/app/(context)/LoginContext";
+import MonthlyLink from "@/app/(monthly)/MonthlyLink";
 import { drinkDetailPath, drinkEditPath, drinkFacts, FLAVORS, type DrinkDetail } from "../../drink";
 import DrinkPicture from "../../DrinkPicture";
 import Stars from "../../Stars";
@@ -89,6 +90,7 @@ function DrinkView({ detail, reload }: { detail: DrinkDetail; reload: () => void
                             이 술의 이야기와 칵테일 보기
                         </Link>
                     )}
+                    <MonthlyLink onlyDrinkId={drink.id} className="mt-4 max-w-md" />
                     {flavors.length > 0 && <TopFlavors flavors={flavors} noteCount={drink.noteCount} />}
                     <div className="mt-5 flex flex-wrap items-center gap-3">
                         {!drink.isHidden && (

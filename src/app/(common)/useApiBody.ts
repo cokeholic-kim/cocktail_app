@@ -20,6 +20,9 @@ export function useApiBody<T>(path: string) {
     useEffect(() => {
         const saved = cache.get(path);
         if (saved && performance.now() - saved.savedAt < CACHE_MS) {
+            // 글을 남겨 기억한 응답을 모두 지워도, 지금 보여 주는 내용은 사라지지 않게 함
+            // eslint-disable-next-line react-hooks/set-state-in-effect
+            setLoaded({ path, result: saved.result as FetchResult<T> });
             return;
         }
 

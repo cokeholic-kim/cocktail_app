@@ -49,6 +49,7 @@ const liquors = [
         base: '찹쌀, 솔잎',
         story: '모악산에서 이어 온 술입니다.',
         imagePath: IMAGE,
+        drinkId: 1,
         substitutes: [{ ingredientName: '진', note: '솔잎 향이 닮았어요' }],
     },
     {
@@ -61,6 +62,7 @@ const liquors = [
         base: '찹쌀',
         story: '청명에 마시던 술입니다.',
         imagePath: IMAGE,
+        drinkId: null,
         substitutes: [],
     },
 ];
@@ -83,6 +85,7 @@ const defaultHandlers: Record<string, ApiHandler> = {
     '/tasting/getMine': () => ok({ tasting: null }),
     '/story/getAll': () => ok([]),
     '/story/getByDrink': () => ok([]),
+    '/note/getAll': () => ok({ notes: [], hasMore: false }),
     '/cocktail/glass': () => ok(['HIGHBALL', 'MARTINI']),
     '/cocktail/method': () => ok(['BUILD', 'SHAKE']),
     '/liquor/getAll': () => ok(liquors),

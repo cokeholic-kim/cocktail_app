@@ -17,6 +17,7 @@ const ERRORS: Record<string, string> = {
 // 로그인이 필요한 단추를 누르고 온 사람에게 보여 줄 말
 const REASONS: Record<string, string> = {
     favorite: "로그인하면 칵테일을 찜하고 나중에 모아 볼 수 있어요.",
+    note: "로그인하면 마셔 본 술에 노트를 남기고 다른 사람의 노트에 반응할 수 있어요.",
     recipe: "로그인하면 레시피를 올리고 다른 사람의 레시피에 반응을 남길 수 있어요.",
 };
 

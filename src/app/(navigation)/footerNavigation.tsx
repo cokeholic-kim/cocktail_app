@@ -5,8 +5,7 @@ import { usePathname } from "next/navigation";
 import type { IconType } from "react-icons";
 import { BiDrink } from "react-icons/bi";
 import { LuAmphora, LuCitrus } from "react-icons/lu";
-import { RiBookOpenLine } from "react-icons/ri";
-import { TbNotebook } from "react-icons/tb";
+import { TbBottle, TbNotebook } from "react-icons/tb";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { isCurrentMenu, MENU_ITEMS } from "./menuItems";
 
@@ -16,9 +15,9 @@ type MenuHref = (typeof MENU_ITEMS)[number]["href"];
 const BOTTOM_ICONS: Partial<Record<MenuHref, IconType>> = {
     "/liquors": LuAmphora,
     "/cocktails": BiDrink,
+    "/drinks": TbBottle,
     "/recipes": TbNotebook,
     "/myingredients": LuCitrus,
-    "/stories": RiBookOpenLine,
 };
 
 const SHORT_LABELS: Partial<Record<MenuHref, string>> = { "/recipes": "레시피", "/myingredients": "재료 찾기" };

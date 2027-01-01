@@ -18,10 +18,12 @@ export const REPORT_REASONS: Record<string, string> = {
     ETC: "그 밖의 문제",
 };
 
+type ReportTarget = { recipeId: number } | { commentId: number } | { drinkId: number } | { noteId: number };
+
 type Step = { name: "closed" | "open" | "sent" } | { name: "failed"; message: string };
 
-/** 레시피나 댓글을 신고. 이유만 고르고 글은 받지 않음 */
-export default function ReportButton({ target }: { target: { recipeId: number } | { commentId: number } }) {
+/** 올라온 글 하나를 신고. 이유만 고르고 글은 받지 않음 */
+export default function ReportButton({ target }: { target: ReportTarget }) {
     const router = useRouter();
     const { isLogin } = useLoginContext();
     const [step, setStep] = useState<Step>({ name: "closed" });

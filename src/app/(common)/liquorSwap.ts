@@ -10,6 +10,8 @@ export interface Liquor {
     base: string;
     story: string;
     imagePath: string;
+    /** 테이스팅 노트를 모은 화면의 번호. 아직 없으면 null */
+    drinkId: number | null;
     /** 이 술로 대신할 수 있는 술과 어울리는 이유 */
     substitutes: { ingredientName: string; note: string }[];
 }

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import { hasPhoto } from "@/app/(common)/components/CocktailPicture";
 import LabeledGlass from "@/app/(common)/components/LabeledGlass";
+import PhotoField, { type PhotoValue } from "@/app/(common)/components/PhotoField";
 import TextField from "@/app/(common)/components/TextField";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { GLASS_LABELS, METHOD_LABELS, proofLabel } from "@/app/(common)/drinkLabels";
@@ -14,7 +15,6 @@ import { useLiquors } from "@/app/(common)/useLiquors";
 import { communityErrorMessage, recipeDetailPath, type Recipe } from "../../recipe";
 import { findFormError, toIngredients, toRecipeBody, type RecipeFormValues } from "../../recipeForm";
 import IngredientFields from "./IngredientFields";
-import RecipePhoto, { type PhotoValue } from "./RecipePhoto";
 
 interface RecipeFormProps {
     title: string;
@@ -173,7 +173,8 @@ export default function RecipeForm({ title, start, saved, baseName, base }: Reci
                             className={`${uiTokenStyles.search.input} block py-3`}
                         />
                     </div>
-                    <RecipePhoto
+                    <PhotoField
+                        title="사진 (없으면 잔 그림이 보여요)"
                         value={photo}
                         onChange={(next) => {
                             setPhoto(next);

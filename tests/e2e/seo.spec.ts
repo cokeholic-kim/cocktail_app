@@ -10,6 +10,7 @@ for (const [path, title] of [
     ['/ingredients', '칵테일 재료 | 술래'],
     ['/myingredients', '집에 있는 재료로 칵테일 찾기 | 술래'],
     ['/recipes', '모두의 레시피 | 술래'],
+    ['/drinks', '술 노트, 마셔 본 술의 테이스팅 노트 | 술래'],
     ['/stories', '우리 술 이야기 | 술래'],
     ['/privacy', '개인정보 안내 | 술래'],
 ]) {
@@ -24,14 +25,14 @@ for (const [path, title] of [
 }
 
 test('목록 화면의 설명은 서로 다름', async ({ request }) => {
-    const paths = ['/', '/today', '/cocktails', '/liquors', '/ingredients', '/myingredients', '/recipes', '/stories', '/privacy'];
+    const paths = ['/', '/today', '/cocktails', '/liquors', '/ingredients', '/myingredients', '/recipes', '/drinks', '/stories', '/privacy'];
     const pages = await Promise.all(paths.map(async (path) => (await request.get(path)).text()));
     const descriptions = pages.map((html) => html.match(/<meta name="description" content="([^"]+)"/)?.[1]);
     expect(new Set(descriptions).size).toBe(paths.length);
 });
 
 test('상세 화면의 설명과 대표 주소는 서버가 넣으므로 화면 파일에는 없음', async ({ request }) => {
-    for (const path of ['cocktails', 'liquors', 'ingredients', 'recipes', 'stories', 'today']) {
+    for (const path of ['cocktails', 'liquors', 'ingredients', 'recipes', 'stories', 'today', 'drinks']) {
         const html = await (await request.get(`/${path}/detail`)).text();
         expect(html, path).not.toMatch(/<meta name="description"|<link rel="canonical"|<meta property="og:|<meta name="twitter:/);
         expect(html, path).toMatch(/<title>[^<]+ \| 술래<\/title>/);
@@ -39,7 +40,7 @@ test('상세 화면의 설명과 대표 주소는 서버가 넣으므로 화면 
 });
 
 test('로그인, 글쓰기, 회원 화면은 검색에 나오지 않음', async ({ request }) => {
-    for (const path of ['/login', '/recipes/edit', '/members/detail', '/stories/edit']) {
+    for (const path of ['/login', '/recipes/edit', '/members/detail', '/stories/edit', '/drinks/edit']) {
         expect(await (await request.get(path)).text(), path).toContain('<meta name="robots" content="noindex"/>');
     }
     expect(await (await request.get('/recipes/edit')).text()).toContain('<title>레시피 올리기 | 술래</title>');

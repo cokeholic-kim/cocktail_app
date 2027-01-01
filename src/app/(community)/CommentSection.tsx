@@ -24,7 +24,9 @@ type CommentKind = "MADE" | "COMMENT";
 export type CommentTarget =
     | { target: "RECIPE"; recipeId: number }
     | { target: "COCKTAIL"; cocktailName: string }
-    | { target: "STORY"; storyId: number };
+    | { target: "STORY"; storyId: number }
+    | { target: "DRINK"; drinkId: number }
+    | { target: "NOTE"; noteId: number };
 
 interface Comment {
     id: number;
@@ -57,19 +59,20 @@ const KINDS: Record<CommentKind, { label: string; inputLabel: string; placeholde
 interface CommentSectionProps {
     target: CommentTarget;
     kinds: CommentKind[];
+    /** 정해 두지 않으면 받는 글의 종류를 제목으로 씀 */
+    title?: string;
+    description?: string;
     /** 읽는 글처럼 가운데로 모은 화면에 맞출 때 */
     isCentered?: boolean;
 }
 
 /** 만들어 본 소감과 댓글. 두 가지를 모두 받는 글이면 단추로 하나씩 골라 봄. 소식함에서 오면(reaction) 그 반응이 있는 자리를 보여 줌 */
-export default function CommentSection({ target, kinds, isCentered = false }: CommentSectionProps) {
+export default function CommentSection({ target, kinds, title, description, isCentered = false }: CommentSectionProps) {
     const { isLogin } = useLoginContext();
     const reaction = useSearchParams().get("reaction");
     const requested = kinds.find((value) => value === reaction);
     const [kind, setKind] = useState(requested ?? kinds[0]);
     const sectionRef = useRef<HTMLElement>(null);
-    const { target: type, ...key } = target;
-    const query = new URLSearchParams({ target: type, ...Object.fromEntries(Object.entries(key).map(([name, value]) => [name, String(value)])) });
 
     useEffect(() => {
         if (requested) {
@@ -80,7 +83,8 @@ export default function CommentSection({ target, kinds, isCentered = false }: Co
     return (
         <section ref={sectionRef} id="reaction" aria-label="반응" className={`scroll-mt-4 bg-okbit ${uiTokenStyles.layout.gutter} py-10 md:py-14`}>
             <div className={isCentered ? "mx-auto max-w-[720px]" : "max-w-2xl"}>
-                <h2 className={`${uiTokenStyles.heading.section} mb-3`}>{kinds.length > 1 ? "반응" : KINDS[kind].label}</h2>
+                <h2 className={`${uiTokenStyles.heading.section} mb-3`}>{title ?? (kinds.length > 1 ? "반응" : KINDS[kind].label)}</h2>
+                {description && <p className="mb-4">{description}</p>}
                 {kinds.length > 1 && (
                     <div className="mb-5">
                         <FilterGroup
@@ -91,18 +95,27 @@ export default function CommentSection({ target, kinds, isCentered = false }: Co
                         />
                     </div>
                 )}
-                {kind === "MADE" && isLogin && target.target !== "STORY" && (
+                {kind === "MADE" && isLogin && (target.target === "RECIPE" || target.target === "COCKTAIL") && (
                     <div className="mb-4">
                         <TastingForm target={target} />
                     </div>
                 )}
-                <CommentList key={kind} target={target} kind={kind} query={`${query}&kind=${kind}`} />
+                <CommentList key={kind} target={target} kind={kind} />
             </div>
         </section>
     );
 }
 
-function CommentList({ target, kind, query }: { target: CommentTarget; kind: CommentKind; query: string }) {
+interface CommentListProps {
+    target: CommentTarget;
+    kind: CommentKind;
+    /** 내가 쓰거나 지워서 늘거나 준 수 */
+    onCountChange?: (change: number) => void;
+}
+
+/** 쓰는 칸과 이미 달린 글 */
+export function CommentList({ target, kind, onCountChange }: CommentListProps) {
+    const query = new URLSearchParams([...Object.entries(target).map(([name, value]) => [name, String(value)]), ["kind", kind]]).toString();
     const { isLogin, member } = useLoginContext();
     const [comments, setComments] = useState<Comment[] | null>(null);
     const [hasMore, setHasMore] = useState(false);
@@ -138,6 +151,7 @@ function CommentList({ target, kind, query }: { target: CommentTarget; kind: Com
             return communityErrorMessage(result.code);
         }
         clearApiCache();
+        onCountChange?.(1);
         const written: Comment = {
             id: result.body.id,
             nickName: member?.nickName ?? "",
@@ -159,6 +173,8 @@ function CommentList({ target, kind, query }: { target: CommentTarget; kind: Com
         const result = await postApi("/comment/delete", { id });
         if (result.ok) {
             clearApiCache();
+            // 댓글을 지우면 달린 답글도 함께 지워짐
+            onCountChange?.(-1 - (comments?.find((item) => item.id === id)?.replies.length ?? 0));
             setComments((now) =>
                 (now ?? [])
                     .filter((item) => item.id !== id)

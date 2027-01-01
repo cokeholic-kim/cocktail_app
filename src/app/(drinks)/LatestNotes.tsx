@@ -11,10 +11,10 @@ import Stars from "./Stars";
 const NOTE_COUNT = 3;
 
 /** 홈에 보이는 새 테이스팅 노트 */
-export default function LatestNotes() {
+export default function LatestNotes({ when }: { when: "filled" | "empty" }) {
     const result = useApiBody<NotePage>("/note/getAll");
 
-    if (!result?.ok) {
+    if (!result?.ok || (result.data.notes.length > 0) !== (when === "filled")) {
         return null;
     }
     const notes = result.data.notes.slice(0, NOTE_COUNT);

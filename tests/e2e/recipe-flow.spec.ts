@@ -130,7 +130,8 @@ test.describe('모두의 레시피', () => {
         const { state, handlers } = communityApi({ isLogin: false, recipes });
         await mockApi(page, handlers);
         await page.goto('/');
-        await page.getByRole('navigation', { name: '주 메뉴' }).getByRole('link', { name: '모두의 레시피' }).click();
+        await page.getByRole('navigation', { name: '주 메뉴' }).getByRole('link', { name: '칵테일' }).click();
+        await page.getByRole('navigation', { name: '칵테일 안의 화면' }).getByRole('link', { name: '모두의 레시피' }).click();
         const cards = page.getByRole('link', { name: /^레시피 \d+번/ });
         await expect(async () => {
             await page.mouse.wheel(0, 3000);

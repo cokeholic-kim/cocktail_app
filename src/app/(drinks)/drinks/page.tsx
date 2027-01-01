@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { Suspense } from "react";
+import MemberPageLink from "@/app/(common)/components/MemberPageLink";
 import SearchBox from "@/app/common/components/searchBox";
 import { NoticePanel } from "@/app/(common)/components/dataStateNotice";
 import FilterGroup from "@/app/(common)/components/FilterGroup";
@@ -15,7 +15,7 @@ import NoteList from "../NoteList";
 import DrinkChunk from "./DrinkChunk";
 
 const TITLE = "술 노트";
-const DESCRIPTION = "마셔 본 술에 별점과 느낌을 남기고, 다른 사람은 어떻게 마셨는지 이야기를 나눠 보세요.";
+const DESCRIPTION = "마셔 본 술에 별점과 느낌을 남기고 이야기를 나눠요.";
 
 const VIEW_OPTIONS = [
     { value: "", label: "술" },
@@ -54,10 +54,14 @@ function DrinkList() {
                 value={keyword}
                 setSearchValue={(value) => update({ q: value, show: "" })}
             />
-            <div className="mb-6 mt-4 flex flex-col gap-2">
+            <div className="mb-5 mt-3 flex flex-col gap-2">
                 <FilterGroup label="종류" options={KIND_OPTIONS} selected={kind} onSelect={(value) => update({ kind: value, show: "" })} />
-                <FilterGroup label="순서" options={SORT_OPTIONS} selected={sort} onSelect={(value) => update({ sort: value, show: "" })} />
+                {/* 찾는 중에는 결과가 바로 보이게 줄임 */}
+                {!keyword && (
+                    <FilterGroup label="순서" options={SORT_OPTIONS} selected={sort} onSelect={(value) => update({ sort: value, show: "" })} />
+                )}
             </div>
+            {!keyword && <MonthlyLink className="mb-5 max-w-3xl" />}
             <div className={uiTokenStyles.layout.grid}>
                 {Array.from({ length: pageCount }, (_, index) => (
                     <DrinkChunk
@@ -83,16 +87,13 @@ function DrinkNotes() {
 
     return (
         <div className={`${uiTokenStyles.layout.gutter} pb-16 pt-5 md:pt-10`}>
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h1 className={uiTokenStyles.heading.page}>{TITLE}</h1>
-                    <p className="mt-1 text-muted">{DESCRIPTION}</p>
-                </div>
-                <Link href={newDrinkPath()} className={uiTokenStyles.button.primary}>
+            <div className="flex items-center justify-between gap-3">
+                <h1 className={uiTokenStyles.heading.page}>{TITLE}</h1>
+                <MemberPageLink href={newDrinkPath()} reason="drink" className={`${uiTokenStyles.button.primary} shrink-0`}>
                     술 올리기
-                </Link>
+                </MemberPageLink>
             </div>
-            <MonthlyLink className="mb-5 max-w-3xl" />
+            <p className="mb-4 mt-1 text-muted">{DESCRIPTION}</p>
             <div className="mb-4">
                 <FilterGroup label="보기" options={VIEW_OPTIONS} selected={view} onSelect={(value) => update({ view: value })} />
             </div>

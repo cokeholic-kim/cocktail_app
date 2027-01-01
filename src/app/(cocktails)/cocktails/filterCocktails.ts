@@ -1,3 +1,4 @@
+import { searchByText } from "@/app/(common)/searchText";
 import type { Cocktail } from "../typeinterface";
 
 export const PROOF_OPTIONS = [
@@ -21,12 +22,14 @@ function proofRange(proof: number): string {
 }
 
 export function filterCocktails(cocktails: Cocktail[], filters: CocktailFilters): Cocktail[] {
-    const keyword = filters.search.trim().toLowerCase();
+    const found = searchByText(cocktails, filters.search, ({ cocktailName, ingredients }) => [
+        cocktailName,
+        ...ingredients.map(({ ingredientName }) => ingredientName),
+    ]);
 
-    return cocktails.filter(({ cocktailName, proof, method, ingredients }) => {
+    return found.filter(({ proof, method, ingredients }) => {
         const names = ingredients.map(({ ingredientName }) => ingredientName);
         return (
-            [cocktailName, ...names].some((name) => name.toLowerCase().includes(keyword)) &&
             (!filters.proof || proofRange(proof) === filters.proof) &&
             (!filters.method || method === filters.method) &&
             (!filters.ingredient || names.includes(filters.ingredient))

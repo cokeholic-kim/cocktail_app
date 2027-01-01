@@ -18,6 +18,16 @@ import { usePantry } from "@/app/(common)/usePantry";
 import { useLoginContext } from "@/app/(context)/LoginContext";
 import FinderResult from "./FinderResult";
 
+const COMMON_NAMES = ["레몬", "라임", "설탕", "꿀", "탄산수", "토닉워터", "콜라", "사이다", "오렌지 주스", "커피"];
+
+/** 휴대폰에서 결과로 넘어가는 단추의 글 */
+function resultLabel(readyCount: number, missingOneCount: number): string {
+    if (readyCount > 0) {
+        return `만들 수 있는 ${readyCount}잔 보기`;
+    }
+    return missingOneCount > 0 ? "하나만 더 있으면 되는 칵테일 보기" : "결과 보기";
+}
+
 function Finder() {
     const ingredients = useApiBody<Ingredient[]>("/ingredient/getAll");
     const cocktails = useApiBody<Cocktail[]>("/cocktail/getAll");
@@ -84,6 +94,7 @@ function Finder() {
                         search={search}
                         category={category}
                         onCategoryChange={setCategory}
+                        commonNames={COMMON_NAMES}
                         listClassName="flex flex-wrap gap-2 md:gap-2.5"
                         renderItem={({ ingredientName }) => (
                             <IngredientChip
@@ -96,7 +107,7 @@ function Finder() {
                 </div>
                 <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] z-10 -mx-4 mt-8 border-t border-line bg-white px-4 py-2.5 sm:-mx-6 sm:px-6 md:hidden">
                     <Link href="/myingredients?view=result" className={`${uiTokenStyles.button.primary} w-full`}>
-                        {result.ready.length > 0 ? `만들 수 있는 ${result.ready.length}잔 보기` : "결과 보기"}
+                        {resultLabel(result.ready.length, result.missingOne.length)}
                     </Link>
                 </div>
             </div>

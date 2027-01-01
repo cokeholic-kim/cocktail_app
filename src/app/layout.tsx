@@ -4,6 +4,7 @@ import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
 import { SITE_URL } from "./(common)/common";
 import { TopNavigation } from "./(navigation)/topNavigation";
+import { SectionTabs } from "./(navigation)/SectionTabs";
 import { FooterNavigation } from "./(navigation)/footerNavigation";
 import { LoginContextProvider } from "./(context)/LoginContext";
 
@@ -39,6 +40,7 @@ export default function RootLayout({
             <body className="flex min-h-screen flex-col overflow-x-hidden font-body font-medium leading-relaxed">
                 <LoginContextProvider>
                     <TopNavigation />
+                    <SectionTabs />
                     <main className="flex w-full flex-1 flex-col">{children}</main>
                     <FooterNavigation />
                 </LoginContextProvider>

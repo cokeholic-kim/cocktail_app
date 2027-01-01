@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { Suspense } from "react";
+import MemberPageLink from "@/app/(common)/components/MemberPageLink";
 import FilterGroup from "@/app/(common)/components/FilterGroup";
 import ListFallback from "@/app/(common)/components/ListFallback";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
@@ -35,9 +35,9 @@ function RecipeList() {
                     <h1 className={uiTokenStyles.heading.page}>모두의 레시피</h1>
                     <p className="mt-1 text-muted">회원들이 직접 만든 칵테일이에요. 마음껏 바꿔 만들어 보세요.</p>
                 </div>
-                <Link href="/recipes/edit" className={uiTokenStyles.button.primary}>
+                <MemberPageLink href="/recipes/edit" reason="recipe" className={uiTokenStyles.button.primary}>
                     레시피 올리기
-                </Link>
+                </MemberPageLink>
             </div>
             <div className="mb-6 flex flex-col gap-x-8 gap-y-2 md:flex-row md:flex-wrap">
                 <FilterGroup

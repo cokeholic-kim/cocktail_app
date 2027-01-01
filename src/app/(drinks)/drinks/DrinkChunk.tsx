@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import MemberPageLink from "@/app/(common)/components/MemberPageLink";
 import { DataStateNotice, NoticePanel } from "@/app/(common)/components/dataStateNotice";
 import LoadOnScroll from "@/app/(common)/components/LoadOnScroll";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
@@ -35,9 +35,9 @@ export default function DrinkChunk({ page, filter, keyword, onMore }: DrinkChunk
                     title={keyword ? `‘${keyword}’ 술은 아직 없어요` : "이 종류의 술은 아직 없어요"}
                     description="마셔 본 술이라면 직접 올리고 첫 노트를 남겨 주세요."
                 >
-                    <Link href={newDrinkPath(keyword)} className={uiTokenStyles.button.primary}>
+                    <MemberPageLink href={newDrinkPath(keyword)} reason="drink" className={uiTokenStyles.button.primary}>
                         이 술 올리기
-                    </Link>
+                    </MemberPageLink>
                 </NoticePanel>
             </div>
         );

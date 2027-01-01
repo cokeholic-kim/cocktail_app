@@ -4,23 +4,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { IconType } from "react-icons";
 import { BiDrink } from "react-icons/bi";
-import { LuAmphora, LuCitrus } from "react-icons/lu";
-import { TbBottle, TbNotebook } from "react-icons/tb";
+import { LuAmphora, LuCitrus, LuHouse, LuRabbit } from "react-icons/lu";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { isCurrentMenu, MENU_ITEMS } from "./menuItems";
 
-type MenuHref = (typeof MENU_ITEMS)[number]["href"];
-
-// 좁은 화면에 다섯 칸까지만 들어감. 여기 없는 메뉴는 꼬리말에 두고, 홈은 위의 로고로도 감
-const BOTTOM_ICONS: Partial<Record<MenuHref, IconType>> = {
-    "/liquors": LuAmphora,
-    "/cocktails": BiDrink,
-    "/drinks": TbBottle,
-    "/recipes": TbNotebook,
+// 좁은 화면에 다섯 칸까지만 들어감
+const BOTTOM_ICONS: Record<string, IconType> = {
+    "/": LuHouse,
     "/myingredients": LuCitrus,
+    "/cocktails": BiDrink,
+    "/liquors": LuAmphora,
+    "/today": LuRabbit,
 };
-
-const SHORT_LABELS: Partial<Record<MenuHref, string>> = { "/recipes": "레시피", "/myingredients": "재료 찾기" };
 
 /** 꼬리말과 휴대폰용 아래 메뉴. 넓은 화면의 메뉴는 TopNavigation에 있음 */
 export function FooterNavigation() {
@@ -30,7 +25,7 @@ export function FooterNavigation() {
         <>
             <footer className={`${uiTokenStyles.layout.gutter} bg-noerok py-7 text-sm text-noerok-pale`}>
                 <nav aria-label="꼬리말 메뉴" className="mb-3 flex gap-6 text-base md:hidden">
-                    {MENU_ITEMS.filter(({ href }) => !BOTTOM_ICONS[href]).map(({ href, label }) => (
+                    {MENU_ITEMS.filter(({ isInFooter }) => isInFooter).map(({ href, label }) => (
                         <Link
                             key={href}
                             href={href}
@@ -56,12 +51,10 @@ export function FooterNavigation() {
                 aria-label="아래 메뉴"
                 className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
             >
-                {MENU_ITEMS.map(({ href, label }) => {
+                {MENU_ITEMS.filter(({ isInFooter }) => !isInFooter).map((item) => {
+                    const { href, label, shortLabel } = item;
                     const Icon = BOTTOM_ICONS[href];
-                    if (!Icon) {
-                        return null;
-                    }
-                    const isCurrent = isCurrentMenu(href, path);
+                    const isCurrent = isCurrentMenu(item, path);
                     return (
                         <Link
                             key={href}
@@ -69,8 +62,8 @@ export function FooterNavigation() {
                             aria-current={isCurrent ? "page" : undefined}
                             className={`flex h-16 flex-1 flex-col items-center justify-center gap-0.5 border-t-[3px] text-sm leading-tight text-ink ${isCurrent ? "border-seokganju font-semibold" : "border-transparent"}`}
                         >
-                            <Icon aria-hidden="true" className="h-[22px] w-[22px]" />
-                            {SHORT_LABELS[href] ?? label}
+                            {Icon && <Icon aria-hidden="true" className="h-[22px] w-[22px]" />}
+                            {shortLabel ?? label}
                         </Link>
                     );
                 })}

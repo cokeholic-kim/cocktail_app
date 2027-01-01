@@ -72,11 +72,11 @@ test('술 화면과 목록에서 이달의 우리 술로 이어지고, 정한 �
     await mockApi(page, handlers);
     for (const path of ['/drinks', '/liquors', '/drinks/detail?id=1']) {
         await page.goto(path);
-        await expect(page.getByRole('link', { name: /이달의 우리 술/ })).toHaveAttribute('href', '/monthly');
+        await expect(page.getByRole('main').getByRole('link', { name: /이달의 우리 술/ })).toHaveAttribute('href', '/monthly');
     }
     await page.goto('/drinks/detail?id=3');
     await expect(page.getByRole('heading', { level: 1, name: '한산소곡주' })).toBeVisible();
-    await expect(page.getByRole('link', { name: /이달의 우리 술/ })).toHaveCount(0);
+    await expect(page.getByRole('main').getByRole('link', { name: /이달의 우리 술/ })).toHaveCount(0);
 
     await mockApi(page);
     await page.goto('/monthly');

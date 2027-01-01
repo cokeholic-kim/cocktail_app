@@ -14,6 +14,7 @@ import { MONTHLY_API, type Monthly } from "@/app/(monthly)/monthly";
 import LiquorSection from "./LiquorSection";
 import MainBanner, { type HomeBanner } from "./MainBanner";
 import PopularRecipes from "./PopularRecipes";
+import QuickStart from "./QuickStart";
 
 const CARD_COUNT = 8;
 const STORY_COUNT = 3;
@@ -30,9 +31,10 @@ export default function Home() {
     return (
         <>
             <MainBanner cocktails={list} liquors={liquors} monthly={monthly} stories={stories} banners={banners?.data ?? []} />
+            <QuickStart />
             <LiquorSection cocktails={list} liquors={liquors} />
-            <LatestNotes />
-            <PopularRecipes />
+            <LatestNotes when="filled" />
+            <PopularRecipes when="filled" />
             <section className={`${uiTokenStyles.layout.gutter} pb-14 pt-8 md:pt-14`}>
                 <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
                     <h2 className={uiTokenStyles.heading.section}>칵테일 둘러보기</h2>
@@ -58,6 +60,11 @@ export default function Home() {
                     </Link>
                 }
             />
+            {/* 아직 글이 없는 자리는 볼거리 아래에서 첫 글을 기다림 */}
+            <div className="pb-14 empty:hidden">
+                <LatestNotes when="empty" />
+                <PopularRecipes when="empty" />
+            </div>
         </>
     );
 }

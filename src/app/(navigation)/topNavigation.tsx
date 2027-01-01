@@ -24,8 +24,9 @@ export function TopNavigation() {
                 <Image src="/assets/logo.png" alt="" width={214} height={86} priority className="h-9 w-auto md:h-[46px]" />
             </Link>
             <nav aria-label="주 메뉴" className="hidden flex-1 gap-1 md:flex">
-                {MENU_ITEMS.map(({ href, label }) => {
-                    const isCurrent = isCurrentMenu(href, path);
+                {MENU_ITEMS.map((item) => {
+                    const { href, label } = item;
+                    const isCurrent = isCurrentMenu(item, path);
                     return (
                         <Link
                             key={href}

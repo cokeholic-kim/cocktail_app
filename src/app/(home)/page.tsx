@@ -10,6 +10,7 @@ import StoryList from "@/app/(stories)/StoryList";
 import { useLiquors } from "@/app/(common)/useLiquors";
 import CocktailCard from "./cocktailCard";
 import LatestNotes from "@/app/(drinks)/LatestNotes";
+import { MONTHLY_API, type Monthly } from "@/app/(monthly)/monthly";
 import LiquorSection from "./LiquorSection";
 import MainBanner, { type HomeBanner } from "./MainBanner";
 import PopularRecipes from "./PopularRecipes";
@@ -23,11 +24,12 @@ export default function Home() {
     const stories = useApiBody<StorySummary[]>("/story/getAll")?.data ?? [];
     // 전통주 정보를 받지 못해도 홈의 나머지는 그대로 보여 줌
     const liquors = useLiquors()?.data ?? [];
+    const monthly = useApiBody<Monthly>(MONTHLY_API)?.data ?? null;
     const list = cocktails?.data ?? [];
 
     return (
         <>
-            <MainBanner cocktails={list} liquors={liquors} stories={stories} banners={banners?.data ?? []} />
+            <MainBanner cocktails={list} liquors={liquors} monthly={monthly} stories={stories} banners={banners?.data ?? []} />
             <LiquorSection cocktails={list} liquors={liquors} />
             <LatestNotes />
             <PopularRecipes />

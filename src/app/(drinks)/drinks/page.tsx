@@ -9,6 +9,7 @@ import ListFallback from "@/app/(common)/components/ListFallback";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { useDebounced } from "@/app/(common)/useDebounced";
 import { useQueryState } from "@/app/(common)/useQueryState";
+import MonthlyLink from "@/app/(monthly)/MonthlyLink";
 import { DRINK_KINDS, newDrinkPath } from "../drink";
 import NoteList from "../NoteList";
 import DrinkChunk from "./DrinkChunk";
@@ -91,6 +92,7 @@ function DrinkNotes() {
                     술 올리기
                 </Link>
             </div>
+            <MonthlyLink className="mb-5 max-w-3xl" />
             <div className="mb-4">
                 <FilterGroup label="보기" options={VIEW_OPTIONS} selected={view} onSelect={(value) => update({ view: value })} />
             </div>

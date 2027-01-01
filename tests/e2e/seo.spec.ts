@@ -4,6 +4,7 @@ const SITE = 'https://christmas.dothome.co.kr';
 
 for (const [path, title] of [
     ['/', '술래, 가진 재료로 찾는 칵테일'],
+    ['/today', '달토끼의 한 잔, 오늘의 칵테일 추천 | 술래'],
     ['/cocktails', '칵테일 레시피 모음 | 술래'],
     ['/liquors', '우리 술, 전통주 이야기와 칵테일 | 술래'],
     ['/ingredients', '칵테일 재료 | 술래'],
@@ -23,14 +24,14 @@ for (const [path, title] of [
 }
 
 test('목록 화면의 설명은 서로 다름', async ({ request }) => {
-    const paths = ['/', '/cocktails', '/liquors', '/ingredients', '/myingredients', '/recipes', '/stories', '/privacy'];
+    const paths = ['/', '/today', '/cocktails', '/liquors', '/ingredients', '/myingredients', '/recipes', '/stories', '/privacy'];
     const pages = await Promise.all(paths.map(async (path) => (await request.get(path)).text()));
     const descriptions = pages.map((html) => html.match(/<meta name="description" content="([^"]+)"/)?.[1]);
     expect(new Set(descriptions).size).toBe(paths.length);
 });
 
 test('상세 화면의 설명과 대표 주소는 서버가 넣으므로 화면 파일에는 없음', async ({ request }) => {
-    for (const path of ['cocktails', 'liquors', 'ingredients', 'recipes', 'stories']) {
+    for (const path of ['cocktails', 'liquors', 'ingredients', 'recipes', 'stories', 'today']) {
         const html = await (await request.get(`/${path}/detail`)).text();
         expect(html, path).not.toMatch(/<meta name="description"|<link rel="canonical"|<meta property="og:|<meta name="twitter:/);
         expect(html, path).toMatch(/<title>[^<]+ \| 술래<\/title>/);

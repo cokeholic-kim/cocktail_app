@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { RiShareForwardLine } from "react-icons/ri";
+import { shareLink } from "../shareLink";
 import { uiTokenStyles } from "./uiTokens";
 
 interface ShareButtonProps {
@@ -15,22 +16,10 @@ export default function ShareButton({ title, path }: ShareButtonProps) {
     const [message, setMessage] = useState("");
 
     const share = async () => {
-        const url = window.location.origin + path;
-        if (typeof navigator.share === "function" && window.matchMedia("(pointer: coarse)").matches) {
-            try {
-                await navigator.share({ title, url });
-                return;
-            } catch (error) {
-                // 창을 그냥 닫은 것은 실패가 아님
-                if (error instanceof DOMException && error.name === "AbortError") {
-                    return;
-                }
-            }
-        }
-        try {
-            await navigator.clipboard.writeText(url);
+        const outcome = await shareLink(title, path);
+        if (outcome === "copied") {
             setMessage("주소를 복사했어요.");
-        } catch {
+        } else if (outcome === "failed") {
             setMessage("복사하지 못했어요. 주소창의 주소를 복사해 주세요.");
         }
     };

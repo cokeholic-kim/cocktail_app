@@ -16,6 +16,7 @@ import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { storyDetailPath } from "@/app/(common)/detailPaths";
 import { applySwap, findLiquorCocktails, type Liquor } from "@/app/(common)/liquorSwap";
 import { usePantry } from "@/app/(common)/usePantry";
+import { RabbitPicture } from "@/app/(today)/today/sceneArt";
 import type { StorySummary } from "@/app/(stories)/story";
 
 const DELAY = 6000;
@@ -114,6 +115,24 @@ export default function MainBanner({ cocktails, liquors, stories, banners }: Mai
                             : { href: "/myingredients", label: "내 재료 고르기", style: accent }
                     }
                     picture={<Glasses cocktails={ready.length > 0 ? readyCocktails : cocktails} />}
+                />
+            ),
+        },
+        {
+            key: "today",
+            content: (
+                <Slide
+                    color="bg-chija text-ink"
+                    title={
+                        <>
+                            오늘 기분엔
+                            <br />
+                            어떤 한 잔일까요?
+                        </>
+                    }
+                    description="달토끼 주모가 몇 가지만 묻고 꼭 맞는 칵테일을 흔들어 드려요."
+                    link={{ href: "/today", label: "한 잔 골라 받기", style: primary }}
+                    picture={<RabbitPicture className="h-[150px] w-[92px] self-end md:mr-60 md:h-[260px] md:w-[180px]" />}
                 />
             ),
         },

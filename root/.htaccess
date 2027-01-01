@@ -42,7 +42,7 @@ ErrorDocument 404 /front/404.html
     RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 
     # 상세 화면은 파일 하나를 여러 글이 함께 쓰므로 API 가 글마다 다른 제목과 본문을 넣어서 보냄
-    RewriteRule ^(stories|cocktails|ingredients|recipes|liquors)/detail/?$ back/index.php [L]
+    RewriteRule ^(stories|cocktails|ingredients|recipes|liquors|today)/detail/?$ back/index.php [L]
 
     # 검색 엔진용 주소 목록은 API 가 그때그때 만듦
     RewriteRule ^sitemap\.xml$ back/index.php [L]

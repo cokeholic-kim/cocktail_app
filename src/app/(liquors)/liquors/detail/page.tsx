@@ -7,6 +7,7 @@ import type { Cocktail } from "@/app/(cocktails)/typeinterface";
 import CocktailCard from "@/app/(home)/cocktailCard";
 import { NoticePanel } from "@/app/(common)/components/dataStateNotice";
 import { DetailNotice } from "@/app/(common)/components/detailNotice";
+import { FirstContentSlot } from "@/app/(common)/components/FirstContent";
 import { IngredientDot } from "@/app/(common)/components/IngredientChip";
 import ShareButton from "@/app/(common)/components/ShareButton";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
@@ -78,7 +79,7 @@ function LiquorDetail() {
     const { owned, toggle } = usePantry();
 
     const liquor = result?.data?.find(({ ingredientName }) => ingredientName === name);
-    usePageTitle(liquor?.ingredientName);
+    usePageTitle(liquor && `${liquor.ingredientName} 이야기와 칵테일`);
 
     if (!result?.ok) {
         return <DetailNotice result={result} name={name} listPath="/liquors" listLabel="우리 술" />;
@@ -151,7 +152,7 @@ function LiquorDetail() {
 // 정적 빌드에서 주소의 쿼리를 읽는 컴포넌트는 Suspense 안에 있어야 함
 export default function LiquorDetailPage() {
     return (
-        <Suspense>
+        <Suspense fallback={<FirstContentSlot />}>
             <LiquorDetail />
         </Suspense>
     );

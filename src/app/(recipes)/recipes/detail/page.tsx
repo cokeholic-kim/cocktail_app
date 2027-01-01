@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { hasPhoto } from "@/app/(common)/components/CocktailPicture";
 import ConfirmButton from "@/app/(common)/components/ConfirmButton";
 import { DetailNotice } from "@/app/(common)/components/detailNotice";
+import { FirstContentSlot } from "@/app/(common)/components/FirstContent";
 import LabeledGlass from "@/app/(common)/components/LabeledGlass";
 import { IngredientList, Steps } from "@/app/(common)/components/RecipeParts";
 import MemberLink from "@/app/(common)/components/MemberLink";
@@ -71,7 +72,7 @@ function RecipeDetail() {
     const id = Number(useSearchParams().get("id")) || 0;
     const result = useApiBody<Recipe>(`/recipe/getDetail?id=${id}`);
 
-    usePageTitle(result?.data?.cocktailName);
+    usePageTitle(result?.data && `${result.data.cocktailName} 레시피`);
 
     if (!result?.ok) {
         return <DetailNotice result={result} name="레시피" listPath="/recipes" listLabel="모두의 레시피" />;
@@ -171,7 +172,7 @@ function RecipeDetail() {
 // 정적 빌드에서 주소의 쿼리를 읽는 컴포넌트는 Suspense 안에 있어야 함
 export default function RecipeDetailPage() {
     return (
-        <Suspense>
+        <Suspense fallback={<FirstContentSlot />}>
             <RecipeDetail />
         </Suspense>
     );

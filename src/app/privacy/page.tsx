@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 
-export const metadata: Metadata = { title: "개인정보 안내" };
+export const metadata: Metadata = {
+    title: "개인정보 안내",
+    description: "술래가 저장하는 정보와 지우는 방법을 알려 드려요.",
+    alternates: { canonical: "/privacy" },
+};
 
 const SECTIONS = [
     {

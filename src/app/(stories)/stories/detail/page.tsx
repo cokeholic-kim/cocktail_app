@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { DataStateNotice, NoticePanel } from "@/app/(common)/components/dataStateNotice";
+import { FirstContent, FirstContentSlot } from "@/app/(common)/components/FirstContent";
 import ShareButton from "@/app/(common)/components/ShareButton";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { storyDetailPath } from "@/app/(common)/detailPaths";
@@ -22,17 +23,27 @@ function StoryDetail() {
     const stories = useApiBody<StorySummary[]>("/story/getAll")?.data ?? [];
     usePageTitle(result?.data?.title);
 
-    if (!result?.ok) {
+    if (!result) {
+        return (
+            <FirstContent>
+                <div className={`${uiTokenStyles.layout.gutter} py-10`}>
+                    <DataStateNotice state="loading" pageLabel="이야기" />
+                </div>
+            </FirstContent>
+        );
+    }
+
+    if (!result.ok) {
         return (
             <div className={`${uiTokenStyles.layout.gutter} py-10`}>
-                {result?.status === 400 ? (
+                {result.status === 400 ? (
                     <NoticePanel title="이 글을 찾지 못했어요" description="글을 내렸거나 주소가 잘못됐을 수 있어요.">
                         <Link href="/stories" className={uiTokenStyles.button.primary}>
                             다른 이야기 보기
                         </Link>
                     </NoticePanel>
                 ) : (
-                    <DataStateNotice state={result ? "error" : "loading"} pageLabel="이야기" />
+                    <DataStateNotice state="error" pageLabel="이야기" />
                 )}
             </div>
         );
@@ -55,7 +66,7 @@ function StoryDetail() {
 // 정적 빌드에서 주소의 쿼리를 읽는 컴포넌트는 Suspense 안에 있어야 함
 export default function StoryDetailPage() {
     return (
-        <Suspense>
+        <Suspense fallback={<FirstContentSlot />}>
             <StoryDetail />
         </Suspense>
     );

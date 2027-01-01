@@ -10,6 +10,7 @@ import { countIngredientUses, findCocktails } from "@/app/(common)/cocktailFinde
 import { DataStateNotice, resolveListState } from "@/app/(common)/components/dataStateNotice";
 import IngredientChip from "@/app/(common)/components/IngredientChip";
 import IngredientGroups from "@/app/(common)/components/IngredientGroups";
+import ListFallback from "@/app/(common)/components/ListFallback";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { useApiBody } from "@/app/(common)/useApiBody";
 import { useLiquors } from "@/app/(common)/useLiquors";
@@ -117,7 +118,7 @@ function Finder() {
 // 정적 빌드에서 주소의 쿼리를 읽는 컴포넌트는 Suspense 안에 있어야 함
 export default function MyIngredientsPage() {
     return (
-        <Suspense>
+        <Suspense fallback={<ListFallback title="가진 재료를 골라 주세요" />}>
             <Finder />
         </Suspense>
     );

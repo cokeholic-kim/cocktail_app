@@ -8,6 +8,7 @@ import type { Cocktail } from "@/app/(cocktails)/typeinterface";
 import { splitDescription } from "@/app/(common)/cocktailText";
 import CocktailPicture, { hasPhoto } from "@/app/(common)/components/CocktailPicture";
 import { DetailNotice } from "@/app/(common)/components/detailNotice";
+import { FirstContentSlot } from "@/app/(common)/components/FirstContent";
 import FavoriteButton from "@/app/(common)/components/FavoriteButton";
 import { IngredientDot } from "@/app/(common)/components/IngredientChip";
 import LabeledGlass from "@/app/(common)/components/LabeledGlass";
@@ -94,7 +95,7 @@ function CocktailDetail() {
     const liquors = useLiquors();
     const result = useApiBody<Cocktail>(`/cocktail/getDetail?name=${encodeURIComponent(name)}`);
 
-    usePageTitle(result?.data?.cocktailName);
+    usePageTitle(result?.data && `${result.data.cocktailName} 레시피와 만드는 법`);
 
     if (!result?.ok) {
         return <DetailNotice result={result} name={name} listPath="/cocktails" listLabel="칵테일 목록" />;
@@ -206,7 +207,7 @@ function CocktailDetail() {
 // 정적 빌드에서 주소의 쿼리를 읽는 컴포넌트는 Suspense 안에 있어야 함
 export default function CocktailDetailPage() {
     return (
-        <Suspense>
+        <Suspense fallback={<FirstContentSlot />}>
             <CocktailDetail />
         </Suspense>
     );

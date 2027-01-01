@@ -7,6 +7,7 @@ import SearchBox from "@/app/common/components/searchBox";
 import { DataStateNotice, NoticePanel, resolveListState } from "@/app/(common)/components/dataStateNotice";
 import FilterGroup from "@/app/(common)/components/FilterGroup";
 import LoadOnScroll from "@/app/(common)/components/LoadOnScroll";
+import ListFallback from "@/app/(common)/components/ListFallback";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { METHOD_LABELS, methodLabel } from "@/app/(common)/drinkLabels";
 import { useApiBody } from "@/app/(common)/useApiBody";
@@ -110,7 +111,7 @@ function CocktailList() {
 // 정적 빌드에서 주소의 쿼리를 읽는 컴포넌트는 Suspense 안에 있어야 함
 export default function CocktailsPage() {
     return (
-        <Suspense>
+        <Suspense fallback={<ListFallback title="칵테일" />}>
             <CocktailList />
         </Suspense>
     );

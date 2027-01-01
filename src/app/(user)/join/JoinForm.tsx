@@ -24,7 +24,7 @@ function JoinForm() {
         e.preventDefault();
         setIsSending(true);
         setErrorCode(null);
-        const result = await postApi("/join", { nickName: nickName.trim(), isAdult });
+        const result = await postApi<{ returnTo: string | null }>("/join", { nickName: nickName.trim(), isAdult });
         setIsSending(false);
 
         if (!result.ok) {
@@ -32,7 +32,7 @@ function JoinForm() {
             return;
         }
         await reload();
-        router.push("/my");
+        router.push(result.body?.returnTo ?? "/my");
     };
 
     return (

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Hahmlet } from "next/font/google";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
+import { SITE_URL } from "./(common)/common";
 import { TopNavigation } from "./(navigation)/topNavigation";
 import { FooterNavigation } from "./(navigation)/footerNavigation";
 import { LoginContextProvider } from "./(context)/LoginContext";
@@ -19,6 +20,9 @@ export const viewport = {
 };
 
 export const metadata: Metadata = {
+    metadataBase: new URL(SITE_URL),
+    // 칵테일, 레시피, 우리 술, 이야기 화면의 미리보기는 글마다 달라서 API가 따로 알려 줌
+    openGraph: { type: "website", siteName: "술래", locale: "ko_KR", images: "/assets/share.png" },
     title: {
         template: "%s | 술래",
         default: "술래, 가진 재료로 찾는 칵테일",

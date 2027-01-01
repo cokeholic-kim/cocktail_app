@@ -3,9 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { RiNotification3Line } from "react-icons/ri";
+import LoginLink from "../(common)/components/LoginLink";
 import { useLoginContext } from "../(context)/LoginContext";
 import { uiTokenStyles } from "../(common)/components/uiTokens";
 import { isCurrentMenu, MENU_ITEMS } from "./menuItems";
+
+const MY_LINK_STYLE = "flex min-h-[44px] items-center px-1";
 
 export function TopNavigation() {
     const path = usePathname();
@@ -34,17 +38,29 @@ export function TopNavigation() {
                     );
                 })}
             </nav>
-            <div className="ml-auto text-ink">
-                <Link
-                    href={isLogin ? "/my" : "/login"}
-                    aria-label={hasNews ? "내 정보, 새 반응 있음" : undefined}
-                    className="relative flex min-h-[44px] items-center px-1"
-                >
-                    {isLogin ? "내 정보" : "로그인"}
-                    {hasNews && (
-                        <span aria-hidden="true" className="absolute -right-1.5 top-2 h-2.5 w-2.5 rounded-full bg-seokganju" />
-                    )}
-                </Link>
+            <div className="ml-auto flex items-center gap-4 text-ink">
+                {isLogin ? (
+                    <>
+                        <Link
+                            href="/my/news"
+                            aria-label={hasNews ? "소식함, 새 소식 있음" : "소식함"}
+                            className="relative flex h-11 w-11 items-center justify-center"
+                        >
+                            <RiNotification3Line aria-hidden="true" className="h-6 w-6" />
+                            {hasNews && (
+                                <span
+                                    aria-hidden="true"
+                                    className="absolute right-1.5 top-1.5 h-3 w-3 rounded-full border-2 border-white bg-seokganju"
+                                />
+                            )}
+                        </Link>
+                        <Link href="/my" className={MY_LINK_STYLE}>
+                            내 정보
+                        </Link>
+                    </>
+                ) : (
+                    <LoginLink className={MY_LINK_STYLE}>로그인</LoginLink>
+                )}
             </div>
         </header>
     );

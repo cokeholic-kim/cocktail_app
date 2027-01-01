@@ -7,7 +7,7 @@ import type { Recipe } from "@/app/(recipes)/recipe";
 import RecipeCard from "@/app/(recipes)/RecipeCard";
 
 /** 내 정보의 회원 레시피 구역 */
-export default function MyRecipeLinks({ hasNewReaction }: { hasNewReaction: boolean }) {
+export default function MyRecipeLinks() {
     const favorites = useApiBody<Recipe[]>("/my/favoriteRecipes")?.data ?? [];
 
     return (
@@ -21,7 +21,6 @@ export default function MyRecipeLinks({ hasNewReaction }: { hasNewReaction: bool
                     <Link href="/recipes/edit" className={uiTokenStyles.button.text}>
                         레시피 올리기
                     </Link>
-                    {hasNewReaction && <span className="font-semibold text-seokganju">새 반응이 있어요</span>}
                 </div>
             </section>
             {favorites.length > 0 && (

@@ -39,7 +39,10 @@ test.describe('회원 기능', () => {
 
         await expect(page).toHaveURL(/\/login\?from=favorite/);
         await expect(page.getByText(/찜하고 나중에 모아 볼 수 있어요/)).toBeVisible();
-        await expect(page.getByRole('link', { name: '구글로 로그인' })).toHaveAttribute('href', '/back/oauth2/authorization/google');
+        await expect(page.getByRole('link', { name: '구글로 로그인' })).toHaveAttribute(
+            'href',
+            '/back/oauth2/authorization/google?returnTo=%2Fcocktails',
+        );
         await expect(page.locator('input')).toHaveCount(0);
     });
 
@@ -72,6 +75,26 @@ test.describe('회원 기능', () => {
         await expect(page.getByRole('heading', { name: '새사람' })).toBeVisible();
         await expect(page.getByText('가진 재료 1개')).toBeVisible();
         await expect.poll(() => state.ingredients).toEqual(['진']);
+    });
+
+    test('가입을 마치면 로그인을 누른 화면으로 돌아감', async ({ page }) => {
+        const { handlers } = memberApi({ isLogin: false });
+        const detail = '/cocktails/detail?name=' + encodeURIComponent('진토닉');
+        await mockApi(page, { ...handlers, '/join': () => ({ status: 200, body: { returnTo: detail } }) });
+        await page.goto(detail);
+        await page.getByRole('banner').getByRole('link', { name: '로그인' }).click();
+        await expect(page.getByRole('link', { name: '네이버로 로그인' })).toHaveAttribute(
+            'href',
+            '/back/oauth2/authorization/naver?returnTo=' + encodeURIComponent(detail),
+        );
+        await page.getByRole('banner').getByRole('link', { name: '로그인' }).click();
+        await expect(page).toHaveURL(/\/login$/);
+
+        await page.goto('/join');
+        await page.getByLabel('닉네임').fill('새사람');
+        await page.getByLabel('만 19세 이상이에요').check();
+        await page.getByRole('button', { name: '가입하기' }).click();
+        await expect(page.getByRole('heading', { name: '진토닉' })).toBeVisible();
     });
 
     test('가입할 시간이 지나거나 닉네임이 겹치면 안내', async ({ page }) => {

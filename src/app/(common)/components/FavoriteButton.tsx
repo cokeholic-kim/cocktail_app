@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { RiHeart3Fill, RiHeart3Line } from "react-icons/ri";
+import { loginPathFromHere } from "@/app/(common)/loginPath";
 import { useLoginContext } from "@/app/(context)/LoginContext";
 import { uiTokenStyles } from "./uiTokens";
 
@@ -21,7 +22,7 @@ export default function FavoriteButton({ cocktailName, withLabel = false }: Favo
 
     const handleClick = async () => {
         if (!isLogin) {
-            router.push("/login?from=favorite");
+            router.push(loginPathFromHere("favorite"));
             return;
         }
         setIsFailed(!(await toggleFavorite(cocktailName)));

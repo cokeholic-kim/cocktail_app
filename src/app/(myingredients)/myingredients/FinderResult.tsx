@@ -1,15 +1,15 @@
 import Link from "next/link";
-import type { Cocktail } from "@/app/(cocktails)/typeinterface";
-import { summarizeNames, type MissingOne } from "@/app/(common)/cocktailFinder";
+import { summarizeNames, type MissingOne, type ReadyCocktail } from "@/app/(common)/cocktailFinder";
 import CocktailPicture from "@/app/(common)/components/CocktailPicture";
 import { IngredientDot } from "@/app/(common)/components/IngredientChip";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
-import { cocktailDetailPath } from "@/app/(common)/detailPaths";
+import { cocktailDetailPath, swappedCocktailPath } from "@/app/(common)/detailPaths";
+import { applySwap, swapLabel } from "@/app/(common)/liquorSwap";
 
 const MISSING_COUNT = 5;
 
 interface FinderResultProps {
-    ready: Cocktail[];
+    ready: ReadyCocktail[];
     missingOne: MissingOne[];
     hasOwned: boolean;
     onAdd: (ingredientName: string) => void;
@@ -29,16 +29,24 @@ export default function FinderResult({ ready, missingOne, hasOwned, onAdd }: Fin
                 {headline}
             </h2>
             <ul className="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3">
-                {ready.map((cocktail) => (
+                {ready.map(({ cocktail, swap }) => (
                     <li key={cocktail.cocktailName} className="min-w-0">
                         <Link
-                            href={cocktailDetailPath(cocktail.cocktailName)}
+                            href={
+                                swap
+                                    ? swappedCocktailPath(cocktail.cocktailName, swap.liquorName)
+                                    : cocktailDetailPath(cocktail.cocktailName)
+                            }
                             className="flex flex-col items-center gap-2 text-center hover:text-chija"
                         >
-                            <CocktailPicture cocktail={cocktail} className="h-[140px] w-full md:h-[160px]" />
+                            <CocktailPicture
+                                cocktail={swap ? applySwap(cocktail, swap) : cocktail}
+                                className="h-[140px] w-full md:h-[160px]"
+                            />
                             <span className="font-display text-lg font-semibold leading-snug">
                                 {cocktail.cocktailName}
                             </span>
+                            {swap && <span className="text-[15px] font-semibold text-chija">{swapLabel(swap)}</span>}
                         </Link>
                     </li>
                 ))}

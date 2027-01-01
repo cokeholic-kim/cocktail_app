@@ -1,3 +1,4 @@
+import type { Liquor } from "../../src/app/(common)/liquorSwap";
 import { describe, expect, it } from "vitest";
 import type { Cocktail } from "../../src/app/(cocktails)/typeinterface";
 import { filterCocktails } from "../../src/app/(cocktails)/cocktails/filterCocktails";
@@ -33,12 +34,34 @@ describe("재료로 찾기", () => {
     it("재료를 모두 가진 칵테일과 하나만 모자란 칵테일을 나눕니다", () => {
         const { ready, missingOne } = findCocktails(all, ["진", "토닉워터"]);
 
-        expect(ready.map(({ cocktailName }) => cocktailName)).toEqual(["진토닉"]);
+        expect(ready.map(({ cocktail }) => cocktail.cocktailName)).toEqual(["진토닉"]);
         expect(missingOne).toEqual([{ ingredientName: "라임 주스", cocktailNames: ["김렛"] }]);
     });
 
     it("고른 재료가 없으면 아무것도 추천하지 않습니다", () => {
         expect(findCocktails(all, [])).toEqual({ ready: [], missingOne: [] });
+    });
+
+    it("가진 전통주가 모자란 술을 대신하고, 원래 레시피대로 만드는 칵테일이 먼저 나옵니다", () => {
+        const munbae = {
+            ingredientName: "문배주",
+            substitutes: ["보드카", "진"].map((ingredientName) => ({ ingredientName, note: "" })),
+        } as Liquor;
+        const find = (owned: string[]) => findCocktails(all, owned, [munbae]);
+
+        const { ready, missingOne } = find(["문배주", "진저비어", "라임 주스", "진"]);
+        expect(ready.map(({ cocktail, swap }) => [cocktail.cocktailName, swap?.replacedName])).toEqual([
+            ["김렛", undefined],
+            ["모스코 뮬", "보드카"],
+        ]);
+        expect(missingOne).toEqual([{ ingredientName: "토닉워터", cocktailNames: ["진토닉"] }]);
+
+        expect(find(["문배주"]).missingOne.map(({ ingredientName }) => ingredientName)).toEqual([
+            "토닉워터",
+            "라임 주스",
+            "진저비어",
+        ]);
+        expect(find(["진저비어"]).ready).toEqual([]);
     });
 
     it("재료마다 쓰는 칵테일 수를 셉니다", () => {

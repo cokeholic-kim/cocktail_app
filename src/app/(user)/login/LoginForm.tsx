@@ -33,6 +33,8 @@ const SOCIAL_LOGINS = [
 function LoginForm() {
     const params = useSearchParams();
     const errorCode = params.get("error");
+    const returnTo = params.get("returnTo");
+    const query = returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : "";
     const error = errorCode ? (ERRORS[errorCode] ?? ERRORS.failed) : null;
 
     return (
@@ -50,7 +52,7 @@ function LoginForm() {
                 {SOCIAL_LOGINS.map(({ provider, label, icon, className }) => (
                     <a
                         key={provider}
-                        href={`${BASE_URL}/oauth2/authorization/${provider}`}
+                        href={`${BASE_URL}/oauth2/authorization/${provider}${query}`}
                         className={`flex min-h-[52px] w-full items-center justify-center gap-3 rounded-md font-semibold ${className}`}
                     >
                         <Image src={icon} alt="" width={28} height={28} className="h-7 w-7 object-contain" />

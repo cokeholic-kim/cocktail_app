@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { Cocktail } from "@/app/(cocktails)/typeinterface";
 import CocktailCard from "@/app/(home)/cocktailCard";
 import { DataStateNotice, NoticePanel, resolveListState } from "@/app/(common)/components/dataStateNotice";
+import LoginLink from "@/app/(common)/components/LoginLink";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { useApiBody } from "@/app/(common)/useApiBody";
 import { usePantry } from "@/app/(common)/usePantry";
@@ -53,9 +54,7 @@ export default function MyPageContent() {
                     <DataStateNotice state="loading" pageLabel="내 정보" />
                 ) : (
                     <NoticePanel title="로그인하면 볼 수 있어요">
-                        <Link href="/login" className={uiTokenStyles.button.primary}>
-                            로그인하기
-                        </Link>
+                        <LoginLink className={uiTokenStyles.button.primary}>로그인하기</LoginLink>
                     </NoticePanel>
                 )}
             </div>
@@ -72,6 +71,9 @@ export default function MyPageContent() {
                         재료로 찾기
                     </Link>
                 </p>
+                <Link href="/my/news" className={uiTokenStyles.button.text}>
+                    소식함{member.hasNewReaction && <span className="ml-2 font-semibold text-seokganju">새 소식 있음</span>}
+                </Link>
                 {isEditor && (
                     <p className="mt-2 flex gap-5">
                         <Link href="/stories/mine" className={uiTokenStyles.button.text}>
@@ -89,7 +91,7 @@ export default function MyPageContent() {
                 <h2 className={`${uiTokenStyles.heading.section} mb-4`}>찜한 칵테일 {member.favorites.length}개</h2>
                 <Favorites names={member.favorites} />
             </section>
-            <MyRecipeLinks hasNewReaction={member.hasNewReaction} />
+            <MyRecipeLinks />
             <section className="max-w-md">
                 <h2 className={`${uiTokenStyles.heading.section} mb-4`}>계정</h2>
                 <NickNameForm key={member.nickName} nickName={member.nickName} />

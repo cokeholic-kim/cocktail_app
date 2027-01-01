@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
+import { loginPathFromHere } from "@/app/(common)/loginPath";
 import { postApi } from "@/app/(common)/memberApi";
 import { clearApiCache } from "@/app/(common)/useApiBody";
 import { useLoginContext } from "@/app/(context)/LoginContext";
@@ -46,7 +47,7 @@ export default function ReportButton({ target }: { target: { recipeId: number } 
             <button
                 type="button"
                 className={`${uiTokenStyles.button.text} text-[15px]`}
-                onClick={() => (isLogin ? setStep({ name: "open" }) : router.push("/login?from=recipe"))}
+                onClick={() => (isLogin ? setStep({ name: "open" }) : router.push(loginPathFromHere("recipe")))}
             >
                 신고
             </button>

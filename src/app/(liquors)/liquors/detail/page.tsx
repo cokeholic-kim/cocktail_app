@@ -8,11 +8,14 @@ import CocktailCard from "@/app/(home)/cocktailCard";
 import { NoticePanel } from "@/app/(common)/components/dataStateNotice";
 import { DetailNotice } from "@/app/(common)/components/detailNotice";
 import { IngredientDot } from "@/app/(common)/components/IngredientChip";
+import ShareButton from "@/app/(common)/components/ShareButton";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
+import { liquorDetailPath } from "@/app/(common)/detailPaths";
 import { proofLabel } from "@/app/(common)/drinkLabels";
 import { findLiquorCocktails, findSwap, type Liquor } from "@/app/(common)/liquorSwap";
 import { useApiBody } from "@/app/(common)/useApiBody";
 import { useLiquors } from "@/app/(common)/useLiquors";
+import { usePageTitle } from "@/app/(common)/usePageTitle";
 import { usePantry } from "@/app/(common)/usePantry";
 import RelatedStories from "@/app/(stories)/RelatedStories";
 
@@ -74,11 +77,13 @@ function LiquorDetail() {
     const result = useLiquors();
     const { owned, toggle } = usePantry();
 
+    const liquor = result?.data?.find(({ ingredientName }) => ingredientName === name);
+    usePageTitle(liquor?.ingredientName);
+
     if (!result?.ok) {
         return <DetailNotice result={result} name={name} listPath="/liquors" listLabel="우리 술" />;
     }
 
-    const liquor = result.data.find(({ ingredientName }) => ingredientName === name);
     if (!liquor) {
         return (
             <div className={`${uiTokenStyles.layout.gutter} py-10`}>
@@ -123,14 +128,17 @@ function LiquorDetail() {
                     </div>
                     <div className="min-w-0">
                         <p className="max-w-[40em] text-lg">{liquor.story}</p>
-                        <button
-                            type="button"
-                            aria-pressed={isOwned}
-                            className={`${isOwned ? uiTokenStyles.button.primary : uiTokenStyles.button.secondary} mt-5`}
-                            onClick={() => toggle(name)}
-                        >
-                            {isOwned ? "내 재료에 있어요" : "내 재료에 추가"}
-                        </button>
+                        <div className="mt-5 flex flex-wrap items-center gap-3">
+                            <button
+                                type="button"
+                                aria-pressed={isOwned}
+                                className={isOwned ? uiTokenStyles.button.primary : uiTokenStyles.button.secondary}
+                                onClick={() => toggle(name)}
+                            >
+                                {isOwned ? "내 재료에 있어요" : "내 재료에 추가"}
+                            </button>
+                            <ShareButton title={name} path={liquorDetailPath(name)} />
+                        </div>
                     </div>
                 </div>
             </div>

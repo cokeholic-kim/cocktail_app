@@ -6,44 +6,32 @@ import CocktailPicture from "@/app/(common)/components/CocktailPicture";
 import { DataStateNotice, NoticePanel } from "@/app/(common)/components/dataStateNotice";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { fetchApiBody, type FetchResult } from "@/app/(common)/fetchUtils";
-import { postApi } from "@/app/(common)/memberApi";
-import { useLoginContext } from "@/app/(context)/LoginContext";
 import { recipeDetailPath, recipeEditPath, type Recipe } from "@/app/(recipes)/recipe";
 
 interface MyRecipe extends Recipe {
-    /** 마지막으로 본 뒤 생긴 반응 수 */
+    /** 소식함을 마지막으로 본 뒤 생긴 반응 수 */
     newCount: number;
 }
 
 interface MyRecipes {
     recipes: MyRecipe[];
-    /** 목록을 만든 시각. 이때까지의 반응을 본 것으로 함 */
-    checkedAt: string;
 }
 
-/** 내가 올린 레시피와 받은 반응. 열면 새 반응 표시가 사라짐 */
+/** 내가 올린 레시피와 받은 반응. 새 반응 표시는 소식함을 열면 사라짐 */
 export default function MyRecipeList() {
-    const { reload } = useLoginContext();
     const [result, setResult] = useState<FetchResult<MyRecipes> | null>(null);
 
     useEffect(() => {
         let ignore = false;
-        const load = async () => {
-            const loaded = await fetchApiBody<MyRecipes>("/my/recipes");
-            if (ignore) {
-                return;
+        void fetchApiBody<MyRecipes>("/my/recipes").then((loaded) => {
+            if (!ignore) {
+                setResult(loaded);
             }
-            setResult(loaded);
-            if (loaded.ok && loaded.data.recipes.some(({ newCount }) => newCount > 0)) {
-                await postApi("/my/recipes/seen", { checkedAt: loaded.data.checkedAt });
-                await reload();
-            }
-        };
-        void load();
+        });
         return () => {
             ignore = true;
         };
-    }, [reload]);
+    }, []);
 
     return (
         <div className={`${uiTokenStyles.layout.gutter} pb-16 pt-5 md:pt-10`}>

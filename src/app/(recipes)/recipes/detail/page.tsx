@@ -9,12 +9,15 @@ import ConfirmButton from "@/app/(common)/components/ConfirmButton";
 import { DetailNotice } from "@/app/(common)/components/detailNotice";
 import LabeledGlass from "@/app/(common)/components/LabeledGlass";
 import { IngredientList, Steps } from "@/app/(common)/components/RecipeParts";
+import MemberLink from "@/app/(common)/components/MemberLink";
+import ShareButton from "@/app/(common)/components/ShareButton";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { cocktailDetailPath } from "@/app/(common)/detailPaths";
 import { glassLabel, methodLabel, proofLabel } from "@/app/(common)/drinkLabels";
 import { postApi } from "@/app/(common)/memberApi";
 import { timeLabel } from "@/app/(common)/timeLabel";
 import { clearApiCache, useApiBody } from "@/app/(common)/useApiBody";
+import { usePageTitle } from "@/app/(common)/usePageTitle";
 import CommentSection from "@/app/(community)/CommentSection";
 import ReportButton from "@/app/(community)/ReportButton";
 import { recipeDetailPath, recipeEditPath, remixRecipePath, type Recipe } from "../../recipe";
@@ -68,6 +71,8 @@ function RecipeDetail() {
     const id = Number(useSearchParams().get("id")) || 0;
     const result = useApiBody<Recipe>(`/recipe/getDetail?id=${id}`);
 
+    usePageTitle(result?.data?.cocktailName);
+
     if (!result?.ok) {
         return <DetailNotice result={result} name="레시피" listPath="/recipes" listLabel="모두의 레시피" />;
     }
@@ -93,7 +98,7 @@ function RecipeDetail() {
                         {recipe.cocktailName}
                     </h1>
                     <p className="mt-1.5">
-                        <span className="font-semibold">{recipe.nickName}</span>
+                        <MemberLink nickName={recipe.nickName} />
                         <span className="ml-2.5 text-muted">{timeLabel(recipe.createdAt)}</span>
                     </p>
                     {!recipe.isPublic && <p className="mt-2 font-semibold text-seokganju">임시 저장한 글이라 나만 볼 수 있어요.</p>}
@@ -119,16 +124,19 @@ function RecipeDetail() {
                         </p>
                     )}
                     <div className="mt-5 flex flex-wrap items-center gap-3">
-                        {recipe.isMine && <OwnerActions recipe={recipe} />}
                         {!recipe.isMine && !recipe.isHidden && (
                             <>
                                 <ReactionButtons recipe={recipe} />
                                 <Link href={remixRecipePath(recipe.id)} className={uiTokenStyles.button.secondary}>
                                     바꿔 만들기
                                 </Link>
-                                <ReportButton target={{ recipeId: recipe.id }} />
                             </>
                         )}
+                        {recipe.isPublic && !recipe.isHidden && (
+                            <ShareButton title={recipe.cocktailName} path={recipeDetailPath(recipe.id)} />
+                        )}
+                        {recipe.isMine && <OwnerActions recipe={recipe} />}
+                        {!recipe.isMine && !recipe.isHidden && <ReportButton target={{ recipeId: recipe.id }} />}
                     </div>
                 </div>
                 {hasPhoto(recipe.imagePath) ? (

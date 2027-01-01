@@ -7,12 +7,14 @@ import { DataStateNotice, NoticePanel } from "@/app/(common)/components/dataStat
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { useApiBody } from "@/app/(common)/useApiBody";
 import { usePageTitle } from "@/app/(common)/usePageTitle";
+import NoteList from "@/app/(drinks)/NoteList";
 import RecipeChunk from "../../RecipeChunk";
 
 interface MemberProfile {
     nickName: string;
     recipeCount: number;
     likeCount: number;
+    noteCount: number;
 }
 
 function MemberRecipes({ nickName }: { nickName: string }) {
@@ -53,7 +55,7 @@ function MemberDetail() {
         );
     }
 
-    const { nickName, recipeCount, likeCount } = result.data;
+    const { nickName, recipeCount, likeCount, noteCount } = result.data;
     return (
         <>
             <div className={`${uiTokenStyles.layout.gutter} bg-okbit pb-8 pt-3 md:pb-10`}>
@@ -62,14 +64,23 @@ function MemberDetail() {
                 </Link>
                 <h1 className="mt-1 break-words font-display text-[32px] font-semibold leading-tight md:text-[44px]">{nickName}</h1>
                 <p className="mt-2">
-                    올린 레시피 {recipeCount}개, 받은 좋아요 {likeCount}개
+                    올린 레시피 {recipeCount}개, 받은 좋아요 {likeCount}개, 테이스팅 노트 {noteCount}개
                 </p>
             </div>
-            <div className={`${uiTokenStyles.layout.gutter} py-8 md:py-12`}>
+            <div className={`${uiTokenStyles.layout.gutter} space-y-12 py-8 md:py-12`}>
+                {noteCount > 0 && (
+                    <section className="max-w-3xl">
+                        <h2 className={`${uiTokenStyles.heading.section} mb-5`}>테이스팅 노트</h2>
+                        <NoteList key={nickName} query={`nickName=${encodeURIComponent(nickName)}`} showDrink empty={null} />
+                    </section>
+                )}
                 {recipeCount === 0 ? (
-                    <NoticePanel title="아직 공개한 레시피가 없어요" />
+                    noteCount === 0 && <NoticePanel title="아직 공개한 레시피나 노트가 없어요" />
                 ) : (
-                    <MemberRecipes key={nickName} nickName={nickName} />
+                    <section>
+                        <h2 className={`${uiTokenStyles.heading.section} mb-5`}>레시피</h2>
+                        <MemberRecipes key={nickName} nickName={nickName} />
+                    </section>
                 )}
             </div>
         </>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { IconType } from "react-icons";
-import { RiChat3Line, RiGobletLine, RiHeart3Line, RiNotification3Line, RiReplyLine, RiShuffleLine, RiThumbUpLine } from "react-icons/ri";
+import { RiChat3Line, RiGobletLine, RiHeart3Line, RiNotification3Line, RiReplyLine, RiShuffleLine, RiStarLine, RiThumbUpLine } from "react-icons/ri";
 import { DataStateNotice, NoticePanel } from "@/app/(common)/components/dataStateNotice";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { fetchApiBody, type FetchResult } from "@/app/(common)/fetchUtils";
@@ -25,6 +25,7 @@ const ICONS: Record<News["type"], IconType> = {
     MADE: RiGobletLine,
     REPLY: RiReplyLine,
     REMIX: RiShuffleLine,
+    NOTE: RiStarLine,
 };
 
 /** 내 글에 생긴 반응과 내 댓글에 달린 답글. 열면 새 소식 표시가 사라짐 */
@@ -58,7 +59,7 @@ export default function NewsList() {
             {result?.data?.news.length === 0 && (
                 <NoticePanel
                     title="아직 새 소식이 없어요"
-                    description="내 레시피에 반응이 생기거나 내 댓글에 답글이 달리면 여기에 모여요."
+                    description="내 레시피나 노트에 반응이 생기거나 내 댓글에 답글이 달리면 여기에 모여요."
                 >
                     <Link href="/recipes" className={uiTokenStyles.button.primary}>
                         모두의 레시피 보기

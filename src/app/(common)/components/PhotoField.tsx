@@ -1,10 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
+import { uiTokenStyles } from "./uiTokens";
 
 export interface PhotoValue {
-    /** 새로 고른 사진. 레시피를 저장한 뒤에 올림 */
+    /** 새로 고른 사진. 글을 저장한 뒤에 올림 */
     file: File | null;
     /** 화면에 보여 줄 주소. 사진이 없으면 null */
     preview: string | null;
@@ -19,7 +19,14 @@ const readPreview = (file: File) =>
         reader.readAsDataURL(file);
     });
 
-export default function RecipePhoto({ value, onChange }: { value: PhotoValue; onChange: (value: PhotoValue) => void }) {
+interface PhotoFieldProps {
+    title: string;
+    value: PhotoValue;
+    onChange: (value: PhotoValue) => void;
+}
+
+/** 글과 함께 올릴 사진 한 장을 고르는 칸 */
+export default function PhotoField({ title, value, onChange }: PhotoFieldProps) {
     const inputRef = useRef<HTMLInputElement>(null);
     const [isFailed, setIsFailed] = useState(false);
 
@@ -37,7 +44,7 @@ export default function RecipePhoto({ value, onChange }: { value: PhotoValue; on
 
     return (
         <section aria-label="사진">
-            <h2 className="mb-1.5 font-semibold">사진 (없으면 잔 그림이 보여요)</h2>
+            <h2 className="mb-1.5 font-semibold">{title}</h2>
             {value.preview && (
                 // eslint-disable-next-line @next/next/no-img-element -- 아직 올리지 않은 사진이라 크기를 알 수 없음
                 <img src={value.preview} alt="고른 사진" className="mb-3 max-h-64 rounded-md" />

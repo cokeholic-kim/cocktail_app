@@ -9,30 +9,52 @@ import { postApi } from "@/app/(common)/memberApi";
 import { timeLabel } from "@/app/(common)/timeLabel";
 import { clearApiCache, useApiBody } from "@/app/(common)/useApiBody";
 import { REPORT_REASONS } from "@/app/(community)/ReportButton";
+import { drinkDetailPath } from "@/app/(drinks)/drink";
 import { recipeDetailPath } from "@/app/(recipes)/recipe";
 
 interface Reported {
     recipeId: number | null;
     commentId: number | null;
-    nickName: string;
+    drinkId: number | null;
+    noteId: number | null;
+    /** 쓴 회원. 처음부터 있던 술이거나 탈퇴했으면 null */
+    nickName: string | null;
     content: string;
     placeRecipeId: number | null;
     placeCocktailName: string | null;
     placeStoryId: number | null;
+    placeDrinkId: number | null;
+    placeNoteId: number | null;
     isHidden: boolean;
     reportCount: number;
     reasons: string[];
     createdAt: number;
 }
 
-function placePath({ placeRecipeId, placeCocktailName, placeStoryId }: Reported): string {
+function placePath({ placeRecipeId, placeCocktailName, placeStoryId, placeDrinkId, placeNoteId }: Reported): string {
     if (placeRecipeId !== null) {
         return recipeDetailPath(placeRecipeId);
     }
     if (placeStoryId !== null) {
         return storyDetailPath(placeStoryId);
     }
+    if (placeDrinkId !== null) {
+        return drinkDetailPath(placeDrinkId, placeNoteId);
+    }
     return cocktailDetailPath(placeCocktailName ?? "");
+}
+
+const TARGETS = [
+    { name: "recipeId", label: "레시피" },
+    { name: "commentId", label: "댓글" },
+    { name: "drinkId", label: "술" },
+    { name: "noteId", label: "테이스팅 노트" },
+] as const;
+
+/** 신고된 글이 무엇인지. 네 번호 가운데 하나만 있음 */
+function findTarget(item: Reported) {
+    const { name, label } = TARGETS.find((target) => item[target.name] !== null) ?? TARGETS[0];
+    return { label, key: `${name}/${item[name]}`, body: { [name]: item[name] } };
 }
 
 /** 신고를 받은 글을 가리거나 다시 보임. 결정하면 지금까지의 신고는 처리한 것이 됨 */
@@ -42,13 +64,13 @@ export default function ReportSection() {
     const [decided, setDecided] = useState<Record<string, boolean>>({});
     const [isFailed, setIsFailed] = useState(false);
 
-    const decide = async ({ recipeId, commentId }: Reported, isHidden: boolean) => {
-        const target = recipeId === null ? { commentId } : { recipeId };
-        const result = await postApi("/admin/reports/decide", { ...target, isHidden });
+    const decide = async (item: Reported, isHidden: boolean) => {
+        const { key, body } = findTarget(item);
+        const result = await postApi("/admin/reports/decide", { ...body, isHidden });
         setIsFailed(!result.ok);
         if (result.ok) {
             clearApiCache();
-            setDecided((now) => ({ ...now, [`${recipeId}/${commentId}`]: isHidden }));
+            setDecided((now) => ({ ...now, [key]: isHidden }));
         }
     };
 
@@ -65,15 +87,15 @@ export default function ReportSection() {
             )}
             <ul className="mt-3">
                 {reported?.data?.map((item) => {
-                    const key = `${item.recipeId}/${item.commentId}`;
+                    const { key, label } = findTarget(item);
                     const isDecided = key in decided;
                     const isHidden = isDecided ? decided[key] : item.isHidden;
                     return (
                         <li key={key} className="border-b border-line py-4">
                             <p className="text-[15px] text-muted">
-                                {item.recipeId === null ? "댓글" : "레시피"}, {item.nickName}, {timeLabel(item.createdAt)}
+                                {[label, item.nickName, timeLabel(item.createdAt)].filter(Boolean).join(", ")}
                             </p>
-                            <p className="mt-1 whitespace-pre-line break-words">{item.content}</p>
+                            <p className="mt-1 whitespace-pre-line break-words">{item.content || "글 없이 별점만 남긴 노트"}</p>
                             <p className="mt-1 font-semibold">
                                 {isDecided || item.reportCount === 0
                                     ? "신고 처리함"

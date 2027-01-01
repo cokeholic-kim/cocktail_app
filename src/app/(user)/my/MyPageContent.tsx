@@ -8,6 +8,7 @@ import { DataStateNotice, NoticePanel, resolveListState } from "@/app/(common)/c
 import LoginLink from "@/app/(common)/components/LoginLink";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { useApiBody } from "@/app/(common)/useApiBody";
+import { memberPath } from "@/app/(common)/detailPaths";
 import { usePantry } from "@/app/(common)/usePantry";
 import { useLoginContext } from "@/app/(context)/LoginContext";
 import AccountActions from "./AccountActions";
@@ -96,6 +97,17 @@ export default function MyPageContent() {
                 <Link href="/my/tastings" className={uiTokenStyles.button.secondary}>
                     내 한 잔 기록 보기
                 </Link>
+            </section>
+            <section>
+                <h2 className={`${uiTokenStyles.heading.section} mb-4`}>마셔 본 술</h2>
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+                    <Link href={memberPath(member.nickName)} className={uiTokenStyles.button.secondary}>
+                        내 테이스팅 노트 보기
+                    </Link>
+                    <Link href="/drinks" className={uiTokenStyles.button.text}>
+                        술 노트 남기기
+                    </Link>
+                </div>
             </section>
             <MyRecipeLinks />
             <section className="max-w-md">

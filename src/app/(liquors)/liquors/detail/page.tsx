@@ -18,6 +18,7 @@ import { useApiBody } from "@/app/(common)/useApiBody";
 import { useLiquors } from "@/app/(common)/useLiquors";
 import { usePageTitle } from "@/app/(common)/usePageTitle";
 import { usePantry } from "@/app/(common)/usePantry";
+import { drinkDetailPath } from "@/app/(drinks)/drink";
 import RelatedStories from "@/app/(stories)/RelatedStories";
 
 const CARD_COUNT = 8;
@@ -138,6 +139,11 @@ function LiquorDetail() {
                             >
                                 {isOwned ? "내 재료에 있어요" : "내 재료에 추가"}
                             </button>
+                            {liquor.drinkId && (
+                                <Link href={drinkDetailPath(liquor.drinkId)} className={uiTokenStyles.button.secondary}>
+                                    테이스팅 노트
+                                </Link>
+                            )}
                             <ShareButton title={name} path={liquorDetailPath(name)} />
                         </div>
                     </div>

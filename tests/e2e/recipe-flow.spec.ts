@@ -434,7 +434,7 @@ test.describe('모두의 레시피', () => {
 
     test('소식함을 열면 새 소식 표시가 사라지고, 소식을 누르면 그 글로 감', async ({ page }) => {
         const news = (rest: Json) => ({
-            nickName: null, count: 1, content: null, recipeId: 1, storyId: null, title: '유자 하이볼', createdAt: 1_798_700_000, isNew: false, ...rest,
+            nickName: null, count: 1, content: null, recipeId: 1, storyId: null, drinkId: null, noteId: null, title: '유자 하이볼', createdAt: 1_798_700_000, isNew: false, ...rest,
         });
         const { state, handlers } = communityApi({
             recipes: [{ ...baseRecipe, isMine: true }],
@@ -469,7 +469,7 @@ test.describe('모두의 레시피', () => {
             ...handlers,
             '/member/getDetail': ({ params }) =>
                 params.get('nickName') === '술꾼'
-                    ? { status: 200, body: { nickName: '술꾼', recipeCount: 1, likeCount: 3 } }
+                    ? { status: 200, body: { nickName: '술꾼', recipeCount: 1, likeCount: 3, noteCount: 0 } }
                     : { status: 400, code: 306, body: null },
         });
         await page.goto('/recipes/detail?id=1');
@@ -485,8 +485,8 @@ test.describe('모두의 레시피', () => {
 
     test('관리자가 신고된 글을 가리거나 다시 보임', async ({ page }) => {
         const reported = {
-            recipeId: null, commentId: 30, nickName: '광고꾼', content: '여기로 오세요', placeRecipeId: 1, placeCocktailName: null,
-            placeStoryId: null, isHidden: false, reportCount: 2, reasons: ['SPAM'], createdAt: 1_798_700_000,
+            recipeId: null, commentId: 30, drinkId: null, noteId: null, nickName: '광고꾼', content: '여기로 오세요', placeRecipeId: 1, placeCocktailName: null,
+            placeStoryId: null, placeDrinkId: null, placeNoteId: null, isHidden: false, reportCount: 2, reasons: ['SPAM'], createdAt: 1_798_700_000,
         };
         const decided: unknown[] = [];
         await mockApi(page, {

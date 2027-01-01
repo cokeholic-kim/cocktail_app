@@ -9,6 +9,7 @@ import type { StorySummary } from "@/app/(stories)/story";
 import StoryList from "@/app/(stories)/StoryList";
 import { useLiquors } from "@/app/(common)/useLiquors";
 import CocktailCard from "./cocktailCard";
+import LatestNotes from "@/app/(drinks)/LatestNotes";
 import LiquorSection from "./LiquorSection";
 import MainBanner, { type HomeBanner } from "./MainBanner";
 import PopularRecipes from "./PopularRecipes";
@@ -28,6 +29,7 @@ export default function Home() {
         <>
             <MainBanner cocktails={list} liquors={liquors} stories={stories} banners={banners?.data ?? []} />
             <LiquorSection cocktails={list} liquors={liquors} />
+            <LatestNotes />
             <PopularRecipes />
             <section className={`${uiTokenStyles.layout.gutter} pb-14 pt-8 md:pt-14`}>
                 <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">

@@ -11,7 +11,6 @@ import { useLiquors } from "@/app/(common)/useLiquors";
 import CocktailCard from "./cocktailCard";
 import LiquorSection from "./LiquorSection";
 import MainBanner, { type HomeBanner } from "./MainBanner";
-import PantryHero from "./PantryHero";
 import PopularRecipes from "./PopularRecipes";
 
 const CARD_COUNT = 8;
@@ -27,8 +26,7 @@ export default function Home() {
 
     return (
         <>
-            <PantryHero cocktails={list} liquors={liquors} />
-            {banners?.data && banners.data.length > 0 && <MainBanner banners={banners.data} />}
+            <MainBanner cocktails={list} liquors={liquors} stories={stories} banners={banners?.data ?? []} />
             <LiquorSection cocktails={list} liquors={liquors} />
             <PopularRecipes />
             <section className={`${uiTokenStyles.layout.gutter} pb-14 pt-8 md:pt-14`}>

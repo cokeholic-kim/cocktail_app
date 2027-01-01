@@ -24,7 +24,7 @@ test('우리 술을 골라 이야기를 읽고 바꾼 레시피와 원래 레시
 test('전통주 정보를 받지 못해도 홈과 칵테일 화면은 그대로 나옵니다', async ({ page }) => {
     await mockApi(page, { '/liquor/getAll': () => ({ status: 500, body: null }) });
     await page.goto('/');
-    await expect(page.getByRole('group', { name: '많이 쓰는 재료' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '칵테일 둘러보기' })).toBeVisible();
     await expect(page.getByRole('heading', { name: '우리 술 칵테일' })).toHaveCount(0);
 
     await page.goto(`/cocktails/detail?name=${encodeURIComponent('진토닉')}&swap=${encodeURIComponent('송화백일주')}`);

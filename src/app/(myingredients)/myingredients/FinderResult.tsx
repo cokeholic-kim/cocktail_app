@@ -29,7 +29,7 @@ export default function FinderResult({ ready, missingOne, hasOwned, onAdd }: Fin
                 {headline}
             </h2>
             <ul className="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3">
-                {ready.map(({ cocktail, swap }) => (
+                {ready.map(({ cocktail, swap, standIns }) => (
                     <li key={cocktail.cocktailName} className="min-w-0">
                         <Link
                             href={
@@ -47,6 +47,11 @@ export default function FinderResult({ ready, missingOne, hasOwned, onAdd }: Fin
                                 {cocktail.cocktailName}
                             </span>
                             {swap && <span className="text-[15px] font-semibold text-chija">{swapLabel(swap)}</span>}
+                            {standIns?.map(({ neededName, note }) => (
+                                <span key={neededName} className="text-[15px] text-noerok-pale">
+                                    {note}
+                                </span>
+                            ))}
                         </Link>
                     </li>
                 ))}

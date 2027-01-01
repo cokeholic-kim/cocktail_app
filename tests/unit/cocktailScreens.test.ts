@@ -64,6 +64,22 @@ describe("재료로 찾기", () => {
         expect(find(["진저비어"]).ready).toEqual([]);
     });
 
+    it("과일과 설탕을 주스와 시럽 대신 쓰고, 그대로 만드는 칵테일 뒤에 보여 줍니다", () => {
+        const sour = cocktail("사워", [["라임 주스", 20, "mL"], ["설탕 시럽", 10, "mL"]]);
+        const find = (owned: string[]) => findCocktails([sour, ...all], owned);
+
+        const { ready, missingOne } = find(["진", "토닉워터", "라임", "설탕"]);
+        expect(ready.map(({ cocktail, standIns }) => [cocktail.cocktailName, standIns?.map(({ note }) => note)])).toEqual([
+            ["진토닉", undefined],
+            ["사워", ["라임을 짜서", "설탕을 물에 녹여서"]],
+            ["김렛", ["라임을 짜서"]],
+        ]);
+        expect(missingOne).toEqual([]);
+
+        // 주스가 있어도 과일이 있는 것으로 보지는 않음
+        expect(findCocktails([cocktail("카이피리냐", [["라임", 1, "개"]])], ["라임 주스"]).ready).toEqual([]);
+    });
+
     it("재료마다 쓰는 칵테일 수를 셉니다", () => {
         expect(countIngredientUses(all).get("진")).toBe(2);
     });
@@ -82,6 +98,21 @@ describe("filterCocktails", () => {
     it("이름과 재료를 검색합니다", () => {
         expect(names({ search: " 김렛 " })).toEqual(["김렛"]);
         expect(names({ search: "토닉워터" })).toEqual(["진토닉"]);
+    });
+
+    it("띄어쓰기가 다르거나 비슷한 소리로 적어도 찾습니다", () => {
+        expect(names({ search: "진 토닉" })).toEqual(["진토닉"]);
+        expect(names({ search: "모스코뮬" })).toEqual(["모스코 뮬"]);
+        expect(names({ search: "진도닉" })).toEqual(["진토닉"]);
+        expect(names({ search: "보트카" })).toEqual(["모스코 뮬"]);
+        expect(names({ search: "친" })).toEqual([]);
+    });
+
+    it("다른 이름으로 불러도 찾습니다", () => {
+        const blackRussian = cocktail("블랙 러시안", [["보드카", 50, "mL"], ["커피 리큐르", 20, "mL"]]);
+        const filters = { proof: "", method: "", ingredient: "" };
+        expect(filterCocktails([...all, blackRussian], { ...filters, search: "깔루아" })).toEqual([blackRussian]);
+        expect(filterCocktails(all, { ...filters, search: "constructor" })).toEqual([]);
     });
 
     it("재료 필터는 이름이 똑같은 재료만 찾습니다", () => {

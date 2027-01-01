@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Suspense } from "react";
 import type { Cocktail } from "@/app/(cocktails)/typeinterface";
 import CocktailCard from "@/app/(home)/cocktailCard";
@@ -31,6 +32,7 @@ function CocktailList() {
     const shownCount = Number(params.get("show")) || FIRST_COUNT;
 
     const found = filterCocktails(all, filters);
+    const isOnlySearch = filters.search.trim() !== "" && !filters.proof && !filters.method && !filters.ingredient;
     const usedMethods = new Set(all.map(({ method }) => method));
     const methodOptions = [
         { value: "", label: "전체" },
@@ -82,8 +84,12 @@ function CocktailList() {
                     </p>
                     {found.length === 0 && (
                         <NoticePanel
-                            title="조건에 맞는 칵테일이 없어요"
-                            description="검색어를 줄이거나 필터를 풀어 보세요."
+                            title={isOnlySearch ? `‘${filters.search.trim()}’ 칵테일은 아직 없어요` : "조건에 맞는 칵테일이 없어요"}
+                            description={
+                                isOnlySearch
+                                    ? "다른 이름으로 찾거나, 가진 재료를 골라 찾아 보세요."
+                                    : "검색어를 줄이거나 필터를 풀어 보세요."
+                            }
                         >
                             <button
                                 type="button"
@@ -92,6 +98,9 @@ function CocktailList() {
                             >
                                 조건 모두 지우기
                             </button>
+                            <Link href="/myingredients" className={uiTokenStyles.button.text}>
+                                재료로 찾기
+                            </Link>
                         </NoticePanel>
                     )}
                     <div className={uiTokenStyles.layout.grid}>

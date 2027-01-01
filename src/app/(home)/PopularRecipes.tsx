@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import MemberPageLink from "@/app/(common)/components/MemberPageLink";
 import { NoticePanel } from "@/app/(common)/components/dataStateNotice";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { useApiBody } from "@/app/(common)/useApiBody";
@@ -24,9 +25,9 @@ export default function PopularRecipes() {
             </div>
             {recipes.data.length === 0 && (
                 <NoticePanel title="첫 레시피를 기다리고 있어요" description="나만의 칵테일을 올리고 사람들의 반응을 받아 보세요.">
-                    <Link href="/recipes/edit" className={uiTokenStyles.button.primary}>
+                    <MemberPageLink href="/recipes/edit" reason="recipe" className={uiTokenStyles.button.primary}>
                         레시피 올리기
-                    </Link>
+                    </MemberPageLink>
                 </NoticePanel>
             )}
             <div className={uiTokenStyles.layout.grid}>

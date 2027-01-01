@@ -1,4 +1,4 @@
-export type LoginReason = "favorite" | "recipe" | "note";
+export type LoginReason = "favorite" | "recipe" | "note" | "drink";
 
 /** 로그인 화면 주소. returnTo는 로그인을 마치고 돌아올 화면이고, 서버가 이 사이트의 주소인지 확인함 */
 export function loginPath(reason?: LoginReason, returnTo?: string): string {

@@ -9,10 +9,10 @@ import type { Recipe } from "@/app/(recipes)/recipe";
 import RecipeCard from "@/app/(recipes)/RecipeCard";
 
 /** 최근 한 달 동안 좋아요를 많이 받은 회원 레시피 */
-export default function PopularRecipes() {
+export default function PopularRecipes({ when }: { when: "filled" | "empty" }) {
     const recipes = useApiBody<Recipe[]>("/recipe/getPopular");
 
-    if (!recipes?.ok) {
+    if (!recipes?.ok || (recipes.data.length > 0) !== (when === "filled")) {
         return null;
     }
     return (

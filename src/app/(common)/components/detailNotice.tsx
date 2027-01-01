@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { FetchResult } from "../fetchUtils";
 import { DataStateNotice, NoticePanel } from "./dataStateNotice";
+import { FirstContent } from "./FirstContent";
 import { uiTokenStyles } from "./uiTokens";
 
 interface DetailNoticeProps {
@@ -17,17 +18,27 @@ export function DetailNotice({ result, name, listPath, listLabel }: DetailNotice
         return null;
     }
 
+    if (!result) {
+        return (
+            <FirstContent>
+                <div className={`${uiTokenStyles.layout.gutter} py-10`}>
+                    <DataStateNotice state="loading" pageLabel={name || listLabel} />
+                </div>
+            </FirstContent>
+        );
+    }
+
     return (
         <div className={`${uiTokenStyles.layout.gutter} py-10`}>
             {/* API는 이름이 없거나 등록되지 않은 이름이면 400을 보냄 */}
-            {result?.status === 400 ? (
+            {result.status === 400 ? (
                 <NoticePanel title={name ? `‘${name}’ 정보를 찾지 못했어요` : "찾는 이름이 없어요"}>
                     <Link href={listPath} className={uiTokenStyles.button.primary}>
                         {listLabel} 보기
                     </Link>
                 </NoticePanel>
             ) : (
-                <DataStateNotice state={result ? "error" : "loading"} pageLabel={name || listLabel} />
+                <DataStateNotice state="error" pageLabel={name || listLabel} />
             )}
         </div>
     );

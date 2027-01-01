@@ -5,6 +5,7 @@ import type { Cocktail } from "@/app/(cocktails)/typeinterface";
 import CocktailCard from "@/app/(home)/cocktailCard";
 import { DataStateNotice, NoticePanel, resolveListState } from "@/app/(common)/components/dataStateNotice";
 import FilterGroup from "@/app/(common)/components/FilterGroup";
+import ListFallback from "@/app/(common)/components/ListFallback";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { findLiquorCocktails } from "@/app/(common)/liquorSwap";
 import { useApiBody } from "@/app/(common)/useApiBody";
@@ -89,7 +90,7 @@ function LiquorList() {
 // 정적 빌드에서 주소의 쿼리를 읽는 컴포넌트는 Suspense 안에 있어야 함
 export default function LiquorsPage() {
     return (
-        <Suspense>
+        <Suspense fallback={<ListFallback title="우리 술" description="술을 누르면 이야기와 그 술로 만드는 칵테일을 볼 수 있어요." />}>
             <LiquorList />
         </Suspense>
     );

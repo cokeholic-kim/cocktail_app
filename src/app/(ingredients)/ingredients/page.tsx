@@ -6,6 +6,7 @@ import SearchBox from "@/app/common/components/searchBox";
 import { countIngredientUses } from "@/app/(common)/cocktailFinder";
 import { DataStateNotice, resolveListState } from "@/app/(common)/components/dataStateNotice";
 import IngredientGroups from "@/app/(common)/components/IngredientGroups";
+import ListFallback from "@/app/(common)/components/ListFallback";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { useApiBody } from "@/app/(common)/useApiBody";
 import { useQueryState } from "@/app/(common)/useQueryState";
@@ -70,7 +71,7 @@ function IngredientList() {
 // 정적 빌드에서 주소의 쿼리를 읽는 컴포넌트는 Suspense 안에 있어야 함
 export default function IngredientsPage() {
     return (
-        <Suspense>
+        <Suspense fallback={<ListFallback title="재료" description="재료를 누르면 그 재료로 만드는 칵테일을 볼 수 있어요." />}>
             <IngredientList />
         </Suspense>
     );

@@ -6,7 +6,7 @@ test('컴퓨터에서는 공유를 누르면 주소를 복사함', async ({ page
     await mockApi(page);
     const query = `?name=${encodeURIComponent('진토닉')}&swap=${encodeURIComponent('송화백일주')}`;
     await page.goto(`/cocktails/detail${query}`);
-    await expect(page).toHaveTitle('진토닉 | 술래');
+    await expect(page).toHaveTitle('진토닉 레시피와 만드는 법 | 술래');
     await page.getByRole('button', { name: '공유' }).click();
     await expect(page.getByText('주소를 복사했어요.')).toBeVisible();
     const copied = new URL(await page.evaluate(() => navigator.clipboard.readText()));

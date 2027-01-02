@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const SITE = 'https://christmas.dothome.co.kr';
+const SITE = 'https://soolae.kr';
 
 for (const [path, title] of [
     ['/', '술래, 가진 재료로 찾는 칵테일'],

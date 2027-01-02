@@ -4,4 +4,4 @@ Disallow: /admin
 Disallow: /my$
 Disallow: /my/
 Disallow: /join
-Sitemap: https://christmas.dothome.co.kr/sitemap.xml
+Sitemap: https://soolae.kr/sitemap.xml

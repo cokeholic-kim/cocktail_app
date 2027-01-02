@@ -29,7 +29,8 @@
 <h3>로그인 페이지</h3>
 
 ![soolae-login-page](https://github.com/user-attachments/assets/9e0df35c-657a-4a1e-bcfe-5226796f3311)
-<pre>네이버, 구글 아이디로 로그인합니다. 이메일과 비밀번호는 받지 않습니다.</pre>
+<pre>네이버, 구글 아이디로 로그인합니다. 이메일과 비밀번호는 받지 않습니다.
+네이버 버튼은 네이버 검수를 통과할 때까지 /login?with=naver 에서만 보입니다. 통과하면 LoginForm.tsx 의 IS_NAVER_OPEN 을 true 로 바꿉니다.</pre>
 
 <h3>회원가입 페이지</h3>
 

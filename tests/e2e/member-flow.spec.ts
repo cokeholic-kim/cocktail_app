@@ -46,6 +46,19 @@ test.describe('회원 기능', () => {
         await expect(page.locator('input')).toHaveCount(0);
     });
 
+    test('네이버 검수 전에는 전용 주소로 들어온 사람에게만 네이버 버튼을 보여 줌', async ({ page }) => {
+        await mockApi(page);
+        const naver = page.getByRole('link', { name: '네이버로 로그인' });
+        const google = page.getByRole('link', { name: '구글로 로그인' });
+        await page.goto('/login');
+        await expect(google).toBeVisible();
+        await expect(naver).toHaveCount(0);
+
+        await page.goto('/login?with=naver');
+        await expect(google).toBeVisible();
+        await expect(naver).toHaveAttribute('href', '/back/oauth2/authorization/naver');
+    });
+
     test('로그인 실패는 정해 둔 문구로만 안내', async ({ page }) => {
         await mockApi(page);
         await page.goto('/login?error=unavailable');
@@ -83,9 +96,9 @@ test.describe('회원 기능', () => {
         await mockApi(page, { ...handlers, '/join': () => ({ status: 200, body: { returnTo: detail } }) });
         await page.goto(detail);
         await page.getByRole('banner').getByRole('link', { name: '로그인' }).click();
-        await expect(page.getByRole('link', { name: '네이버로 로그인' })).toHaveAttribute(
+        await expect(page.getByRole('link', { name: '구글로 로그인' })).toHaveAttribute(
             'href',
-            '/back/oauth2/authorization/naver?returnTo=' + encodeURIComponent(detail),
+            '/back/oauth2/authorization/google?returnTo=' + encodeURIComponent(detail),
         );
         await page.getByRole('banner').getByRole('link', { name: '로그인' }).click();
         await expect(page).toHaveURL(/\/login$/);

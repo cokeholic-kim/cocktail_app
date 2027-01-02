@@ -32,8 +32,14 @@ const SOCIAL_LOGINS = [
     },
 ];
 
+// 네이버 검수를 통과하기 전에는 앱에 등록된 계정만 로그인돼서, 처음 온 사람이 막히지 않게 버튼을 숨김.
+// 이미 네이버로 가입한 회원과 검수 담당자는 /login?with=naver 로 들어옴. 통과하면 true 로 바꿈
+const IS_NAVER_OPEN = false;
+
 function LoginForm() {
     const params = useSearchParams();
+    const isNaverShown = IS_NAVER_OPEN || params.get("with") === "naver";
+    const logins = SOCIAL_LOGINS.filter(({ provider }) => provider !== "naver" || isNaverShown);
     const errorCode = params.get("error");
     const returnTo = params.get("returnTo");
     const query = returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : "";
@@ -51,7 +57,7 @@ function LoginForm() {
                 </p>
             )}
             <div className="space-y-3">
-                {SOCIAL_LOGINS.map(({ provider, label, icon, className }) => (
+                {logins.map(({ provider, label, icon, className }) => (
                     <a
                         key={provider}
                         href={`${BASE_URL}/oauth2/authorization/${provider}${query}`}

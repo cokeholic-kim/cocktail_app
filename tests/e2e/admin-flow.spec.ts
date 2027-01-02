@@ -67,4 +67,26 @@ test.describe('관리자 화면', () => {
         await expect(page.getByRole('button', { name: '느림 에디터로 정하기' })).toHaveCount(0);
         await expect(page.getByRole('button', { name: '빠름 에디터로 정하기' })).toBeVisible();
     });
+
+    test('백업을 받으면 받은 날을 기억하고, 일주일이 지나면 알려 줌', async ({ page }) => {
+        await mockApi(page, { '/my': loginAs('ROLE_ADMIN') });
+        await page.route('**/back/admin/backup', (route) =>
+            route.fulfill({
+                body: 'tar',
+                headers: { 'Content-Type': 'application/x-tar', 'Content-Disposition': 'attachment; filename="soolae-2027-01-02.tar"' },
+            }),
+        );
+        await page.clock.setFixedTime(new Date('2027-01-02T12:00:00+09:00'));
+        await page.goto('/admin');
+        const backup = page.getByRole('region', { name: '백업' });
+        await expect(backup.getByText('이 브라우저에서 받은 적이 없어요.')).toBeVisible();
+        const download = page.waitForEvent('download');
+        await backup.getByRole('link', { name: '백업 받기' }).click();
+        expect((await download).suggestedFilename()).toBe('soolae-2027-01-02.tar');
+        await expect(backup.getByText(/마지막으로 받은 날: 2027년 1월 2일$/)).toBeVisible();
+
+        await page.clock.setFixedTime(new Date('2027-01-09T12:00:00+09:00'));
+        await page.reload();
+        await expect(backup.getByText(/일주일이 지났어요/)).toBeVisible();
+    });
 });

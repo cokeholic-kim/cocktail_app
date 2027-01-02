@@ -5,6 +5,7 @@ export const uiTokenStyles = {
     card: {
         imageFrame: "absolute inset-0 flex items-center justify-center bg-okbit",
         picture: "flex h-[184px] items-end justify-center overflow-hidden rounded-md bg-okbit pb-4 md:h-[206px]",
+        photo: "h-[184px] md:h-[206px]",
         title: "font-display text-lg font-semibold leading-snug md:text-[19px]",
         description: "text-sm text-muted",
     },

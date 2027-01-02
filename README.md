@@ -84,7 +84,7 @@
 |---|---|---|
 | `root/` | `html/` | 주소 연결과 보안 헤더(`.htaccess`) |
 | `out/` (빌드 결과) | `html/front/` | 화면 |
-| `file/` | `html/file/` | 이미지 폴더 설정. 서버에서 올린 `uploads/`는 배포가 건드리지 않음 |
+| `file/` | `html/file/` | 이미지 폴더 설정과 칵테일 사진(`cocktails/`). 사진을 더하면 `photoCredits.ts`에 출처도 적음. 서버에서 올린 `uploads/`는 배포가 건드리지 않음 |
 
 ### 로컬 실행
 

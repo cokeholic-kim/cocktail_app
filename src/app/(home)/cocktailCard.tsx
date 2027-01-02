@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Cocktail } from "@/app/(cocktails)/typeinterface";
-import CocktailPicture from "@/app/(common)/components/CocktailPicture";
+import CocktailPicture, { hasPhoto } from "@/app/(common)/components/CocktailPicture";
 import FavoriteButton from "@/app/(common)/components/FavoriteButton";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
 import { cocktailDetailPath, swappedCocktailPath } from "@/app/(common)/detailPaths";
@@ -27,9 +27,13 @@ export default function CocktailCard({ cocktail: original, swap }: CocktailCardP
                 }
                 className="group flex min-w-0 flex-col gap-3"
             >
-                <span className={`${uiTokenStyles.card.picture} text-ink`}>
-                    <CocktailPicture cocktail={cocktail} className="h-[130px] w-auto md:h-[168px]" />
-                </span>
+                {hasPhoto(cocktail.imagePath) ? (
+                    <CocktailPicture cocktail={cocktail} className={`${uiTokenStyles.card.photo} w-full`} />
+                ) : (
+                    <span className={`${uiTokenStyles.card.picture} text-ink`}>
+                        <CocktailPicture cocktail={cocktail} className="h-[130px] w-auto md:h-[168px]" />
+                    </span>
+                )}
                 <span className="flex min-w-0 flex-col gap-0.5">
                     <span className={`${uiTokenStyles.card.title} group-hover:text-seokganju`}>
                         {cocktail.cocktailName}

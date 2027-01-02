@@ -112,6 +112,8 @@ describe("filterCocktails", () => {
         const blackRussian = cocktail("블랙 러시안", [["보드카", 50, "mL"], ["커피 리큐르", 20, "mL"]]);
         const filters = { proof: "", method: "", ingredient: "" };
         expect(filterCocktails([...all, blackRussian], { ...filters, search: "깔루아" })).toEqual([blackRussian]);
+        const kahluaMilk = cocktail("깔루아 밀크", [["커피 리큐르", 40, "mL"], ["우유", 120, "mL"]]);
+        expect(filterCocktails([blackRussian, kahluaMilk], { ...filters, search: "깔루아" })).toHaveLength(2);
         expect(filterCocktails(all, { ...filters, search: "constructor" })).toEqual([]);
     });
 

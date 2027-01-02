@@ -36,6 +36,11 @@ ErrorDocument 404 /front/404.html
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # 예전 주소와 www 는 soolae.kr 의 같은 화면으로 이동. 예전 주소의 DB 관리 화면(/myadmin)은 그대로 둠
+    RewriteCond %{HTTP_HOST} ^(christmas\.dothome\.co\.kr|www\.soolae\.kr)$ [NC]
+    RewriteCond %{REQUEST_URI} !^/myadmin(/|$)
+    RewriteRule ^ https://soolae.kr%{REQUEST_URI} [R=301,L]
+
     # http 로 들어오면 https 로 이동. 프록시 뒤에서 반복 이동하지 않도록 X-Forwarded-Proto 도 확인
     RewriteCond %{HTTPS} !=on
     RewriteCond %{HTTP:X-Forwarded-Proto} !=https

@@ -18,7 +18,7 @@ import { usePantry } from "@/app/(common)/usePantry";
 import { useLoginContext } from "@/app/(context)/LoginContext";
 import FinderResult from "./FinderResult";
 
-const COMMON_NAMES = ["레몬", "라임", "설탕", "꿀", "탄산수", "토닉워터", "콜라", "사이다", "오렌지 주스", "커피"];
+const COMMON_NAMES = ["레몬", "라임", "설탕", "꿀", "탄산수", "토닉워터", "콜라", "사이다", "오렌지 주스", "우유", "커피", "소주", "맥주"];
 
 /** 휴대폰에서 결과로 넘어가는 단추의 글 */
 function resultLabel(readyCount: number, missingOneCount: number): string {

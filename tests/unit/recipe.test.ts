@@ -24,6 +24,11 @@ describe("estimateProof", () => {
         expect(estimateProof([item("담금주", 50, "mL", 30), item("탄산수", 50)], "FLOAT", liquors)).toBe(15);
     });
 
+    it("소주와 맥주, 블루 큐라소의 도수를 씀", () => {
+        expect(estimateProof([item("소주", 45), item("맥주", 105)], "FLOAT", liquors)).toBe(8);
+        expect(estimateProof([item("블루 큐라소", 30)], "FLOAT", liquors)).toBe(25);
+    });
+
     it("술이 없거나 양을 적지 않았으면 0", () => {
         expect(estimateProof([], "BUILD", liquors)).toBe(0);
         expect(estimateProof([item("라임 주스", 30)], "BUILD", liquors)).toBe(0);

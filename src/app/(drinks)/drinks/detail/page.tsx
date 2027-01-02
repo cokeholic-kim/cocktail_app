@@ -48,7 +48,7 @@ function TopFlavors({ flavors, noteCount }: { flavors: DrinkDetail["flavors"]; n
     );
 }
 
-function DrinkView({ detail, reload }: { detail: DrinkDetail; reload: () => void }) {
+function DrinkView({ detail, reload }: { detail: DrinkDetail; reload: () => Promise<void> }) {
     const router = useRouter();
     const { isAdmin } = useLoginContext();
     const { drink, flavors, myNote } = detail;

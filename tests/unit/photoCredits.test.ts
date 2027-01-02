@@ -13,6 +13,6 @@ describe("사진 출처", () => {
     });
 
     it("회원이 올린 사진에는 출처를 붙이지 않습니다", () => {
-        expect(findPhotoCredit("/file/uploads/202701/a.jpg")).toBeNull();
+        expect(findPhotoCredit("/file/uploads/202701/a.jpg")).toBeUndefined();
     });
 });

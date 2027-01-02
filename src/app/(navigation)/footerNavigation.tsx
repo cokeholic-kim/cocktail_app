@@ -43,6 +43,9 @@ export function FooterNavigation() {
                         </Link>
                     </span>
                     <span>지나친 음주는 건강에 해롭습니다. 19세 미만은 마실 수 없습니다.</span>
+                    <Link href="/photos" className="underline underline-offset-4">
+                        사진 출처
+                    </Link>
                 </div>
             </footer>
             {/* 고정된 아래 메뉴가 꼬리말을 가리지 않게 비워 두는 자리 */}

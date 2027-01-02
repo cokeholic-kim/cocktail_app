@@ -40,3 +40,11 @@ test('목록에서 사진이 카드를 채웁니다', async ({ page }) => {
     await expect(photo).toBeVisible();
     expect((await photo.boundingBox())?.height).toBeGreaterThan(180);
 });
+
+test('꼬리말의 사진 출처에서 모든 사진의 찍은 사람과 사용 조건을 봅니다', async ({ page }) => {
+    await page.goto('/cocktails');
+    await page.getByRole('link', { name: '사진 출처' }).click();
+
+    await expect(page.getByRole('heading', { name: '사진 출처', level: 1 })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Ralf Roletschek/ })).toHaveCount(14);
+});

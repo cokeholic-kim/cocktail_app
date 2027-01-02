@@ -26,6 +26,7 @@ const criticalPaths = [
     '/join',
     '/my',
     '/privacy',
+    '/terms',
 ];
 
 test.describe('핵심 경로 접근성 스모크', () => {

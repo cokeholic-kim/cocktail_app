@@ -12,7 +12,8 @@ for (const [path, title] of [
     ['/recipes', '모두의 레시피 | 술래'],
     ['/drinks', '술 노트, 마셔 본 술의 테이스팅 노트 | 술래'],
     ['/stories', '우리 술 이야기 | 술래'],
-    ['/privacy', '개인정보 안내 | 술래'],
+    ['/privacy', '개인정보 처리방침 | 술래'],
+    ['/terms', '이용약관 | 술래'],
 ]) {
     test(`${path} 화면은 자기 제목과 대표 주소를 알려 줌`, async ({ request }) => {
         // 검색 조건이 붙은 주소도 대표 주소는 하나
@@ -25,7 +26,7 @@ for (const [path, title] of [
 }
 
 test('목록 화면의 설명은 서로 다름', async ({ request }) => {
-    const paths = ['/', '/today', '/cocktails', '/liquors', '/ingredients', '/myingredients', '/recipes', '/drinks', '/stories', '/privacy'];
+    const paths = ['/', '/today', '/cocktails', '/liquors', '/ingredients', '/myingredients', '/recipes', '/drinks', '/stories', '/privacy', '/terms'];
     const pages = await Promise.all(paths.map(async (path) => (await request.get(path)).text()));
     const descriptions = pages.map((html) => html.match(/<meta name="description" content="([^"]+)"/)?.[1]);
     expect(new Set(descriptions).size).toBe(paths.length);

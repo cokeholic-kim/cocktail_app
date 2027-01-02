@@ -65,7 +65,7 @@ function LoginForm() {
             <p className="mt-6 text-[15px] text-muted">
                 처음이면 닉네임만 정하고 바로 가입돼요. 이메일, 이름, 비밀번호는 저장하지 않아요.{" "}
                 <Link href="/privacy" className="text-ink underline underline-offset-4">
-                    개인정보 안내
+                    개인정보 처리방침
                 </Link>
             </p>
         </div>

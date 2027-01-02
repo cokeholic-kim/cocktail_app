@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import MemberOnly from "@/app/(common)/components/MemberOnly";
 import { uiTokenStyles } from "@/app/(common)/components/uiTokens";
+import BackupSection from "./BackupSection";
 import EditorSection from "./EditorSection";
 import MonthlySection from "./MonthlySection";
 import ReportSection from "./ReportSection";
@@ -18,6 +19,7 @@ export default function AdminPage() {
                 <MonthlySection />
                 <EditorSection />
                 <StorySection />
+                <BackupSection />
             </div>
         </MemberOnly>
     );

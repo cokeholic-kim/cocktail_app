@@ -37,6 +37,8 @@ export function findSwap(cocktail: Cocktail, liquor: Liquor): Swap | null {
 export function applySwap(cocktail: Cocktail, { liquorName, replacedName }: Swap): Cocktail {
     return {
         ...cocktail,
+        // 사진은 원래 술로 만든 잔이라, 바꾼 레시피는 재료 비율 그림으로 보여 줌
+        imagePath: "",
         ingredients: cocktail.ingredients.map((ingredient) =>
             ingredient.ingredientName === replacedName ? { ...ingredient, ingredientName: liquorName } : ingredient
         ),

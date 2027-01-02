@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import type { Cocktail } from "@/app/(cocktails)/typeinterface";
 import { splitDescription } from "@/app/(common)/cocktailText";
+import CocktailPhoto from "@/app/(common)/components/CocktailPhoto";
 import CocktailPicture, { hasPhoto } from "@/app/(common)/components/CocktailPicture";
 import { DetailNotice } from "@/app/(common)/components/detailNotice";
 import { FirstContentSlot } from "@/app/(common)/components/FirstContent";
@@ -176,13 +176,7 @@ function CocktailDetail() {
                     </div>
                 </div>
                 {hasPhoto(cocktail.imagePath) ? (
-                    <Image
-                        src={cocktail.imagePath}
-                        alt={cocktail.cocktailName}
-                        width={640}
-                        height={480}
-                        className="max-h-[420px] w-full rounded-md object-contain"
-                    />
+                    <CocktailPhoto cocktail={cocktail} />
                 ) : (
                     <LabeledGlass cocktail={cocktail} className="mx-auto w-full max-w-[600px]" />
                 )}
@@ -190,6 +184,9 @@ function CocktailDetail() {
             <div className={`${uiTokenStyles.layout.gutter} grid gap-x-16 gap-y-10 py-8 md:grid-cols-2 md:py-14`}>
                 <div className="min-w-0">
                     <IngredientList ingredients={cocktail.ingredients} />
+                    {hasPhoto(cocktail.imagePath) && (
+                        <LabeledGlass cocktail={cocktail} className="mx-auto mt-8 w-full max-w-[460px]" />
+                    )}
                     {!swap && <SwapOptions cocktailName={cocktail.cocktailName} swaps={swaps} />}
                 </div>
                 <div className="min-w-0">

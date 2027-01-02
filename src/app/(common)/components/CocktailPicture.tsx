@@ -16,7 +16,7 @@ export default function CocktailPicture({ cocktail, className }: { cocktail: Dri
                 alt=""
                 width={400}
                 height={300}
-                className={`object-contain ${className}`}
+                className={`rounded-md object-cover ${className}`}
             />
         );
     }

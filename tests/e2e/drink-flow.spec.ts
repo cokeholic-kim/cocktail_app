@@ -53,7 +53,7 @@ function drinkApi({ isLogin = true }: { isLogin?: boolean } = {}) {
             }),
         '/note/save': record('/note/save', (body) => {
             const drink = state.drinks.find(({ id }) => id === body.drinkId);
-            const saved = note({ ...body, id: 8, drinkName: drink?.name, nickName: '술래', isMine: true, likeCount: 0 });
+            const saved = note({ ...state.notes.find(({ id }) => id === 8), ...body, id: 8, drinkName: drink?.name, nickName: '술래', isMine: true, likeCount: 0 });
             state.notes = [saved, ...state.notes.filter(({ id }) => id !== 8)];
             return ok(saved);
         }),
@@ -63,7 +63,10 @@ function drinkApi({ isLogin = true }: { isLogin?: boolean } = {}) {
         }),
         '/note/like': record('/note/like', () => ok()),
         '/comment/getAll': () => ok({ comments: [], hasMore: false }),
-        '/comment/save': record('/comment/save', () => ok({ id: 90 })),
+        '/comment/save': record('/comment/save', (body) => {
+            state.notes = state.notes.map((item) => (item.id === body.noteId ? { ...item, commentCount: Number(item.commentCount) + 1 } : item));
+            return ok({ id: 90 });
+        }),
     };
     return { state, handlers };
 }
@@ -113,6 +116,23 @@ test('내 노트를 고치고 지움', async ({ page }) => {
     await page.getByRole('button', { name: '노트 지우기' }).click();
     await expect(page.getByRole('heading', { name: '마셔 봤다면 노트를 남겨 주세요' })).toBeVisible();
     expect(state.notes.map(({ id }) => id)).toEqual([7]);
+});
+
+test('댓글을 단 뒤 노트를 고치거나 그만둬도 댓글 수가 맞음', async ({ page }) => {
+    const { state, handlers } = drinkApi();
+    state.notes.unshift(note({ id: 8, nickName: '술래', isMine: true }));
+    await mockApi(page, handlers);
+    await page.goto('/drinks/detail?id=33');
+    const card = page.getByRole('article', { name: '술래 님의 조니워커 블랙 라벨 12년 노트' });
+    await card.getByRole('button', { name: '댓글 0' }).click();
+    await card.getByLabel('댓글 쓰기').fill('덧붙여요.');
+    await card.getByRole('button', { name: '남기기' }).click();
+    await expect(card.getByRole('button', { name: '댓글 1' })).toBeVisible();
+    for (const button of ['그만두기', '고친 내용 저장']) {
+        await card.getByRole('button', { name: '고치기' }).click();
+        await page.getByRole('button', { name: button }).click();
+        await expect(card.getByRole('button', { name: '댓글 1' })).toBeVisible();
+    }
 });
 
 test('다른 사람의 노트에 공감하고 댓글을 남김', async ({ page }) => {

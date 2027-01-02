@@ -30,7 +30,7 @@ interface NoteFormProps {
     drinkId: number;
     /** 고치는 중이면 저장돼 있는 노트 */
     saved: Note | null;
-    onSaved: () => void;
+    onSaved: () => Promise<void>;
     onCancel?: () => void;
 }
 
@@ -53,13 +53,13 @@ export default function NoteForm({ drinkId, saved, onSaved, onCancel }: NoteForm
         setIsSaving(true);
         setError(null);
         const result = await postApi<Note>("/note/save", { drinkId, rating, flavors, way, content: content.trim() });
-        setIsSaving(false);
         if (result.ok) {
             clearApiCache();
-            onSaved();
+            await onSaved();
         } else {
             setError(communityErrorMessage(result.code));
         }
+        setIsSaving(false);
     };
 
     return (

@@ -17,7 +17,7 @@ interface DrinkNotesProps {
     drink: Drink;
     myNote: Note | null;
     /** 내 노트가 바뀌어 술의 별점도 바뀐 뒤에 부름 */
-    onChanged: () => void;
+    onChanged: () => Promise<void>;
 }
 
 /** 링크로 가리킨 노트. 목록 아래쪽에 있어도 바로 읽도록 맨 위에 보여 줌 */
@@ -37,16 +37,19 @@ function LinkedNote({ id, drinkId }: { id: number; drinkId: number }) {
 function MyNote({ drink, myNote, isOpen, onChanged }: DrinkNotesProps & { isOpen: boolean }) {
     const [isEditing, setIsEditing] = useState(false);
 
+    // 고치기 전에 단 댓글의 수도 맞도록, 노트를 새로 받은 뒤에 카드로 돌아감
+    const closeForm = async () => {
+        await onChanged();
+        setIsEditing(false);
+    };
+
     if (!myNote || isEditing) {
         return (
             <NoteForm
                 drinkId={drink.id}
                 saved={myNote}
-                onSaved={() => {
-                    setIsEditing(false);
-                    onChanged();
-                }}
-                onCancel={myNote ? () => setIsEditing(false) : undefined}
+                onSaved={closeForm}
+                onCancel={myNote ? closeForm : undefined}
             />
         );
     }
@@ -55,7 +58,7 @@ function MyNote({ drink, myNote, isOpen, onChanged }: DrinkNotesProps & { isOpen
         const result = await postApi("/note/delete", { id: myNote.id });
         if (result.ok) {
             clearApiCache();
-            onChanged();
+            await onChanged();
         }
         return result.ok;
     };
